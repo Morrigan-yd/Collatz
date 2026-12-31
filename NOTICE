@@ -15,6 +15,14 @@ Numlogic/ and Numlogic.lean
     needed are listed in Numlogic/PORTING.txt. CC0 asks for no attribution; it is given here
     because the work is theirs.
 
+RT/ and RT.lean
+    A port to Lean v4.37.1 of one file, RT/Approximation.lean, of rwst/lean-code
+    (https://github.com/rwst/lean-code) at commit a58c1a4348607997c806bb619a392954c693a358
+    (2026-10-23), which is dedicated to the public domain under CC0 1.0 Universal. The header of
+    the file names Ralf Stephan, in collaboration with Claude Code. No statement and no proof was
+    changed; the changes the port needed are listed in RT/PORTING.txt. CC0 asks for no
+    attribution; it is given here because the work is theirs.
+
 CollatzMCycles/ and CollatzMCycles.lean
     A port to Lean v4.37.1 of hamsade-google/collatz-mcycles-lean
     (https://github.com/hamsade-google/collatz-mcycles-lean) at commit

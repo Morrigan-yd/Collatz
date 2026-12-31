@@ -74,6 +74,12 @@ VENDORED = {
         "root_header": "/-\nRoot of the port of the Collatz core of smangano/numlogic at commit 3cbc766 (CC0 1.0).",
         "flat": True,
     },
+    # One file of rwst/lean-code (CC0): the approximation lemma of Rozier and Terracol.
+    "RT": {
+        "header": "-- Ported to Lean v4.37.1 from rwst/lean-code at a58c1a4 (file RT/",
+        "root_header": "-- Root of the port of one file of rwst/lean-code at commit a58c1a4 (CC0 1.0)",
+        "flat": True,
+    },
     # hamsade-google/collatz-mcycles-lean (Apache-2.0).
     "CollatzMCycles": {
         "header": "-- Ported to Lean v4.37.1 from hamsade-google/collatz-mcycles-lean at 7938ce2 (file CollatzMCycles/",

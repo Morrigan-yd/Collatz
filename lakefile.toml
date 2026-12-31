@@ -24,6 +24,12 @@ name = "Collatz"
 [[lean_lib]]
 name = "Numlogic"
 
+# Vendored: one file of rwst/lean-code (CC0) at commit a58c1a4, the approximation lemma of
+# Rozier and Terracol, ported to this toolchain with no statement changed (RT/PORTING.txt).
+# `Collatz/Paradox.lean` builds on it.
+[[lean_lib]]
+name = "RT"
+
 # Vendored: hamsade-google/collatz-mcycles-lean (Apache-2.0) at commit 7938ce2, ported to this
 # toolchain with no statement changed (CollatzMCycles/PORTING.txt). `Heavy/MCycles.lean` builds
 # on it. Not a default target: several of its files import all of Mathlib, which the default

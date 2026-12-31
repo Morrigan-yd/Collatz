@@ -1,0 +1,40 @@
+PORTING NOTES: rwst/lean-code, file RT/Approximation.lean, commit a58c1a4 -> Lean v4.37.1
+==========================================================================================
+
+Source: https://github.com/rwst/lean-code, commit a58c1a4348607997c806bb619a392954c693a358
+(2026-10-23). At that commit the file LICENSE is the text of CC0 1.0 Universal, and the header of
+RT/Approximation.lean says: "(C) 2026 Ralf Stephan, in collaboration with Claude Code. Released
+under CC0 1.0 Universal (public-domain dedication)." Original toolchain:
+leanprover/lean4:v4.35.0-rc3. Target: leanprover/lean4:v4.37.1 with Mathlib v4.37.1.
+
+What is taken: one file of 360 lines, RT/Approximation.lean. It proves that log 2 / log 3 is
+irrational and, by Dirichlet's approximation theorem, that for every 0 < ε < 1 there are
+infinitely many pairs of positive whole numbers (a, b) with 1 - ε < 3^a / 2^b < 1
+(`RT.exists_infinite_pairs_approx`). This is Lemma 3.1 of O. Rozier and C. Terracol,
+"Paradoxical behavior in Collatz sequences" (2026). Nothing else of that repository is included.
+In particular its formalizations of Theorem 3.2 and Corollary 3.3 of the same paper
+(RT/CRozLemma32.lean) are not: this repository proves those two results for the definitions of
+its own Challenge.lean, in Collatz/Paradox.lean, using the lemma above.
+
+Changes, all mechanical, none inside a statement or a proof
+-----------------------------------------------------------
+1. A first line was added that names the source, and the original header comment follows it
+   unchanged.
+2. `module` was added, the two Mathlib imports became `public import`, and
+   `@[expose] public section` was added before `namespace RT`, so that the file is a module of
+   Lean's module system like the rest of this repository.
+3. The two imports `Corpus.Util.Attributes.Basic` and `Corpus.Util.Attributes.Database` were
+   removed, and with them the 13 attribute lines of the form
+   `@[category ..., AMS 11, ref "Roz25", group "roz_approximation"]`, one before each
+   declaration. Those attributes belong to the cataloging system of rwst/lean-code (a database of
+   which statement formalizes which result of which paper). They attach labels to declarations
+   and do not enter any statement or proof.
+
+No statement, no proof step and no name was changed, and nothing had to be repaired for the newer
+Lean and Mathlib: the file compiled as it stood after the three changes above, without warnings.
+
+RT.lean is the root file of the vendored library and imports the one file.
+
+Checks made here: the file is built by `lake build` with warnings treated as errors, and it is
+covered by `lake check` (standard axioms only, replayed by Lean's kernel) and by the comparator
+runs of every theorem that depends on it, like the rest of the library.
