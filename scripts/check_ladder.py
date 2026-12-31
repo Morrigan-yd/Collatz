@@ -7,15 +7,15 @@
 files around them honest and runs in a second:
 
 1. Each challenge file is a module with its four parts in order, imports only what it may
-   (`Challenge.lean`: nothing; `Challenge/Analytic.lean`: `Challenge` and Mathlib), and every
-   theorem in it ends in `sorry`.
+   (`Challenge.lean`: nothing; `Challenge/Analytic.lean`: `Challenge` and Mathlib;
+   `Challenge/Heavy.lean`: those two and Mathlib), and every theorem in it ends in `sorry`.
 2. Each comparator file names exactly the theorems of the part "Proved here" of its challenge
    file, permits exactly the three standard axioms, and points at the right modules.
 3. Every definition of a challenge file is in the library with the same text
    (`Challenge.lean` against `Collatz/Defs.lean`, in order).
-4. No library file contains `sorry`, `native_decide`, `axiom`, another way around the kernel, or
-   any metaprogramming command; every library file carries the license header and is imported
-   by `Collatz.lean`.
+4. No file of the libraries `Collatz` and `Heavy` contains `sorry`, `native_decide`, `axiom`,
+   another way around the kernel, or any metaprogramming command; every such file carries the
+   license header and is imported by its library's root file.
 5. Every theorem of "Proved here" is declared exactly once in the library, and no other
    challenge theorem is declared there.
 6. `README.md` mentions every challenge theorem, and it is the only tracked `.md` file.
@@ -43,10 +43,17 @@ NAMESPACE = "Collatz"
 # The challenge files: what each may import, and whether its part "Open" must be non-empty.
 CHALLENGES = [
     {"file": "Challenge.lean", "config": "comparator.json", "module": "Challenge",
-     "imports": [], "open_required": True},
+     "solution": "Collatz", "imports": [], "open_required": True},
     {"file": "Challenge/Analytic.lean", "config": "comparator-analytic.json",
-     "module": "Challenge.Analytic", "imports": ["Challenge", "Mathlib."], "open_required": False},
+     "module": "Challenge.Analytic", "solution": "Collatz",
+     "imports": ["Challenge", "Mathlib."], "open_required": False},
+    {"file": "Challenge/Heavy.lean", "config": "comparator-heavy.json",
+     "module": "Challenge.Heavy", "solution": "Heavy",
+     "imports": ["Challenge", "Challenge.Analytic", "Mathlib."], "open_required": False},
 ]
+# Our own libraries: `Collatz` is the default build; `Heavy` holds the results that need a large
+# dependency or a long computation and is built on demand.
+LIBRARIES = ["Collatz", "Heavy"]
 HEADER = (
     "/-\n"
     "Copyright (c) 2026 Morrigan-yd. All rights reserved.\n"
@@ -217,8 +224,8 @@ def check_challenge(files: dict[str, str], spec: dict, library_defs: list[str],
         return by_part
     if config.get("challenge_module") != spec["module"]:
         problems.append(f"{config_name}: challenge_module must be '{spec['module']}'")
-    if config.get("solution_module") != NAMESPACE:
-        problems.append(f"{config_name}: solution_module must be '{NAMESPACE}'")
+    if config.get("solution_module") != spec["solution"]:
+        problems.append(f"{config_name}: solution_module must be '{spec['solution']}'")
     permitted = config.get("permitted_axioms")
     if not isinstance(permitted, list) or set(permitted) != STANDARD_AXIOMS or len(permitted) != 3:
         problems.append(f"{config_name}: permitted_axioms must be exactly the three standard axioms")
@@ -250,7 +257,8 @@ def check_challenge(files: dict[str, str], spec: dict, library_defs: list[str],
 def check(files: dict[str, str], tracked_md: list[str] | None) -> list[str]:
     """Return the list of problems. `files` maps repository paths to their text."""
     problems: list[str] = []
-    library = {path: text for path, text in files.items() if path.startswith("Collatz")}
+    library = {path: text for path, text in files.items()
+               if any(path == f"{lib}.lean" or path.startswith(f"{lib}/") for lib in LIBRARIES)}
     vendored = {path: text for path, text in files.items() if path.startswith(VENDORED)}
     library_defs = [normalize(body) for text in library.values()
                     for _, _, body in blocks(blank_comments(text), "def")]
@@ -269,8 +277,10 @@ def check(files: dict[str, str], tracked_md: list[str] | None) -> list[str]:
             problems.append(f"theorem {name} is stated more than once in the challenge files")
 
     # 4. The library.
-    root = blank_comments(files["Collatz.lean"])
-    imported = set(re.findall(r"(?m)^public import (Collatz\.\S+)$", root))
+    imported: set[str] = set()
+    for lib in LIBRARIES:
+        root = blank_comments(files[f"{lib}.lean"])
+        imported |= set(re.findall(rf"(?m)^public import ({lib}\.\S+)$", root))
     for path, text in sorted(library.items()):
         if not text.startswith(HEADER):
             problems.append(f"{path}: the license header is missing or differs")
@@ -281,13 +291,14 @@ def check(files: dict[str, str], tracked_md: list[str] | None) -> list[str]:
             for m in re.finditer(rf"(?<![\w.]){re.escape(word)}(?![\w])", stripped):
                 line = stripped.count("\n", 0, m.start()) + 1
                 problems.append(f"{path}:{line}: '{word}' is not allowed in the library")
-        if path != "Collatz.lean":
+        if "/" in path:
             module = path[: -len(".lean")].replace("/", ".")
             if module not in imported:
-                problems.append(f"{path}: not imported by Collatz.lean, so it is never built")
+                problems.append(f"{path}: not imported by {path.split('/')[0]}.lean, "
+                                "so it is never built")
     for module in sorted(imported):
         if module.replace(".", "/") + ".lean" not in library:
-            problems.append(f"Collatz.lean imports {module}, which has no file")
+            problems.append(f"{module.split('.')[0]}.lean imports {module}, which has no file")
 
     # 5. Every proved theorem is declared exactly once in the library.
     declared: dict[str, int] = {}
@@ -342,10 +353,12 @@ def check(files: dict[str, str], tracked_md: list[str] | None) -> list[str]:
 
 
 def read_repository() -> tuple[dict[str, str], list[str] | None]:
-    paths = ["README.md", "Collatz.lean"]
+    paths = ["README.md"]
     for spec in CHALLENGES:
         paths += [spec["file"], spec["config"]]
-    paths += sorted(str(p.relative_to(ROOT)) for p in (ROOT / "Collatz").rglob("*.lean"))
+    for lib in LIBRARIES:
+        paths += [f"{lib}.lean"]
+        paths += sorted(str(p.relative_to(ROOT)) for p in (ROOT / lib).rglob("*.lean"))
     paths += [f"{VENDORED}.lean"]
     paths += sorted(str(p.relative_to(ROOT)) for p in (ROOT / VENDORED).rglob("*.lean"))
     files = {path: (ROOT / path).read_text(encoding="utf-8") for path in paths}
@@ -370,12 +383,17 @@ def self_test(files: dict[str, str]) -> tuple[list[str], int]:
         copy[path] = files[path].replace(old, new)
         return copy
 
+    def drop_first(path: str) -> dict[str, str]:
+        """The comparator file `path` without its first theorem name."""
+        config = json.loads(files[path])
+        config["theorem_names"] = config["theorem_names"][1:]
+        return {**files, path: json.dumps(config, indent=2) + "\n"}
+
     first_proved = json.loads(files["comparator.json"])["theorem_names"][0]
     short = first_proved.split(".", 1)[1]
-    analytic = json.loads(files["comparator-analytic.json"])["theorem_names"][0]
     faults = {
         "a proved theorem dropped from comparator.json": (
-            mutate("comparator.json", f'    "{first_proved}",\n', ""), "comparator.json"),
+            drop_first("comparator.json"), "comparator.json"),
         "an open theorem listed as proved": (
             mutate("comparator.json", f'"{first_proved}"',
                    f'"{NAMESPACE}.conjecture",\n    "{first_proved}"'), "comparator.json"),
@@ -398,8 +416,20 @@ def self_test(files: dict[str, str]) -> tuple[list[str], int]:
             mutate("Challenge/Analytic.lean", "c / (K : ℝ) ^ μ ≤ L * Real.log 2",
                    "c / (K : ℝ) ^ μ < L * Real.log 2"), "not defined with the same text"),
         "a proved theorem dropped from comparator-analytic.json": (
-            mutate("comparator-analytic.json", f'    "{analytic}"\n', ""),
-            "comparator-analytic.json"),
+            drop_first("comparator-analytic.json"), "comparator-analytic.json"),
+        "a proved theorem dropped from comparator-heavy.json": (
+            drop_first("comparator-heavy.json"), "comparator-heavy.json"),
+        "the third comparator file pointing at the default library": (
+            mutate("comparator-heavy.json", '"solution_module": "Heavy"',
+                   '"solution_module": "Collatz"'), "solution_module must be 'Heavy'"),
+        "the third challenge file importing the dependency its proofs use": (
+            mutate("Challenge/Heavy.lean", "public import Challenge.Analytic\n",
+                   "public import Challenge.Analytic\npublic import Matveev.StatementCheck\n"),
+            "it may import only"),
+        "sorry in the heavy library": (
+            mutate("Heavy/Matveev.lean", "theorem matveevConstant_pos : 0 < matveevConstant := by\n  unfold matveevConstant\n  positivity",
+                   "theorem matveevConstant_pos : 0 < matveevConstant := by\n  sorry"),
+            "'sorry' is not allowed"),
         "sorry in the library": (
             mutate("Collatz/Basic.lean", "theorem reachesOne_one : ReachesOne 1 := ⟨0, rfl⟩",
                    "theorem reachesOne_one : ReachesOne 1 := by sorry"), "'sorry' is not allowed"),

@@ -1,6 +1,7 @@
 name: ci
 
-# The same checks as scripts/verify.sh, as a GitHub workflow. It starts only by hand ("Run
+# The checks of scripts/verify.sh for the first two lists of statements, as a GitHub workflow
+# (the third list needs a large dependency and is checked with `scripts/verify.sh --heavy`). It starts only by hand ("Run
 # workflow"); scripts/verify.sh on the maintainer's machine is the check of record. To have it
 # run on every change, add `push:` (branches: [main]) and `pull_request:` under `on:`.
 #
@@ -77,9 +78,9 @@ jobs:
       - name: lake build (fails on any warning, so on any sorry)
         run: lake build --wfail
 
-      # Not part of the default build: every theorem in it ends in `sorry` by design.
-      - name: The challenge file compiles
-        run: lake build Challenge
+      # Not part of the default build: every theorem in them ends in `sorry` by design.
+      - name: The challenge files compile
+        run: lake build Challenge Challenge.Analytic Challenge.Heavy
 
   verify:
     runs-on: ubuntu-24.04
@@ -118,6 +119,9 @@ jobs:
 
       - name: lake comparator, with every bundled checker
         run: lake comparator --paranoid
+
+      - name: lake comparator, the second list of statements
+        run: lake comparator --paranoid --config comparator-analytic.json
 
       - name: lake check
         run: lake check

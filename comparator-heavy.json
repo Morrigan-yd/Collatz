@@ -1,0 +1,14 @@
+{
+  "challenge_module": "Challenge.Heavy",
+  "solution_module": "Heavy",
+  "theorem_names": [
+    "Collatz.logGap_matveev",
+    "Collatz.cycle_min_le"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

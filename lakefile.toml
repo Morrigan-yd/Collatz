@@ -15,6 +15,14 @@ name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4"
 rev = "v4.37.1"
 
+# Matveev's theorem (jcobosmeta/lean-matveev-theorem, Apache-2.0), pinned to the commit that was
+# built and checked here on 2026-12-31. Only the `Heavy` library imports it, so the default build
+# does not compile it.
+[[require]]
+name = "Matveev"
+git = "https://github.com/jcobosmeta/lean-matveev-theorem"
+rev = "75e0bc940574298e3fdd1cf77934328d544fe1ee"
+
 # The proofs. `lake comparator` reads this library as the solution.
 [[lean_lib]]
 name = "Collatz"
@@ -24,7 +32,12 @@ name = "Collatz"
 [[lean_lib]]
 name = "Numlogic"
 
+# Results that need a large dependency or a long computation. Not a default target: built and
+# checked on demand (`scripts/verify.sh --heavy`), against `comparator-heavy.json`.
+[[lean_lib]]
+name = "Heavy"
+
 # The trusted statements. `Challenge.lean` imports nothing; `Challenge/Analytic.lean` imports it
-# and Mathlib.
+# and Mathlib; `Challenge/Heavy.lean` imports those.
 [[lean_lib]]
 name = "Challenge"

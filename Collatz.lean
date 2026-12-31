@@ -12,6 +12,7 @@ public import Collatz.Cycle
 public import Collatz.CycleLength
 public import Collatz.LogGap
 public import Collatz.Shortcut
+public import Collatz.Dichotomy
 public import Collatz.Climb
 public import Collatz.Controls
 public import Collatz.Bridge

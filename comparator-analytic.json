@@ -2,7 +2,9 @@
   "challenge_module": "Challenge.Analytic",
   "solution_module": "Collatz",
   "theorem_names": [
-    "Collatz.cycle_min_le_of_logGap"
+    "Collatz.cycle_min_le_of_logGap",
+    "Collatz.positiveDensity_of_not_reachesOne",
+    "Collatz.positiveDensity_of_unbounded"
   ],
   "definition_names": [],
   "permitted_axioms": [
