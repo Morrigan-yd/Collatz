@@ -47,6 +47,7 @@ real numbers and for proofs that need a large dependency, are described further 
 | `conjecture_of_isParadoxical_bounded` | **If** the lengths of paradoxical sequences are bounded, as they are if there are only finitely many, every positive number reaches 1 | Proved here, with the hypothesis |
 | `isParadoxical_le_of_le` | Every paradoxical sequence that starts at a number up to 10,000 starts at a number up to 4,614 and has at most 92 steps | Proved here |
 | `conjecture_of_isParadoxical_le_4614` | **If** no paradoxical sequence starts above 4,614, every positive number reaches 1 | Proved here, with the hypothesis |
+| `isParadoxical_lt_three_pow` | A paradoxical sequence of j steps starts below 3^j, so there are only finitely many of each length | Known, not yet proved here |
 | `noDivergence` | No trajectory is unbounded | Open |
 | `noNontrivialCycle` | 1 → 4 → 2 → 1 is the only cycle of positive numbers | Open |
 | `conjecture` | The Collatz conjecture | Open |
@@ -55,9 +56,9 @@ real numbers and for proofs that need a large dependency, are described further 
 statement in its list, with no axiom beyond `propext`, `Quot.sound` and `Classical.choice`. Each
 list has its own file of settings for that check (`comparator.json`, `comparator-analytic.json`,
 `comparator-heavy.json`).
-"Open" means nobody has a proof. `Challenge.lean` has a third part, "Known, not yet proved here",
-for results that are in the literature or follow from a published argument and whose formal proof
-is still to be written; it is empty at present.
+"Open" means nobody has a proof. "Known, not yet proved here" is for results that are in the
+literature or follow from a published argument and whose formal proof is still to be written;
+the statement is fixed in the list first.
 
 None of the proved results is new mathematics. They are the first rungs, and they exercise the
 machinery that later rungs will rely on. The range in `reachesOne_of_le` is small next to computer

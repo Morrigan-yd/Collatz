@@ -192,7 +192,15 @@ theorem conjecture_of_isParadoxical_le_4614 (h : ∀ n j, IsParadoxical n j → 
 
 /-! ## Known, not yet proved here -/
 
--- Nothing is registered in this part at present.
+/-- A paradoxical sequence of `j` steps starts below `3 ^ j`. So there are only finitely many
+paradoxical sequences of each length, as Rozier and Terracol note after their Corollary 4.4, and
+the hypothesis of `conjecture_of_isParadoxical_bounded` says the same as "there are only finitely
+many paradoxical sequences". The bound is crude but elementary (they bound the harmonic mean of
+the odd terms instead): by their Theorem 2.4 the `+ 1` of the odd steps adds at most
+`(3 ^ q - 2 ^ q) / 2 ^ q` to the result of `j` steps with `q` odd ones, and a paradoxical
+sequence needs it to add at least `n * (2 ^ j - 3 ^ q) / 2 ^ j`. -/
+theorem isParadoxical_lt_three_pow (n j : Nat) (h : IsParadoxical n j) : n < 3 ^ j := by
+  sorry
 
 /-! ## Open -/
 
