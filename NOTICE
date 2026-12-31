@@ -15,5 +15,16 @@ Numlogic/ and Numlogic.lean
     needed are listed in Numlogic/PORTING.txt. CC0 asks for no attribution; it is given here
     because the work is theirs.
 
+CollatzMCycles/ and CollatzMCycles.lean
+    A port to Lean v4.37.1 of hamsade-google/collatz-mcycles-lean
+    (https://github.com/hamsade-google/collatz-mcycles-lean) at commit
+    7938ce2ba880e376d163e0a984bb865c38af2d3a, licensed under the Apache License, Version 2.0.
+    Its metadata names Hamed Sadeghi, Moritz Firsching and Goran Žužić as authors. The upstream
+    files carry no copyright header and the repository has no NOTICE file. Its definitions
+    collatzStep, collatzShortcut and IsMCycle follow google-deepmind/formal-conjectures
+    (Apache License, Version 2.0). The files were modified for this toolchain: each says so in
+    its first line, and the changes are listed in CollatzMCycles/PORTING.txt. No statement was
+    changed.
+
 When code from another project is copied in, the copied file keeps its original notice and the
 project is listed above with its license.

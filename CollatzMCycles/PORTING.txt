@@ -1,0 +1,108 @@
+NOTE FOR READERS OF THIS REPOSITORY
+===================================
+The notes below were written in the workspace where the port was made, and are kept as written.
+That workspace is not part of this repository, so some files the notes mention do not exist
+here: the upstream clone, the generator and statement-comparison scripts, the axiom audit, the
+build logs and the workspace's own lakefile. 18 Lean files of the library are included here (the upstream statement list, its solution file and the corollary file mentioned below are not); the first line of each says `CollatzMCycles/PORTING.txt`.
+
+PORTING NOTES: hamsade-google/collatz-mcycles-lean -> Lean v4.37.1 / Mathlib v4.37.1
+===================================================================================
+
+Source:  https://github.com/hamsade-google/collatz-mcycles-lean
+Commit:  7938ce2ba880e376d163e0a984bb865c38af2d3a (7938ce2, the head of the default branch on
+         2026-12-31)
+Was:     leanprover/lean4:v4.35.0, Mathlib v4.35.0 (rev 56a005855ea17e0b0958f73ec801ae140b0a1679)
+Now:     leanprover/lean4:v4.37.1, Mathlib v4.37.1 (rev 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf)
+
+No statement, declaration name, namespace, module name or library name was changed. Nothing was
+left out. `check_statements.py` finds 0 differences across 543 declaration headers in 20 files
+(output in check_statements.out). The upstream module-system structure (`module`,
+`public import`, `@[expose] public section`) is kept unchanged.
+
+Changes common to every .lean file (20 files)
+---------------------------------------------
+* A new first line:
+    -- Ported to Lean v4.37.1 from hamsade-google/collatz-mcycles-lean at 7938ce2 (file <path>); changes are listed in PORTING.txt.
+  The upstream files have no copyright or license header, so there was nothing above it to keep.
+  The line is a comment placed before `module`.
+
+Build configuration
+-------------------
+* lean-toolchain: `leanprover/lean4:v4.35.0` -> `leanprover/lean4:v4.37.1`.
+* lakefile.toml:
+  - mathlib is required as `git = "https://github.com/leanprover-community/mathlib4"`,
+    `rev = "v4.37.1"`. Upstream used `scope = "leanprover-community"`, `rev = "v4.35.0"`. The git
+    form matches the owner's project and its manifest, so the build needs no network.
+  - `defaultTargets`: upstream had ["CollatzMCycles", "Challenge", "Solution"]; now
+    ["CollatzMCycles", "Solution"]. `Challenge` (its statements end in `sorry`) is still declared
+    as a library, but it is not a default target. Build it with `lake build Challenge`.
+  - `[leanOptions]` kept as upstream: pp.unicode.fun = true, relaxedAutoImplicit = false,
+    maxSynthPendingDepth = 3. Nothing was added, and no linter was turned on or off.
+  - Added a non-default library `Extras` (roots = ["Extras.MeasureCorollary"]). It is a port-local
+    addition (see below), not upstream code.
+* lake-manifest.json: copied from the owner's project. The "Matveev" entry is removed and the
+  top-level name is set to "collatz_mcycles" (the upstream package name).
+* .lake/packages: a reflink copy of the owner's prebuilt packages, without Matveev.
+* Challenge.lean, Solution.lean, comparator.json: unchanged, apart from Challenge.lean's and
+  Solution.lean's first-line comment. comparator.json is byte-identical.
+* LICENSE: copied byte-identical from upstream.
+* Not copied: README.md, formalization.yaml, .github/workflows/palomar-preflight.yml, scripts/
+  (verify-comparator.sh, check-lean-sources.py, validate-formalization.rb). They are not Lean
+  sources, and none of them is needed to build. They remain available in the clone at
+  audits/src/hamsade.
+
+Per-file proof repairs (proof bodies only)
+------------------------------------------
+CollatzMCycles/Blocks.lean
+  1. `MCycleData.padicValNat_two` (statement unchanged:
+     `padicValNat 2 (3 ^ D.k j * D.a j - 1) = D.l j`).
+     Why: Mathlib (2026-10-28) moved the `padicValNat` API to `multiplicity`. `padicValNat` is now
+     defined via `Nat.maxPowDvdDiv`, and `pow_padicValNat_dvd` / `padicValNat_dvd_iff_le` are
+     deprecated aliases whose types mention `multiplicity`. They no longer typecheck here.
+     Change: added `rw [Nat.padicValNat_def]` (`padicValNat p n = multiplicity p n`) before
+     `apply le_antisymm`. Replaced `pow_padicValNat_dvd` with `(pow_multiplicity_dvd _ _)` and
+     `padicValNat_dvd_iff_le` with `multiplicity_dvd_iff_le` (the deprecation targets).
+  2. `exists_even_odd` (statement unchanged): deleted the two lines
+       `simp only [Nat.not_even_iff_odd] at hall`
+       `simp only [Nat.not_odd_iff_even] at hall`
+     Why: in Mathlib v4.37.1, `push Not` itself rewrites `¬ Even x` to `Odd x` and `¬ Odd x` to
+     `Even x` (checked in a scratch file). Those `simp only` calls then made no progress, which is
+     an error.
+
+CollatzMCycles/Diophantine/Lcm.lean
+  3. `D_dvd_primorial_mul`: in the `rw` list, `Finsupp.add_apply` -> `add_apply` and
+     `Finsupp.smul_apply` -> `smul_apply`.
+     Why: deprecated in Mathlib in favor of the generic `add_apply` / `smul_apply`
+     (`IsAddApply` / `IsSMulApply`). The deprecation warnings fail `--wfail`.
+  4. `D_two_mul_le`: `by gcongr; norm_num; exact sqrt_two_mul_le k` ->
+     `by gcongr; exact sqrt_two_mul_le k`.
+     Why: the default-on `linter.unusedTactic` reported that `norm_num` no longer changes the goal.
+     The likely cause is that `gcongr` now closes the numeric side goal itself.
+
+CollatzMCycles/Diophantine/PadeAlgebra.lean
+  5. `tnorm_one_le`: in the `rw` list, `coeff_one_zero` ->
+     `(show (1 : ℤ[X]).coeff 0 = 1 by simp)`.
+     Why: `Polynomial.coeff_one_zero` became `protected` and deprecated (2026-10-25). With
+     `open Polynomial` the bare name no longer resolves (error: unknown identifier). The
+     replacement is the same equation, proved inline, in the style the file already uses two lines
+     below.
+
+All other files (CollatzMCycles.lean, SpecDefs, Orbit, Raney, CycleProduct, Telescopic, LogBounds,
+Unimodular, Witnesses, WitnessData, PadeIntegrals, Measure, Terminal, Le91, Trivial, Challenge,
+Solution): no change beyond the first-line comment.
+
+Not ported
+----------
+Nothing. Every upstream .lean file and declaration is present, including the unused m = 92..100
+cascade certificates in WitnessData.lean.
+
+Port-local additions (not upstream; not in the default build)
+-------------------------------------------------------------
+* Extras/MeasureCorollary.lean (library `Extras`):
+  `CollatzMCyclesPort.linearForm_lower_bound` and `..._rpow`. They restate
+  `CollatzMCycles.Diophantine.measure_bound` as
+  `∀ K L, 0 < K → 3 ^ K < 2 ^ L → (1/2)^3583 / K^48 ≤ L log 2 − K log 3`, where L is the exponent
+  of 2. Headed with the owner's copyright line, because it is new code.
+* AxiomAudit.lean (in no library): `#print axioms` for the main results. Output in axiom-audit.out.
+* check_statements.py (+ check_statements.out): the statement check.
+* REPORT.txt, NOTICES.txt, this file, and build-final.log / build-final.time (the clean build).

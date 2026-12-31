@@ -19,8 +19,8 @@ files around them honest and runs in a second:
 5. Every theorem of "Proved here" is declared exactly once in the library, and no other
    challenge theorem is declared there.
 6. `README.md` mentions every challenge theorem, and it is the only tracked `.md` file.
-7. Every file of the vendored library `Numlogic/` carries its provenance header, is a module,
-   contains none of the words refused in 4, and is imported by `Numlogic.lean`.
+7. Every file of the vendored libraries `Numlogic/` and `CollatzMCycles/` carries its provenance
+   header, is a module and contains none of the words refused in 4.
 
 Usage:
     python3 scripts/check_ladder.py              # check the repository
@@ -60,10 +60,22 @@ HEADER = (
     "Released under Apache 2.0 license as described in the file LICENSE.\n"
     "-/\n"
 )
-# Vendored code: a port of the Collatz core of smangano/numlogic at its CC0 commit.
-VENDORED = "Numlogic"
-VENDORED_HEADER = "/-\nPorted from smangano/numlogic, file `lean/"
-VENDORED_ROOT_HEADER = "/-\nRoot of the port of the Collatz core of smangano/numlogic at commit 3cbc766 (CC0 1.0)."
+# Vendored code, each library with the first lines its files must carry and whether its root
+# file imports every other file directly.
+VENDORED = {
+    # The Collatz core of smangano/numlogic at its CC0 commit.
+    "Numlogic": {
+        "header": "/-\nPorted from smangano/numlogic, file `lean/",
+        "root_header": "/-\nRoot of the port of the Collatz core of smangano/numlogic at commit 3cbc766 (CC0 1.0).",
+        "flat": True,
+    },
+    # hamsade-google/collatz-mcycles-lean (Apache-2.0).
+    "CollatzMCycles": {
+        "header": "-- Ported to Lean v4.37.1 from hamsade-google/collatz-mcycles-lean at 7938ce2 (file CollatzMCycles/",
+        "root_header": "-- Ported to Lean v4.37.1 from hamsade-google/collatz-mcycles-lean at 7938ce2 (file CollatzMCycles.lean)",
+        "flat": False,
+    },
+}
 # Words that have no place in the library: unfinished proofs, new axioms, and ways of replacing
 # what the kernel checks by what a compiler runs.
 FORBIDDEN = [
@@ -259,7 +271,8 @@ def check(files: dict[str, str], tracked_md: list[str] | None) -> list[str]:
     problems: list[str] = []
     library = {path: text for path, text in files.items()
                if any(path == f"{lib}.lean" or path.startswith(f"{lib}/") for lib in LIBRARIES)}
-    vendored = {path: text for path, text in files.items() if path.startswith(VENDORED)}
+    vendored = {path: text for path, text in files.items()
+                if any(path == f"{v}.lean" or path.startswith(f"{v}/") for v in VENDORED)}
     library_defs = [normalize(body) for text in library.values()
                     for _, _, body in blocks(blank_comments(text), "def")]
 
@@ -327,27 +340,31 @@ def check(files: dict[str, str], tracked_md: list[str] | None) -> list[str]:
     if extra:
         problems.append(f"README.md must be the only tracked .md file; also tracked: {extra}")
 
-    # 7. The vendored library.
-    vendored_root = blank_comments(files[f"{VENDORED}.lean"])
-    vendored_imports = set(re.findall(rf"(?m)^public import ({VENDORED}\.\S+)$", vendored_root))
-    for path, text in sorted(vendored.items()):
-        is_root = path == f"{VENDORED}.lean"
-        if not text.startswith(VENDORED_ROOT_HEADER if is_root else VENDORED_HEADER):
-            problems.append(f"{path}: the provenance header is missing or differs")
-        stripped = blank_comments(text)
-        if not re.search(r"(?m)^module$", stripped):
-            problems.append(f"{path}: the file is not a module")
-        for word in FORBIDDEN:
-            for m in re.finditer(rf"(?<![\w.]){re.escape(word)}(?![\w])", stripped):
-                line = stripped.count("\n", 0, m.start()) + 1
-                problems.append(f"{path}:{line}: '{word}' is not allowed in the vendored library")
-        if not is_root:
-            module = path[: -len(".lean")].replace("/", ".")
-            if module not in vendored_imports:
-                problems.append(f"{path}: not imported by {VENDORED}.lean, so it is never built")
-    for module in sorted(vendored_imports):
-        if module.replace(".", "/") + ".lean" not in vendored:
-            problems.append(f"{VENDORED}.lean imports {module}, which has no file")
+    # 7. The vendored libraries.
+    for name, rule in VENDORED.items():
+        root_path = f"{name}.lean"
+        vendored_root = blank_comments(files[root_path])
+        vendored_imports = set(re.findall(rf"(?m)^public import ({name}\.\S+)$", vendored_root))
+        for path, text in sorted(vendored.items()):
+            if not (path == root_path or path.startswith(f"{name}/")):
+                continue
+            is_root = path == root_path
+            if not text.startswith(rule["root_header"] if is_root else rule["header"]):
+                problems.append(f"{path}: the provenance header is missing or differs")
+            stripped = blank_comments(text)
+            if not re.search(r"(?m)^module$", stripped):
+                problems.append(f"{path}: the file is not a module")
+            for word in FORBIDDEN:
+                for m in re.finditer(rf"(?<![\w.]){re.escape(word)}(?![\w])", stripped):
+                    line = stripped.count("\n", 0, m.start()) + 1
+                    problems.append(f"{path}:{line}: '{word}' is not allowed in the vendored library")
+            if rule["flat"] and not is_root:
+                module = path[: -len(".lean")].replace("/", ".")
+                if module not in vendored_imports:
+                    problems.append(f"{path}: not imported by {root_path}, so it is never built")
+        for module in sorted(vendored_imports):
+            if module.replace(".", "/") + ".lean" not in vendored:
+                problems.append(f"{root_path} imports {module}, which has no file")
 
     return problems
 
@@ -359,8 +376,9 @@ def read_repository() -> tuple[dict[str, str], list[str] | None]:
     for lib in LIBRARIES:
         paths += [f"{lib}.lean"]
         paths += sorted(str(p.relative_to(ROOT)) for p in (ROOT / lib).rglob("*.lean"))
-    paths += [f"{VENDORED}.lean"]
-    paths += sorted(str(p.relative_to(ROOT)) for p in (ROOT / VENDORED).rglob("*.lean"))
+    for name in VENDORED:
+        paths += [f"{name}.lean"]
+        paths += sorted(str(p.relative_to(ROOT)) for p in (ROOT / name).rglob("*.lean"))
     files = {path: (ROOT / path).read_text(encoding="utf-8") for path in paths}
     try:
         out = subprocess.run(
@@ -461,6 +479,9 @@ def self_test(files: dict[str, str]) -> tuple[list[str], int]:
             "not allowed in the vendored library"),
         "a vendored file without its provenance header": (
             mutate("Numlogic/CollatzDescent.lean", "Ported from smangano/numlogic, file", "From a file"),
+            "provenance header"),
+        "a vendored file of the second library without its provenance line": (
+            mutate("CollatzMCycles/SpecDefs.lean", "-- Ported to Lean v4.37.1 from", "-- From"),
             "provenance header"),
         "a vendored file left out of Numlogic.lean": (
             mutate("Numlogic.lean", "public import Numlogic.CollatzWidthGrowth\n", ""),

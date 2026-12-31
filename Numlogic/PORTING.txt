@@ -1,3 +1,10 @@
+NOTE FOR READERS OF THIS REPOSITORY
+===================================
+The notes below were written in the workspace where the port was made, and are kept as written.
+That workspace is not part of this repository, so some files the notes mention do not exist
+here: the upstream clone, the generator and statement-comparison scripts, the axiom audit, the
+build logs and the workspace's own lakefile. The 18 Lean files and their root file are included here; the header of each says `Numlogic/PORTING.txt`.
+
 PORTING NOTES: smangano/numlogic Collatz core, commit 3cbc766 -> Lean v4.37.1
 ===========================================================================
 

@@ -7,7 +7,8 @@
     "Collatz.conjecture_iff_noDivergence_and_noNontrivialCycle",
     "Collatz.iter_two_pow_mul_sub_one",
     "Collatz.cycle_length_ge",
-    "Collatz.conjecture_iff_odd_fraction"
+    "Collatz.conjecture_iff_odd_fraction",
+    "Collatz.cycle_min_le_poly"
   ],
   "definition_names": [],
   "permitted_axioms": [

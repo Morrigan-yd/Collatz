@@ -45,6 +45,21 @@ starting numbers. -/
 def PredecessorsHavePositiveDensity : Prop :=
   ∀ a : ℕ, 0 < a → a % 3 ≠ 0 → HasPositiveLowerDensity {n | ∃ k, iter k n = a}
 
+/-- The shortcut map: an even number is halved, an odd number `n` goes to `(3 * n + 1) / 2`. -/
+def shortcut (n : ℕ) : ℕ :=
+  if Even n then n / 2 else (3 * n + 1) / 2
+
+/-- `n` lies on a cycle of the shortcut map that has exactly `m` local minima: `n` is positive,
+returns to itself after some `p > 0` shortcut steps without repeating a value on the way, and
+exactly `m` of the `p` values on the cycle are smaller than both their predecessor and their
+successor. -/
+def IsMCycle (m n : ℕ) : Prop :=
+  0 < n ∧ ∃ p > 0, shortcut^[p] n = n ∧
+    ((List.range p).map (shortcut^[·] n)).Nodup ∧
+    ((Finset.range p).filter fun i =>
+      shortcut^[i + 1] n < shortcut^[i] n ∧
+      shortcut^[i + 1] n < shortcut^[i + 2] n).card = m
+
 /-! ## Proved here -/
 
 /-- **Conditional on `LogGap c μ`.** If the gap between `L * log 2` and `K * log 3` is at least
@@ -82,6 +97,25 @@ the numbers with an unbounded trajectory have positive lower density. -/
 theorem positiveDensity_of_unbounded (h : PredecessorsHavePositiveDensity) {n : ℕ}
     (hunb : ∀ B, ∃ k, B < iter k n) :
     HasPositiveLowerDensity {m | ∀ B, ∃ k, B < iter k m} := by
+  sorry
+
+/-- The gap hypothesis holds with exponent 48: whenever `K > 0` and `3 ^ K < 2 ^ L`, the gap
+`L * log 2 - K * log 3` is at least `2 ^ (-3583) / K ^ 48`. No hypothesis. The proof is the Padé
+estimate `measure_bound` of hamsade-google/collatz-mcycles-lean. With it,
+`cycle_min_le_of_logGap` gives `cycle_min_le_poly` in `Challenge.lean`. -/
+theorem logGap_pade : LogGap ((1 / 2) ^ 3583) 48 := by
+  sorry
+
+/-- **Conditional on the computer search up to `2 ^ 71`.** If every positive number up to
+`2 ^ 71` reaches 1, then no number above 2 lies on a cycle of the shortcut map with 91 or fewer
+local minima.
+
+This is a theorem of Hercher (2023); the formal proof is from
+hamsade-google/collatz-mcycles-lean. The search itself (Bařina, 2025) is a computation outside
+any proof assistant, which is why it stands here as a hypothesis. The definition `IsMCycle` is
+not empty: the known cycle `1 → 2 → 1` of the shortcut map is a cycle with one local minimum. -/
+theorem not_isMCycle_of_le_91 (hB : ∀ k : ℕ, 0 < k → k ≤ 2 ^ 71 → ReachesOne k) (m n : ℕ)
+    (hm : m ≤ 91) (hn : 2 < n) : ¬ IsMCycle m n := by
   sorry
 
 /-! ## Known, not yet proved here -/

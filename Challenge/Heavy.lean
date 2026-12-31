@@ -41,7 +41,7 @@ theorem logGap_matveev : LogGap matveevConstant matveevExponent := by
 
 /-- Every cycle of length `k` contains a number that is at most
 `k ^ (matveevExponent + 1) / (3 * matveevConstant)`. No hypothesis. The bound is explicit and
-enormous (an elementary bound of about `k * 3 ^ k` is smaller for `k` up to roughly `10 ^ 10`);
+enormous (the elementary bound, below `3 ^ k`, is smaller for `k` up to roughly `10 ^ 10`);
 what it has is that it is polynomial in `k`. It is `cycle_min_le_of_logGap` with its hypothesis
 supplied by `logGap_matveev`. -/
 theorem cycle_min_le {n k : ℕ} (hn : 0 < n) (hk : 0 < k) (hcyc : iter k n = n) :
