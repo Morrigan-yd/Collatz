@@ -19,6 +19,8 @@ files around them honest and runs in a second:
 5. Every theorem of "Proved here" is declared exactly once in the library, and no other
    challenge theorem is declared there.
 6. `README.md` mentions every challenge theorem, and it is the only tracked `.md` file.
+7. Every file of the vendored library `Numlogic/` carries its provenance header, is a module,
+   contains none of the words refused in 4, and is imported by `Numlogic.lean`.
 
 Usage:
     python3 scripts/check_ladder.py              # check the repository
@@ -51,6 +53,10 @@ HEADER = (
     "Released under Apache 2.0 license as described in the file LICENSE.\n"
     "-/\n"
 )
+# Vendored code: a port of the Collatz core of smangano/numlogic at its CC0 commit.
+VENDORED = "Numlogic"
+VENDORED_HEADER = "/-\nPorted from smangano/numlogic, file `lean/"
+VENDORED_ROOT_HEADER = "/-\nRoot of the port of the Collatz core of smangano/numlogic at commit 3cbc766 (CC0 1.0)."
 # Words that have no place in the library: unfinished proofs, new axioms, and ways of replacing
 # what the kernel checks by what a compiler runs.
 FORBIDDEN = [
@@ -245,6 +251,7 @@ def check(files: dict[str, str], tracked_md: list[str] | None) -> list[str]:
     """Return the list of problems. `files` maps repository paths to their text."""
     problems: list[str] = []
     library = {path: text for path, text in files.items() if path.startswith("Collatz")}
+    vendored = {path: text for path, text in files.items() if path.startswith(VENDORED)}
     library_defs = [normalize(body) for text in library.values()
                     for _, _, body in blocks(blank_comments(text), "def")]
 
@@ -309,6 +316,28 @@ def check(files: dict[str, str], tracked_md: list[str] | None) -> list[str]:
     if extra:
         problems.append(f"README.md must be the only tracked .md file; also tracked: {extra}")
 
+    # 7. The vendored library.
+    vendored_root = blank_comments(files[f"{VENDORED}.lean"])
+    vendored_imports = set(re.findall(rf"(?m)^public import ({VENDORED}\.\S+)$", vendored_root))
+    for path, text in sorted(vendored.items()):
+        is_root = path == f"{VENDORED}.lean"
+        if not text.startswith(VENDORED_ROOT_HEADER if is_root else VENDORED_HEADER):
+            problems.append(f"{path}: the provenance header is missing or differs")
+        stripped = blank_comments(text)
+        if not re.search(r"(?m)^module$", stripped):
+            problems.append(f"{path}: the file is not a module")
+        for word in FORBIDDEN:
+            for m in re.finditer(rf"(?<![\w.]){re.escape(word)}(?![\w])", stripped):
+                line = stripped.count("\n", 0, m.start()) + 1
+                problems.append(f"{path}:{line}: '{word}' is not allowed in the vendored library")
+        if not is_root:
+            module = path[: -len(".lean")].replace("/", ".")
+            if module not in vendored_imports:
+                problems.append(f"{path}: not imported by {VENDORED}.lean, so it is never built")
+    for module in sorted(vendored_imports):
+        if module.replace(".", "/") + ".lean" not in vendored:
+            problems.append(f"{VENDORED}.lean imports {module}, which has no file")
+
     return problems
 
 
@@ -317,6 +346,8 @@ def read_repository() -> tuple[dict[str, str], list[str] | None]:
     for spec in CHALLENGES:
         paths += [spec["file"], spec["config"]]
     paths += sorted(str(p.relative_to(ROOT)) for p in (ROOT / "Collatz").rglob("*.lean"))
+    paths += [f"{VENDORED}.lean"]
+    paths += sorted(str(p.relative_to(ROOT)) for p in (ROOT / VENDORED).rglob("*.lean"))
     files = {path: (ROOT / path).read_text(encoding="utf-8") for path in paths}
     try:
         out = subprocess.run(
@@ -394,6 +425,16 @@ def self_test(files: dict[str, str]) -> tuple[list[str], int]:
         "a missing license header": (
             mutate("Collatz/Climb.lean", "Copyright (c) 2026 Morrigan-yd.", "Copyright (c) 2026."),
             "license header"),
+        "sorry in the vendored library": (
+            mutate("Numlogic/CollatzUniversalReturn.lean", "theorem unrestricted_return_iff_collatz :",
+                   "theorem planted : False := by sorry\n\ntheorem unrestricted_return_iff_collatz :"),
+            "not allowed in the vendored library"),
+        "a vendored file without its provenance header": (
+            mutate("Numlogic/CollatzDescent.lean", "Ported from smangano/numlogic, file", "From a file"),
+            "provenance header"),
+        "a vendored file left out of Numlogic.lean": (
+            mutate("Numlogic.lean", "public import Numlogic.CollatzWidthGrowth\n", ""),
+            "not imported by Numlogic.lean"),
     }
     failures = []
     if check(files, ["README.md"]):

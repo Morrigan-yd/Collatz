@@ -5,7 +5,7 @@ description = "A machine-checked ladder of results toward the Collatz conjecture
 homepage = "https://github.com/Morrigan-yd/Collatz"
 # `Challenge` is left out of the default targets on purpose: it is the list of statements and
 # ends every theorem in `sorry`, while the default build must be free of `sorry`.
-defaultTargets = ["Collatz"]
+defaultTargets = ["Collatz", "Numlogic"]
 
 [leanOptions]
 autoImplicit = false
@@ -19,6 +19,12 @@ rev = "v4.37.1"
 [[lean_lib]]
 name = "Collatz"
 
-# The trusted statements. Imports nothing.
+# Vendored: the Collatz core of smangano/numlogic at its CC0 commit, ported to this toolchain
+# with no statement changed (Numlogic/PORTING.txt). `Collatz/Shortcut.lean` builds on it.
+[[lean_lib]]
+name = "Numlogic"
+
+# The trusted statements. `Challenge.lean` imports nothing; `Challenge/Analytic.lean` imports it
+# and Mathlib.
 [[lean_lib]]
 name = "Challenge"

@@ -27,16 +27,6 @@ the verified range, at most `3 + 1 / 100001`. Returning to the start therefore n
 
 namespace Collatz
 
-/-- The number of odd steps among the first `k` steps from `n`. -/
-def oddSteps : Nat → Nat → Nat
-  | 0, _ => 0
-  | k + 1, n => (if n % 2 = 0 then 0 else 1) + oddSteps k (step n)
-
-/-- The number of halvings among the first `k` steps from `n`. -/
-def evenSteps : Nat → Nat → Nat
-  | 0, _ => 0
-  | k + 1, n => (if n % 2 = 0 then 1 else 0) + evenSteps k (step n)
-
 theorem oddSteps_add_evenSteps (k n : Nat) : oddSteps k n + evenSteps k n = k := by
   induction k generalizing n with
   | zero => rfl

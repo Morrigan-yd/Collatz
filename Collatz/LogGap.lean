@@ -15,9 +15,10 @@ little: at most `K / (3 * m)`, where `m` bounds the cycle from below. So any low
 gap bounds the least element of a cycle from above.
 
 `LogGap c μ` names such a lower bound, `c / K ^ μ`. This file proves the implication and leaves
-the hypothesis to its sources: classical effective bounds (Rhin; Matveev) give it with a large
-exponent `μ`, and a claim that `log 3 / log 2` has irrationality exponent 2 would give it for
-every `μ > 1`.
+the hypothesis to its sources. With `μ = 13.3` it is a theorem of Rhin (1987), not proved here;
+with that exponent the bound on cycles is weaker than `cycle_length_ge`. The implication is the
+link through which any better bound on the gap acts: an irrationality exponent 2 for
+`log 3 / log 2` would give the hypothesis for every `μ > 1`.
 -/
 
 @[expose] public section

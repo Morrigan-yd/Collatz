@@ -39,4 +39,14 @@ def NoDivergence : Prop :=
 def NoNontrivialCycle : Prop :=
   ∀ n k, 0 < n → 0 < k → iter k n = n → n = 1 ∨ n = 2 ∨ n = 4
 
+/-- The number of odd steps (`n ↦ 3 * n + 1`) among the first `k` steps from `n`. -/
+def oddSteps : Nat → Nat → Nat
+  | 0, _ => 0
+  | k + 1, n => (if n % 2 = 0 then 0 else 1) + oddSteps k (step n)
+
+/-- The number of halvings among the first `k` steps from `n`. -/
+def evenSteps : Nat → Nat → Nat
+  | 0, _ => 0
+  | k + 1, n => (if n % 2 = 0 then 1 else 0) + evenSteps k (step n)
+
 end Collatz

@@ -1,0 +1,142 @@
+PORTING NOTES: smangano/numlogic Collatz core, commit 3cbc766 -> Lean v4.37.1
+===========================================================================
+
+Source: https://github.com/smangano/numlogic, commit 3cbc766 (3cbc766a9e5ad82418b64be818c4d8bfc2c27931,
+2026-12-18). At that commit LICENSE is the full text of CC0 1.0 Universal. Every ported file was taken
+with `git show 3cbc766:lean/<File>.lean`, never from a later commit (later material is CC BY 4.0).
+Original toolchain: leanprover/lean4:v4.29.0, Std only, no lakefile at that commit (files were built
+with `lean` and LEAN_PATH, so Lean's default options applied). Target: leanprover/lean4:v4.37.1.
+
+The port is produced mechanically by gen.py from the 18 original files:
+  python3 -I gen.py <directory holding the 18 original lean/<File>.lean files>
+
+Changes common to every file
+----------------------------
+1. Preamble. The original import lines and the module doc comment (if any) are replaced by:
+     the CC0 provenance header comment;
+     `module`;
+     one `public import` per original import (`import Std` -> `public import Std`,
+       `import <File>` -> `public import Numlogic.<File>`; same modules, same order);
+     the original module doc comment `/-! ... -/`, unchanged (CollatzMersenneOddBudget has none);
+     `@[expose] public section`.
+   Reason: the task asked for Lean module-system files, so that module-system libraries
+   (such as the Collatz project) can import them. `@[expose]` keeps every definition body visible
+   to importers, as it was before the module system; `private` declarations stay private.
+   Nothing after this preamble is changed except item 2.
+2. Deprecated core lemma names (38 occurrences, all inside proofs). Lean v4.37.1 deprecates
+   `if_pos`, `if_neg`, `if_true`, `if_false`; with `--wfail` the deprecation warnings fail the build.
+   Renames, each to a lemma with an identical type (checked with `#check` on v4.37.1):
+     if_pos   -> ite_eq_left   : ∀ {c} {h : Decidable c}, c → ∀ {α} {t e : α}, (if c then t else e) = t
+     if_neg   -> ite_eq_right  : ∀ {c} {h : Decidable c}, ¬c → ∀ {α} {t e : α}, (if c then t else e) = e
+     if_true  -> ite_true      : (if True then a else b) = a
+     if_false -> ite_false     : (if False then a else b) = b
+   None of the uses passes named arguments, so the different binder names of ite_true/ite_false
+   (a b instead of t e) do not matter.
+3. Options. lakefile.toml sets `autoImplicit = false`; every file compiles with it, so no statement
+   depended on auto-bound implicits. The two original `set_option maxRecDepth 8192 in` lines in
+   CollatzMergerSignature are kept unchanged. No option was added.
+
+No tactic needed repair; no `omega`/`simp` call was changed; no declaration was renamed, moved,
+re-namespaced, weakened or left out.
+
+Per-file changes (besides the common preamble of item 1)
+--------------------------------------------------------
+Numlogic/BooleanCollatz.lean  (from lean/BooleanCollatz.lean)
+  no change beyond the preamble
+
+Numlogic/BooleanExhaustion.lean  (from lean/BooleanExhaustion.lean)
+  original line 264, ported line 273: if_neg -> ite_eq_right
+  original line 354, ported line 363: if_neg -> ite_eq_right
+
+Numlogic/BooleanStreams.lean  (from lean/BooleanStreams.lean)
+  no change beyond the preamble
+
+Numlogic/CollatzBlockHandoffBudget.lean  (from lean/CollatzBlockHandoffBudget.lean)
+  original line 18, ported line 27: if_neg -> ite_eq_right
+  original line 29, ported line 38: if_pos -> ite_eq_left
+  original line 43, ported line 52: if_pos -> ite_eq_left
+  original line 50, ported line 59: if_neg -> ite_eq_right
+  original line 70, ported line 79: if_pos -> ite_eq_left
+  original line 82, ported line 91: if_neg -> ite_eq_right
+
+Numlogic/CollatzCutObstruction.lean  (from lean/CollatzCutObstruction.lean)
+  original line 26, ported line 35: if_pos -> ite_eq_left
+  original line 27, ported line 36: if_pos -> ite_eq_left
+  original line 33, ported line 42: if_neg -> ite_eq_right
+  original line 34, ported line 43: if_neg -> ite_eq_right
+  original line 108, ported line 117: if_pos -> ite_eq_left
+
+Numlogic/CollatzCycleWords.lean  (from lean/CollatzCycleWords.lean)
+  no change beyond the preamble
+
+Numlogic/CollatzDescent.lean  (from lean/CollatzDescent.lean)
+  original line 62, ported line 71: if_pos -> ite_eq_left
+  original line 100, ported line 109: if_false -> ite_false
+
+Numlogic/CollatzDigitEnvelope.lean  (from lean/CollatzDigitEnvelope.lean)
+  original line 26, ported line 35: if_pos -> ite_eq_left
+  original line 133, ported line 142: if_pos -> ite_eq_left
+
+Numlogic/CollatzMergerSignature.lean  (from lean/CollatzMergerSignature.lean)
+  original line 156, ported line 165: if_neg -> ite_eq_right
+
+Numlogic/CollatzMersenneObstacle.lean  (from lean/CollatzMersenneObstacle.lean)
+  original line 22, ported line 31: if_pos -> ite_eq_left
+  original line 24, ported line 33: if_false -> ite_false
+  original line 98, ported line 107: if_pos -> ite_eq_left
+  original line 102, ported line 111: if_false -> ite_false
+  original line 149, ported line 158: if_false -> ite_false
+  original line 285, ported line 294: if_pos -> ite_eq_left
+  original line 299, ported line 308: if_false -> ite_false
+
+Numlogic/CollatzMersenneOddBudget.lean  (from lean/CollatzMersenneOddBudget.lean)
+  original line 22, ported line 31: if_pos -> ite_eq_left
+  original line 23, ported line 32: if_pos -> ite_eq_left
+  original line 30, ported line 39: if_neg -> ite_eq_right
+  original line 31, ported line 40: if_neg -> ite_eq_right
+
+Numlogic/CollatzOddMersenneBasics.lean  (from lean/CollatzOddMersenneBasics.lean)
+  no change beyond the preamble
+
+Numlogic/CollatzParityExclusion.lean  (from lean/CollatzParityExclusion.lean)
+  original line 29, ported line 38: if_pos -> ite_eq_left
+  original line 30, ported line 39: if_pos -> ite_eq_left
+  original line 37, ported line 46: if_neg -> ite_eq_right
+  original line 38, ported line 47: if_neg -> ite_eq_right
+
+Numlogic/CollatzReturnDensity.lean  (from lean/CollatzReturnDensity.lean)
+  original line 95, ported line 104: if_true -> ite_true
+  original line 98, ported line 107: if_false -> ite_false
+
+Numlogic/CollatzRunDescent.lean  (from lean/CollatzRunDescent.lean)
+  original line 124, ported line 133: if_neg -> ite_eq_right
+
+Numlogic/CollatzUniversalReturn.lean  (from lean/CollatzUniversalReturn.lean)
+  no change beyond the preamble
+
+Numlogic/CollatzVisitBudget.lean  (from lean/CollatzVisitBudget.lean)
+  no change beyond the preamble
+
+Numlogic/CollatzWidthGrowth.lean  (from lean/CollatzWidthGrowth.lean)
+  original line 113, ported line 122: if_true -> ite_true
+  original line 116, ported line 125: if_false -> ite_false
+
+Not ported
+----------
+Nothing from the requested list. The import closure of the requested files at 3cbc766 is exactly
+these 18 files (Std is the only outside import). None of them contains `native_decide`,
+`decide +kernel`, `sorry`, `admit`, `axiom`, `unsafe`, `implemented_by`, `#eval`, `run_cmd`, macros
+or elaborators. Not part of this port by design: Lattice*, SmallMachine*, generated certificate
+files, everything under mathlib/. (CollatzPowerPrefixes appears in an earlier reader's closure list
+but is not imported by any of the 18 files, so it is not included.)
+
+Checks
+------
+- `lake build --wfail`: succeeds, no warnings.
+- `grep -rnw -E 'sorry|admit|native_decide|axiom|unsafe|implemented_by' Numlogic Numlogic.lean`:
+  no hits.
+- `python3 -I check_statements.py <clone>`: 282 declaration headers identical; for every file the
+  text below the preamble equals the original text below its imports and doc comment after only
+  the renames of item 2.
+- `lake env lean AxiomAudit.lean`: all 190 public theorems use at most propext, Classical.choice,
+  Quot.sound.

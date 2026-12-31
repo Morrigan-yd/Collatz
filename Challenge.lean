@@ -57,6 +57,16 @@ def NoDivergence : Prop :=
 def NoNontrivialCycle : Prop :=
   ∀ n k, 0 < n → 0 < k → iter k n = n → n = 1 ∨ n = 2 ∨ n = 4
 
+/-- The number of odd steps (`n ↦ 3 * n + 1`) among the first `k` steps from `n`. -/
+def oddSteps : Nat → Nat → Nat
+  | 0, _ => 0
+  | k + 1, n => (if n % 2 = 0 then 0 else 1) + oddSteps k (step n)
+
+/-- The number of halvings among the first `k` steps from `n`. -/
+def evenSteps : Nat → Nat → Nat
+  | 0, _ => 0
+  | k + 1, n => (if n % 2 = 0 then 1 else 0) + evenSteps k (step n)
+
 /-! ## Proved here -/
 
 /-- Every positive number up to `10 ^ 5` reaches 1. The proof is a computation checked inside
@@ -90,6 +100,16 @@ are `K = 971` and `L = 1539`. (Eliahou, 1993, obtains far larger bounds from far
 searches that are not machine-checked.) -/
 theorem cycle_length_ge (n k : Nat) (hn : 4 < n) (hk : 0 < k) (hcyc : iter k n = n) :
     2510 ≤ k := by
+  sorry
+
+/-- The conjecture is equivalent to: every number above 1 reaches a moment at which its odd steps
+number at most 7/13 of its halvings. (Since `3 ^ 7 < 2 ^ 13`, a trajectory has dropped below its
+start by the first such moment; at the moment itself it may be back above, as 3 is at step 20.)
+The proof is from smangano/numlogic, `unrestricted_return_iff_collatz`, where it is stated for
+the map that takes an odd step and the halving after it as one step. -/
+theorem conjecture_iff_odd_fraction :
+    (∀ n, 0 < n → ReachesOne n) ↔
+      ∀ n, 1 < n → ∃ k, 0 < evenSteps k n ∧ 13 * oddSteps k n ≤ 7 * evenSteps k n := by
   sorry
 
 /-! ## Known, not yet proved here -/

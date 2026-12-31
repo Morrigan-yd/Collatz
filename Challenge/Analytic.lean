@@ -38,11 +38,13 @@ def LogGap (c μ : ℝ) : Prop :=
 `c / K ^ μ`, then every cycle of length `k` contains a number that is at most
 `k ^ (μ + 1) / (3 * c)`.
 
-Where the hypothesis could come from. Effective bounds for linear forms in logarithms give it with
-a large exponent (Rhin, 1987, with `μ` about 13; Matveev's theorem with a far larger one). A
-proof that `log 3 / log 2` has irrationality exponent 2 would give it for every `μ > 1`, with a
-constant `c` that such a proof need not make explicit. None of these is proved in this
-repository. -/
+What the hypothesis is. With `μ = 13.3` it is a theorem: Rhin (1987) proved
+`|u * log 2 + v * log 3| ≥ max |u| |v| ^ (-13.3)`, which gives `LogGap c 13.3` for an explicit
+`c`. That theorem is not proved in this repository, which is why it stands here as a
+hypothesis. With that exponent the conclusion is weak (it says less than `cycle_length_ge`), so
+this theorem is a link and not a new bound: it turns any better lower bound on the gap into a
+better bound on cycles. A proof that `log 3 / log 2` has irrationality exponent 2 would give the
+hypothesis for every `μ > 1`, with a constant `c` that such a proof need not make explicit. -/
 theorem cycle_min_le_of_logGap {c μ : ℝ} (hc : 0 < c) (hμ : 0 ≤ μ) (h : LogGap c μ)
     {n k : ℕ} (hn : 0 < n) (hk : 0 < k) (hcyc : iter k n = n) :
     ∃ j, (iter j n : ℝ) ≤ (k : ℝ) ^ (μ + 1) / (3 * c) := by

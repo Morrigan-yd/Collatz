@@ -38,6 +38,7 @@ file says what is claimed, and the library has to supply the proofs.
 | `conjecture_iff_noDivergence_and_noNontrivialCycle` | The conjecture holds exactly when no trajectory is unbounded and 1 → 4 → 2 → 1 is the only cycle of positive numbers | Proved here |
 | `iter_two_pow_mul_sub_one` | 2^k·m − 1 reaches 3^k·m − 1 after 2k steps, so trajectories can rise without bound relative to where they start | Proved here |
 | `cycle_length_ge` | A cycle through a number above 4 has at least 2,510 steps, counting every halving and every 3n + 1 step | Proved here |
+| `conjecture_iff_odd_fraction` | The conjecture holds exactly when every number above 1 reaches a moment at which its 3n + 1 steps number at most 7/13 of its halvings | Proved here, from numlogic |
 | `noDivergence` | No trajectory is unbounded | Open |
 | `noNontrivialCycle` | 1 → 4 → 2 → 1 is the only cycle of positive numbers | Open |
 | `conjecture` | The Collatz conjecture | Open |
@@ -65,12 +66,26 @@ hypothesis and is proved with that hypothesis, not without it.
 
 | Theorem | Hypothesis | What it says | Status |
 |---|---|---|---|
-| `cycle_min_le_of_logGap` | `LogGap c μ`: whenever 3^K < 2^L, the gap L·log 2 − K·log 3 is at least c/K^μ | Every cycle of length k contains a number at most k^(μ+1)/(3c) | Proved here, with the hypothesis |
+| `cycle_min_le_of_logGap` | `LogGap c μ`: whenever K > 0 and 3^K < 2^L, the gap L·log 2 − K·log 3 is at least c/K^μ | Every cycle of length k contains a number at most k^(μ+1)/(3c) | Proved here, with the hypothesis |
 
-The hypothesis is the point: it isolates what a result from elsewhere would have to supply.
-Classical effective bounds for linear forms in logarithms give `LogGap` with a large exponent
-(Rhin, 1987; Matveev, 2000). A proof that log 3 / log 2 has irrationality exponent 2 would give
-it for every μ > 1. None of these is proved in this repository.
+The hypothesis is the point: it isolates what a result from elsewhere has to supply. With
+μ = 13.3 it is a known theorem (Rhin, 1987, in the form Simons and de Weger use), which is not
+proved in this repository. With that exponent the conclusion is weak: it says less than
+`cycle_length_ge` does. So this theorem is a link, not a new bound. It turns any better lower
+bound on the gap into a better bound on cycles; a proof that log 3 / log 2 has irrationality
+exponent 2, for instance, would give the hypothesis for every μ > 1.
+
+### Built on other people's work
+
+The aim is to build on what exists, not to redo it. So far one outside library is included:
+
+- [`Numlogic/`](Numlogic/) is a port of the Collatz core of
+  [smangano/numlogic](https://github.com/smangano/numlogic), taken at the commit where that
+  repository is in the public domain (CC0), with no statement changed
+  ([`Numlogic/PORTING.txt`](Numlogic/PORTING.txt) lists what the port needed).
+  [`Collatz/Shortcut.lean`](Collatz/Shortcut.lean) translates between its shortcut map and the map
+  used here, and `conjecture_iff_odd_fraction` is one of its results in this repository's terms.
+  The port is built, axiom-checked and kernel-replayed here like everything else.
 
 The library also proves two things that are not on the ladder:
 
@@ -118,6 +133,7 @@ published.
 | `Challenge/Analytic.lean` | Statements that need real numbers. Imports `Challenge.lean` and Mathlib. |
 | `comparator-analytic.json` | The same for the second list |
 | `Collatz/` | The proofs (`Collatz.lean` imports them all) |
+| `Numlogic/` | Vendored: the Collatz core of smangano/numlogic (CC0), ported to this Lean version |
 | `scripts/check_ladder.py` | Consistency checks that need no Lean build |
 | `scripts/verify.sh` | Every check in one command |
 | `.github/workflows/ci.yml` | The same checks as a GitHub workflow, started by hand |
@@ -131,6 +147,8 @@ published.
   algebraic numbers. II, *Izv. Math.* 64 (2000), 1217–1269.
 - G. Rhin, Approximants de Padé et mesures effectives d'irrationalité, *Séminaire de Théorie des
   Nombres, Paris 1985–86*, Progr. Math. 71, Birkhäuser (1987), 155–164.
+- J. Simons and B. de Weger, Theoretical and computational bounds for m-cycles of the 3n + 1
+  problem, *Acta Arith.* 117 (2005), 51–70.
 - S. Eliahou, The 3x + 1 problem: new lower bounds on nontrivial cycle lengths,
   *Discrete Math.* 118 (1993), 45–56.
 

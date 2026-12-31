@@ -3,6 +3,17 @@ Copyright 2026 Morrigan-yd
 
 Licensed under the Apache License, Version 2.0; see the file LICENSE.
 
-This repository contains no source code copied from other projects. When code from another
-project is copied in, the copied file keeps its original copyright notice and the project is
-listed below with its license.
+Third-party material in this repository
+---------------------------------------
+
+Numlogic/ and Numlogic.lean
+    A port to Lean v4.37.1 of the Collatz core of smangano/numlogic
+    (https://github.com/smangano/numlogic), 18 files taken at commit
+    3cbc766a9e5ad82418b64be818c4d8bfc2c27931 (2026-12-18), where that repository is dedicated to
+    the public domain under CC0 1.0 Universal. Later commits of that repository are under
+    CC BY 4.0 and nothing from them is included. No statement was changed; the changes the port
+    needed are listed in Numlogic/PORTING.txt. CC0 asks for no attribution; it is given here
+    because the work is theirs.
+
+When code from another project is copied in, the copied file keeps its original notice and the
+project is listed above with its license.
