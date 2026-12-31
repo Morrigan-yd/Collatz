@@ -126,8 +126,10 @@ The aim is to build on what exists, not to redo it. So far two outside developme
 The library also proves two things that are not on the ladder:
 
 - [`Collatz/Bridge.lean`](Collatz/Bridge.lean): the conjecture as stated here is equivalent to the
-  statement in Google DeepMind's
-  [formal-conjectures](https://github.com/google-deepmind/formal-conjectures).
+  statements in Google DeepMind's
+  [formal-conjectures](https://github.com/google-deepmind/formal-conjectures) and
+  [formal-papers](https://github.com/google-deepmind/formal-papers) (which uses the shortcut
+  map). Each definition is restated; neither library is imported.
 - [`Collatz/Controls.lean`](Collatz/Controls.lean): for the closely related maps 5n + 1 and 3n − 1
   the analogous conjecture is false, because each has a cycle that never meets 1. A proof idea that
   would work just as well for those maps cannot be right.
