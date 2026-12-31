@@ -17,3 +17,6 @@ public import Collatz.Witnesses
 public import Collatz.Climb
 public import Collatz.Controls
 public import Collatz.Bridge
+public import Collatz.Paradox
+public import Collatz.ParadoxGap
+public import Collatz.ParadoxCensus

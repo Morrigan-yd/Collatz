@@ -8,6 +8,7 @@ public import CollatzMCycles.Le91
 public import CollatzMCycles.Trivial
 public import Collatz.LogGap
 public import Collatz.Bridge
+public import Collatz.ParadoxGap
 
 /-!
 # What the vendored m-cycle development gives, in this repository's terms
@@ -19,6 +20,8 @@ restated here.
   `Collatz/LogGap.lean` with exponent 48 and constant `2 ^ (-3583)` (`logGap_pade`), with no
   hypothesis. So every cycle of length `k` contains a number at most `2 ^ 3583 * k ^ 49 / 3`
   (`cycle_min_le_poly`).
+  The same estimate gives the bound on paradoxical sequences of `Collatz/ParadoxGap.lean`
+  without hypothesis (`isParadoxical_min_le_poly`, `exists_shortIter_lt_poly`).
 * Its main theorem excludes cycles of the shortcut map with at most 91 local minima, given the
   computer search up to `2 ^ 71` as a hypothesis (`not_isMCycle_of_le_91`). The definitions
   `shortcut` and `IsMCycle` below are the ones it uses (`collatzShortcut`, `IsMCycle`, which
@@ -122,7 +125,9 @@ theorem cycle_min_le_poly {n k : ℕ} (hn : 0 < n) (hk : 0 < k) (hcyc : iter k n
     linarith
   exact_mod_cast h2
 
-/-- The shortcut map: an even number is halved, an odd number `n` goes to `(3 * n + 1) / 2`. -/
+/-- The shortcut map: an even number is halved, an odd number `n` goes to `(3 * n + 1) / 2`. It
+is the same map as `shortStep` of `Challenge.lean` (the library proves `shortcut = shortStep`);
+it is written with `Even` here, as in the library that `not_isMCycle_of_le_91` comes from. -/
 def shortcut (n : ℕ) : ℕ :=
   if Even n then n / 2 else (3 * n + 1) / 2
 
@@ -156,5 +161,61 @@ theorem not_isMCycle_of_le_91 (hB : ∀ k : ℕ, 0 < k → k ≤ 2 ^ 71 → Reac
     obtain ⟨s, hs⟩ := hB k hk hle
     exact ⟨s, by rw [hstep, ← iter_eq_iterate]; exact hs⟩
   exact fun h => CollatzMCycles.not_isMCycle_of_le_91_of_barina hB' m n hm hn ((isMCycle_iff m n).mp h)
+
+/-! ## Paradoxical sequences, with the gap supplied by the Padé estimate -/
+
+/-- The shortcut map of this file is the one of `Challenge.lean`. -/
+theorem shortcut_eq_shortStep : shortcut = shortStep := by
+  funext n
+  by_cases h : n % 2 = 0 <;> simp [shortcut, shortStep, Nat.even_iff, h]
+
+/-- The bound of the gap theorems with the constants of `logGap_pade`, as an inequality of whole
+numbers. -/
+theorem three_mul_le_of_le_rpow_div {x j : ℕ}
+    (h : (x : ℝ) ≤ (j : ℝ) ^ ((48 : ℝ) + 1) / (3 * ((1 : ℝ) / 2) ^ 3583)) :
+    3 * x ≤ 2 ^ 3583 * j ^ 49 := by
+  have h49 : (j : ℝ) ^ ((48 : ℝ) + 1) = (j : ℝ) ^ (49 : ℕ) := by
+    rw [show (48 : ℝ) + 1 = ((49 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+  rw [h49, le_div_iff₀ (by positivity)] at h
+  have e : ((1 : ℝ) / 2) ^ 3583 * (2 : ℝ) ^ 3583 = 1 := by
+    rw [← mul_pow]
+    norm_num
+  have hp : (0 : ℝ) ≤ (2 : ℝ) ^ 3583 := by positivity
+  have h2 : (3 : ℝ) * (x : ℝ) ≤ (2 : ℝ) ^ 3583 * (j : ℝ) ^ 49 := by
+    generalize ((1 : ℝ) / 2) ^ 3583 = q at h e
+    generalize (2 : ℝ) ^ 3583 = p at e hp ⊢
+    have h3 := mul_le_mul_of_nonneg_right h hp
+    have h4 : (x : ℝ) * (3 * q) * p = 3 * (x : ℝ) * (q * p) := by ring
+    rw [h4, e, mul_one] at h3
+    linarith
+  exact_mod_cast h2
+
+/-- A paradoxical sequence of length `j` has, among its first `j` terms, one that is at most
+`2 ^ 3583 * j ^ 49 / 3`. -/
+theorem isParadoxical_min_le_poly {n j : ℕ} (hp : IsParadoxical n j) :
+    ∃ i, i < j ∧ 3 * shortIter i n ≤ 2 ^ 3583 * j ^ 49 := by
+  obtain ⟨i, hi, hb⟩ :=
+    isParadoxical_min_le_of_logGap (by positivity) (by norm_num) logGap_pade hp
+  exact ⟨i, hi, three_mul_le_of_le_rpow_div hb⟩
+
+/-- If the first `j` shortcut steps from `n` have `3 ^ q < 2 ^ j` and
+`2 ^ 3583 * j ^ 49 < 3 * n`, then `n` falls below itself within those `j` steps. -/
+theorem exists_shortIter_lt_poly {n j : ℕ} (hlt : 3 ^ shortOdd j n < 2 ^ j)
+    (hsmall : 2 ^ 3583 * j ^ 49 < 3 * n) : ∃ i, i ≤ j ∧ shortIter i n < n := by
+  refine exists_shortIter_lt_of_logGap (by positivity) (by norm_num) logGap_pade hlt ?_
+  have h49 : (j : ℝ) ^ ((48 : ℝ) + 1) = (j : ℝ) ^ (49 : ℕ) := by
+    rw [show (48 : ℝ) + 1 = ((49 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+  rw [h49]
+  have h1 : (2 : ℝ) ^ 3583 * (j : ℝ) ^ 49 < 3 * (n : ℝ) := by exact_mod_cast hsmall
+  have e : ((1 : ℝ) / 2) ^ 3583 * (2 : ℝ) ^ 3583 = 1 := by
+    rw [← mul_pow]
+    norm_num
+  have hq : (0 : ℝ) < ((1 : ℝ) / 2) ^ 3583 := by positivity
+  generalize ((1 : ℝ) / 2) ^ 3583 = q at e hq ⊢
+  generalize (2 : ℝ) ^ 3583 = p at e h1
+  have h2 := mul_lt_mul_of_pos_left h1 hq
+  have h3 : q * (p * (j : ℝ) ^ 49) = (j : ℝ) ^ 49 := by rw [← mul_assoc, e, one_mul]
+  rw [h3] at h2
+  linarith
 
 end Collatz

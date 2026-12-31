@@ -64,6 +64,38 @@ theorem cycle_min_le_of_logGap {c μ : ℝ} (hc : 0 < c) (hμ : 0 ≤ μ) (h : L
     ∃ j, (iter j n : ℝ) ≤ (k : ℝ) ^ (μ + 1) / (3 * c) := by
   sorry
 
+/-- **Conditional on `LogGap c μ`.** A paradoxical sequence of length `j` has, among its first
+`j` terms, one that is at most `j ^ (μ + 1) / (3 * c)`.
+
+This is the analogue of the theorem above for sequences that need not close up: a cycle of the
+shortcut map through a number above 2 is a paradoxical sequence that ends exactly where it
+starts. It combines the hypothesis with an inequality of Rozier and Terracol (2026, Theorem 4.2
+and Corollary 4.3): the gap `j * log 2 - q * log 3` of a paradoxical sequence with `q` odd steps
+is at most `q / (3 * h)`, where `h` is the harmonic mean of its odd terms. They pair that
+inequality with Rhin's estimate of the gap only in the heuristic part of their paper, and they
+do not state this bound. It says that a paradoxical sequence cannot stay among large numbers:
+only numbers that are small against the length can get the help they need from the `+ 1` of the
+odd steps. -/
+theorem isParadoxical_min_le_of_logGap {c μ : ℝ} (hc : 0 < c) (hμ : 0 ≤ μ) (h : LogGap c μ)
+    {n j : ℕ} (hp : IsParadoxical n j) :
+    ∃ i, i < j ∧ (shortIter i n : ℝ) ≤ (j : ℝ) ^ (μ + 1) / (3 * c) := by
+  sorry
+
+/-- **Conditional on `LogGap c μ`.** If the first `j` shortcut steps from `n` have
+`3 ^ q < 2 ^ j`, where `q` counts the odd ones, and `j ^ (μ + 1) < 3 * c * n`, then `n` falls
+below itself within those `j` steps.
+
+In the words of the literature: the stopping time of `n` equals its coefficient stopping time
+whenever the latter is small against `n` (Terras, 1976, conjectured that the two are equal for
+every `n ≥ 2`). It follows from the theorem above, because until a number has fallen below itself the
+least term of its sequence is the number itself. It reduces the conjecture, above any verified
+range, to a statement about parity patterns alone: that every large `n` gets below the line
+`3 ^ q = 2 ^ j` within about `n ^ (1 / (μ + 1))` steps. That statement is open. -/
+theorem exists_shortIter_lt_of_logGap {c μ : ℝ} (hc : 0 < c) (hμ : 0 ≤ μ) (h : LogGap c μ)
+    {n j : ℕ} (hlt : 3 ^ shortOdd j n < 2 ^ j) (hsmall : (j : ℝ) ^ (μ + 1) < 3 * c * n) :
+    ∃ i, i ≤ j ∧ shortIter i n < n := by
+  sorry
+
 /-- **Conditional on `PredecessorsHavePositiveDensity`.** If one positive number never reaches 1,
 then the numbers that never reach 1 have positive lower density.
 

@@ -41,6 +41,12 @@ real numbers and for proofs that need a large dependency, are described further 
 | `iter_two_pow_mul_sub_one` | 2^k·m − 1 reaches 3^k·m − 1 after 2k steps, so trajectories can rise without bound relative to where they start | Proved here |
 | `cycle_length_ge` | A cycle through a number above 4 has at least 2,510 steps, counting every halving and every 3n + 1 step | Proved here |
 | `conjecture_iff_odd_fraction` | The conjecture holds exactly when every number above 1 reaches a moment at which its 3n + 1 steps number at most 7/13 of its halvings | Proved here, from numlogic |
+| `shortIter_eq_iter` | j steps of the shortcut map, which takes a 3n + 1 step and the halving after it as one step, are j + q steps of the map above, q of them 3n + 1 steps | Proved here |
+| `isParadoxical_of_cycle` | A number above 2 on a cycle starts a paradoxical sequence (explained below) at every multiple of the cycle's length | Proved here |
+| `exists_isParadoxical_of_forall_le` | A number above 1 that never falls below itself would give paradoxical sequences of unbounded length, starting at numbers 2^k·n | Proved here |
+| `conjecture_of_isParadoxical_bounded` | **If** the lengths of paradoxical sequences are bounded, as they are if there are only finitely many, every positive number reaches 1 | Proved here, with the hypothesis |
+| `isParadoxical_le_of_le` | Every paradoxical sequence that starts at a number up to 10,000 starts at a number up to 4,614 and has at most 92 steps | Proved here |
+| `conjecture_of_isParadoxical_le_4614` | **If** no paradoxical sequence starts above 4,614, every positive number reaches 1 | Proved here, with the hypothesis |
 | `noDivergence` | No trajectory is unbounded | Open |
 | `noNontrivialCycle` | 1 → 4 → 2 → 1 is the only cycle of positive numbers | Open |
 | `conjecture` | The Collatz conjecture | Open |
@@ -61,6 +67,46 @@ proofs; this one is a computation carried out inside Lean's kernel. The bound in
 small range alone. The published bounds are far larger, because they start from the far larger
 searches.
 
+### Paradoxical sequences
+
+The six rows about paradoxical sequences follow O. Rozier and C. Terracol (2026). Write T for the
+shortcut map: T(n) = n/2 for even n and (3n + 1)/2 for odd n. After j steps of T, q of them from
+odd numbers, a large number n has been multiplied by about 3^q/2^j. A sequence is *paradoxical*
+when that factor is below 1 and the sequence nevertheless ends at or above its start:
+
+```lean
+def IsParadoxical (n j : Nat) : Prop :=
+  2 < n ∧ 3 ^ shortOdd j n < 2 ^ j ∧ n ≤ shortIter j n
+```
+
+The smallest example is 7 → 11 → 17 → 26 → 13 → 20 → 10 → 5 → 8: eight steps, five of them
+from odd numbers, 3^5 = 243 < 256 = 2^8, and it ends at 8. It can happen only because each odd
+step adds 1 before halving, which matters for small numbers and less and less for large ones.
+
+Rozier and Terracol list 593 paradoxical sequences, starting at numbers from 7 to 4,614, and
+prove that no other starts below 2.8·10^19; that proof uses their own search up to 10^9 and
+published tables of record trajectories, which are computer searches and not machine-checked.
+They conjecture that there is no other at all, and they prove that finitely many would be enough
+for the Collatz conjecture (their Corollary 3.3). What is machine-checked here:
+
+- the corollary, `conjecture_of_isParadoxical_bounded`, stated with the weaker hypothesis that
+  its proof uses (a bound on the lengths), and the two results it comes from: a cycle gives
+  paradoxical sequences of unbounded length (`isParadoxical_of_cycle`), and so does a number
+  that never falls below itself (`exists_isParadoxical_of_forall_le`, their Theorem 3.2);
+- the census up to 10,000, `isParadoxical_le_of_le`, by a computation in Lean's kernel. Both of
+  its bounds are attained;
+- so also the implication from their conjecture, `conjecture_of_isParadoxical_le_4614`.
+
+What is not: whether there are finitely many paradoxical sequences, which is open, and the range
+between 10,000 and 2.8·10^19. The hypothesis of the corollary is not known to follow from the
+Collatz conjecture, so the corollary reduces the conjecture to something that may be harder.
+
+These results are theirs, and they were formalized before: R. Stephan's
+[rwst/lean-code](https://github.com/rwst/lean-code) has Theorem 3.2 and Corollary 3.3 for its own
+definitions. The proofs here are for the definitions of `Challenge.lean` and use that
+repository's formalization of the one ingredient that is not elementary, that powers of 3 come
+arbitrarily close to powers of 2 from below, in ratio.
+
 ### The second list: real numbers, and conditional results
 
 [`Challenge/Analytic.lean`](Challenge/Analytic.lean) lists statements that need Mathlib: real
@@ -71,6 +117,8 @@ hypothesis and is proved with that hypothesis, not without it.
 | Theorem | Hypothesis | What it says | Status |
 |---|---|---|---|
 | `cycle_min_le_of_logGap` | `LogGap c μ`: whenever K > 0 and 3^K < 2^L, the gap L·log 2 − K·log 3 is at least c/K^μ | Every cycle of length k contains a number at most k^(μ+1)/(3c) | Proved here, with the hypothesis |
+| `isParadoxical_min_le_of_logGap` | the same `LogGap c μ` | A paradoxical sequence of length j has, among its first j terms, one that is at most j^(μ+1)/(3c) | Proved here, with the hypothesis |
+| `exists_shortIter_lt_of_logGap` | the same `LogGap c μ` | If the first j shortcut steps from n have 3^q < 2^j, with q the number of odd ones, and j^(μ+1) < 3cn, then n falls below itself within those j steps | Proved here, with the hypothesis |
 | `positiveDensity_of_not_reachesOne` | `PredecessorsHavePositiveDensity`: every positive number not divisible by 3 is reached from a positive lower density of starting numbers | If one positive number never reaches 1, the numbers that never reach 1 have positive lower density | Proved here, with the hypothesis |
 | `positiveDensity_of_unbounded` | the same | If one trajectory is unbounded, the numbers with an unbounded trajectory have positive lower density | Proved here, with the hypothesis |
 
@@ -82,6 +130,19 @@ on a cycle in terms of the cycle's length; as a bound on the length itself it sa
 `cycle_length_ge` does. It is a link: any better lower bound on the gap passes through it into
 a better bound on cycles. A proof that log 3 / log 2 has irrationality exponent 2, for instance,
 would give the hypothesis for every μ > 1.
+
+The two rows about paradoxical sequences carry the same link further. A cycle through a number
+above 2 is a paradoxical sequence that ends exactly where it starts, and the same kind of bound
+on the least term holds for all paradoxical sequences. The inequality behind it is Rozier and
+Terracol's (their Theorem 4.2 and Corollary 4.3): the gap of a paradoxical sequence is at most
+q/(3h), where h is the harmonic mean of its odd terms. The bound itself, with a lower bound on
+the gap as a named hypothesis, is not stated in their paper. `exists_shortIter_lt_of_logGap` is
+what it means for descent: until a number has fallen below itself, the least term of its
+sequence is the number itself, so a large number cannot stay up once the factor 3^q/2^j is
+below 1. In the words of the literature, its stopping time equals its coefficient stopping time
+(Terras, 1976, conjectured that the two are equal for every n ≥ 2). Above any verified range this leaves a statement about parity patterns alone:
+that every large n gets below the line 3^q = 2^j within about n^(1/(μ+1)) steps. Trajectories
+are expected to get there within a multiple of log n steps; nobody can prove it.
 
 `PredecessorsHavePositiveDensity` is a strong statement: for the target 1 it already says that a
 positive proportion of all numbers reach 1, which was open before 2026. It was claimed in 2026
@@ -102,6 +163,8 @@ on demand, against `comparator-heavy.json` (`scripts/verify.sh --heavy`).
 |---|---|---|---|
 | `logGap_pade` | The gap hypothesis `LogGap c μ` of the second list holds with c = 2^(−3583) and μ = 48. No hypothesis | A Padé estimate from the m-cycle library | Proved here |
 | `cycle_min_le_poly` | Every cycle of length k contains a number at most 2^3583·k^49/3. No hypothesis. The bound is polynomial in k (the elementary one is exponential); it excludes no cycle that is not already excluded | `logGap_pade` and `cycle_min_le_of_logGap` | Proved here |
+| `isParadoxical_min_le_poly` | A paradoxical sequence of length j has, among its first j terms, one that is at most 2^3583·j^49/3. No hypothesis | `logGap_pade` and `isParadoxical_min_le_of_logGap` | Proved here |
+| `exists_shortIter_lt_poly` | If the first j shortcut steps from n have 3^q < 2^j and 2^3583·j^49 < 3n, then n falls below itself within those j steps. No hypothesis; it applies only to numbers above 2^3581, far beyond the 2^71 that computer searches have covered | `logGap_pade` and `exists_shortIter_lt_of_logGap` | Proved here |
 | `not_isMCycle_of_le_91` | **If** every positive number up to 2^71 reaches 1 (a computer search, not machine-checked), no number above 2 lies on a cycle of the shortcut map with 91 or fewer local minima | The m-cycle library | Proved here, with the hypothesis |
 | `logGap_matveev` | The gap hypothesis `LogGap c μ` holds for an explicit c and an explicit μ of about 5.9·10^8 | Matveev's theorem, as formalized in [jcobosmeta/lean-matveev-theorem](https://github.com/jcobosmeta/lean-matveev-theorem) | Proved here |
 | `cycle_min_le` | Every cycle of length k contains a number at most k^(μ+1)/(3c), for that μ and c. No hypothesis | `logGap_matveev` and `cycle_min_le_of_logGap` | Proved here |
@@ -122,7 +185,7 @@ pairs of numbers than 2 and 3.
 
 ### Built on other people's work
 
-The aim is to build on what exists, not to redo it. So far three outside developments are used:
+The aim is to build on what exists, not to redo it. So far four outside developments are used:
 
 - [`Numlogic/`](Numlogic/) is a port of the Collatz core of
   [smangano/numlogic](https://github.com/smangano/numlogic), taken at the commit where that
@@ -131,6 +194,12 @@ The aim is to build on what exists, not to redo it. So far three outside develop
   [`Collatz/Shortcut.lean`](Collatz/Shortcut.lean) translates between its shortcut map and the map
   used here, and `conjecture_iff_odd_fraction` is one of its results in this repository's terms.
   The port is built, axiom-checked and kernel-replayed here like everything else.
+- [`RT/`](RT/) is one file of [rwst/lean-code](https://github.com/rwst/lean-code) (CC0;
+  R. Stephan, in collaboration with Claude Code, as its header says), ported with no statement
+  and no proof changed ([`RT/PORTING.txt`](RT/PORTING.txt)). It proves the approximation lemma of
+  Rozier and Terracol: for every ε there are infinitely many pairs with 1 − ε < 3^a/2^b < 1.
+  [`Collatz/Paradox.lean`](Collatz/Paradox.lean) builds the results about paradoxical sequences
+  on it.
 - [`CollatzMCycles/`](CollatzMCycles/) is a port of
   [hamsade-google/collatz-mcycles-lean](https://github.com/hamsade-google/collatz-mcycles-lean)
   (Apache-2.0; H. Sadeghi, M. Firsching and G. Žužić), with no statement changed
@@ -221,12 +290,13 @@ published (with `--heavy` when the third list is touched).
 | `Heavy/` | The proofs of the third list (`Heavy.lean` imports them all); not in the default build |
 | `Collatz/` | The proofs (`Collatz.lean` imports them all) |
 | `Numlogic/` | Vendored: the Collatz core of smangano/numlogic (CC0), ported to this Lean version |
+| `RT/` | Vendored: one file of rwst/lean-code (CC0), the approximation lemma of Rozier and Terracol, ported to this Lean version |
 | `CollatzMCycles/` | Vendored: hamsade-google/collatz-mcycles-lean (Apache-2.0), ported to this Lean version; built only for the third list |
 | `Matveev/` | Vendored, unchanged: the library of jcobosmeta/lean-matveev-theorem (Apache-2.0); built only for the third list |
 | `scripts/check_ladder.py` | Consistency checks that need no Lean build |
 | `scripts/check_traps.py`, `scripts/TrapScan.lean`, `scripts/traps_reviewed.txt` | The scan for silent default values and for properties without a witness, and its answers |
 | `scripts/verify.sh` | Every check in one command |
-| `.github/workflows/ci.yml` | The checks of the first two lists as a GitHub workflow, started by hand |
+| `.github/workflows/ci.yml` | The checks of the first two lists as a GitHub workflow, run on every push and pull request |
 
 ## References
 
@@ -243,10 +313,16 @@ published (with `--heavy` when the third list is touched).
   (ProofAtlas, 2026). Cited as a source of a hypothesis; not checked here.
 - G. Rhin, Approximants de Padé et mesures effectives d'irrationalité, *Séminaire de Théorie des
   Nombres, Paris 1985–86*, Progr. Math. 71, Birkhäuser (1987), 155–164.
+- O. Rozier and C. Terracol, Paradoxical behavior in Collatz sequences, *Discrete Math.* 349
+  (2026), 115167; [arXiv:2502.00948](https://arxiv.org/abs/2502.00948). The statements here
+  follow version 5 of the preprint.
 - J. Simons and B. de Weger, Theoretical and computational bounds for m-cycles of the 3n + 1
   problem, *Acta Arith.* 117 (2005), 51–70.
 - S. Eliahou, The 3x + 1 problem: new lower bounds on nontrivial cycle lengths,
   *Discrete Math.* 118 (1993), 45–56.
+
+- R. Terras, A stopping time problem on the positive integers, *Acta Arith.* 30 (1976),
+  241–252.
 
 ## License
 

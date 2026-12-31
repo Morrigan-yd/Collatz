@@ -21,11 +21,12 @@ meant. The comparator cannot see that. This check makes every such place visible
    somewhere (`COUNTER|...`) may be added, against a definition that everything satisfies.
    A proposition without arguments is listed with what it is for (`CLOSED|definition :: ...`).
 
-The lists must have been built (`lake build Challenge Challenge.Analytic Challenge.Heavy`), and
-the library for the witnesses (`lake build`).
+The scanner reads compiled files, so the check first brings them up to date
+(`lake build Challenge Challenge.Analytic Challenge.Heavy Collatz`): without that it would scan
+the statements as they were when they were last built.
 
 A witness that is a theorem of the `Heavy` library is marked `|heavy` in the answers file. It is
-checked only with `--heavy`, which needs that library built (`lake build Heavy`); without the
+checked only with `--heavy`, which builds that library first (`lake build Heavy`); without the
 flag it is counted and left unchecked.
 
 Usage:
@@ -158,8 +159,23 @@ run_cmd do
 """ + "\n".join(calls) + "\n"
 
 
+def build(with_heavy: bool) -> str | None:
+    """Bring the compiled lists and libraries up to date. Returns the output if that fails."""
+    targets = ["Challenge", "Challenge.Analytic", "Challenge.Heavy", "Collatz"]
+    if with_heavy:
+        targets.append("Heavy")
+    done = subprocess.run(["lake", "build", *targets], cwd=ROOT,
+                          capture_output=True, text=True)
+    if done.returncode != 0:
+        return (done.stdout + done.stderr)[-4000:]
+    return None
+
+
 def check(with_heavy: bool) -> list[str]:
     problems: list[str] = []
+    failed = build(with_heavy)
+    if failed is not None:
+        return [f"the lists or the library do not build:\n{failed}"]
     code, text = run_lean(SCANNER)
     if code != 0:
         return [f"scripts/TrapScan.lean did not run:\n{text}"]

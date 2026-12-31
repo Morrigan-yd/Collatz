@@ -6,7 +6,9 @@
     "Collatz.cycle_min_le",
     "Collatz.logGap_pade",
     "Collatz.not_isMCycle_of_le_91",
-    "Collatz.cycle_min_le_poly"
+    "Collatz.cycle_min_le_poly",
+    "Collatz.isParadoxical_min_le_poly",
+    "Collatz.exists_shortIter_lt_poly"
   ],
   "definition_names": [],
   "permitted_axioms": [

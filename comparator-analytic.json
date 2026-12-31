@@ -3,6 +3,8 @@
   "solution_module": "Collatz",
   "theorem_names": [
     "Collatz.cycle_min_le_of_logGap",
+    "Collatz.isParadoxical_min_le_of_logGap",
+    "Collatz.exists_shortIter_lt_of_logGap",
     "Collatz.positiveDensity_of_not_reachesOne",
     "Collatz.positiveDensity_of_unbounded"
   ],

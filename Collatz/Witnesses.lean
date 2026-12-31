@@ -23,6 +23,7 @@ does not. `scripts/check_traps.py` requires the first kind for every property an
 | `LogGap` | `logGap_pade` (in `Heavy/MCycles.lean`) | `not_logGap_one_zero` |
 | `HasPositiveLowerDensity` | `hasPositiveLowerDensity_univ` | `not_hasPositiveLowerDensity_empty` |
 | `IsMCycle` | `isMCycle_one_one` (in `Heavy/MCycles.lean`) | |
+| `IsParadoxical` | `isParadoxical_seven_eight`, and the two that attain the bounds of the census | `not_isParadoxical_seven_seven` |
 
 Nothing elementary satisfies `LogGap`: any instance of it is a theorem about how well `log 3 / log 2`
 can be approximated. So its witness is in the `Heavy` library, with the results it comes from.
@@ -65,5 +66,26 @@ theorem not_logGap_one_zero : ¬ LogGap 1 0 := by
     norm_num
   norm_num at h1
   linarith
+
+/-- The first paradoxical sequence: `7, 11, 17, 26, 13, 20, 10, 5, 8`. Five of its eight steps
+are odd, `3 ^ 5 = 243 < 256 = 2 ^ 8`, and it ends at 8, above 7. -/
+theorem isParadoxical_seven_eight : IsParadoxical 7 8 := by
+  unfold IsParadoxical
+  decide +kernel
+
+/-- One step earlier the same sequence is at 5, below 7. -/
+theorem not_isParadoxical_seven_seven : ¬ IsParadoxical 7 7 := by
+  unfold IsParadoxical
+  decide +kernel
+
+/-- The largest known starting number of a paradoxical sequence. -/
+theorem isParadoxical_4614 : IsParadoxical 4614 73 := by
+  unfold IsParadoxical
+  decide +kernel
+
+/-- A paradoxical sequence of the greatest known length. -/
+theorem isParadoxical_3567 : IsParadoxical 3567 92 := by
+  unfold IsParadoxical
+  decide +kernel
 
 end Collatz

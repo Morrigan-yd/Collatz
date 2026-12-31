@@ -31,7 +31,9 @@ noncomputable def matveevExponent : ℝ :=
 noncomputable def matveevConstant : ℝ :=
   Real.exp (-(matveevExponent + 1)) / 4 ^ matveevExponent
 
-/-- The shortcut map: an even number is halved, an odd number `n` goes to `(3 * n + 1) / 2`. -/
+/-- The shortcut map: an even number is halved, an odd number `n` goes to `(3 * n + 1) / 2`. It
+is the same map as `shortStep` of `Challenge.lean` (the library proves `shortcut = shortStep`);
+it is written with `Even` here, as in the library that `not_isMCycle_of_le_91` comes from. -/
 def shortcut (n : ℕ) : ℕ :=
   if Even n then n / 2 else (3 * n + 1) / 2
 
@@ -90,6 +92,24 @@ excludes no cycle that other results do not already exclude. The proof rests on 
 `L * log 2 - K * log 3` taken from hamsade-google/collatz-mcycles-lean (`logGap_pade` below). -/
 theorem cycle_min_le_poly {n k : Nat} (hn : 0 < n) (hk : 0 < k) (hcyc : iter k n = n) :
     ∃ j, 3 * iter j n ≤ 2 ^ 3583 * k ^ 49 := by
+  sorry
+
+/-- A paradoxical sequence of length `j` has, among its first `j` terms, one that is at most
+`2 ^ 3583 * j ^ 49 / 3`. There is no hypothesis: this is `isParadoxical_min_le_of_logGap` with
+the gap supplied by `logGap_pade`. With constants of this size it says nothing about a sequence
+unless all of its first `j` terms exceed `2 ^ 3583 * j ^ 49 / 3`; what it has is that the bound
+is polynomial in the length. -/
+theorem isParadoxical_min_le_poly {n j : ℕ} (hp : IsParadoxical n j) :
+    ∃ i, i < j ∧ 3 * shortIter i n ≤ 2 ^ 3583 * j ^ 49 := by
+  sorry
+
+/-- If the first `j` shortcut steps from `n` have `3 ^ q < 2 ^ j`, where `q` counts the odd ones,
+and `2 ^ 3583 * j ^ 49 < 3 * n`, then `n` falls below itself within those `j` steps. There is no
+hypothesis: this is `exists_shortIter_lt_of_logGap` with the gap supplied by `logGap_pade`. It
+applies only to numbers above `2 ^ 3583 * j ^ 49 / 3`, so above `2 ^ 3581`, far beyond `2 ^ 71`,
+up to which every number has been checked by computer search. -/
+theorem exists_shortIter_lt_poly {n j : ℕ} (hlt : 3 ^ shortOdd j n < 2 ^ j)
+    (hsmall : 2 ^ 3583 * j ^ 49 < 3 * n) : ∃ i, i ≤ j ∧ shortIter i n < n := by
   sorry
 
 /-! ## Known, not yet proved here -/

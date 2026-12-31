@@ -7,7 +7,13 @@
     "Collatz.conjecture_iff_noDivergence_and_noNontrivialCycle",
     "Collatz.iter_two_pow_mul_sub_one",
     "Collatz.cycle_length_ge",
-    "Collatz.conjecture_iff_odd_fraction"
+    "Collatz.conjecture_iff_odd_fraction",
+    "Collatz.shortIter_eq_iter",
+    "Collatz.isParadoxical_of_cycle",
+    "Collatz.exists_isParadoxical_of_forall_le",
+    "Collatz.conjecture_of_isParadoxical_bounded",
+    "Collatz.isParadoxical_le_of_le",
+    "Collatz.conjecture_of_isParadoxical_le_4614"
   ],
   "definition_names": [],
   "permitted_axioms": [

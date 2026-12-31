@@ -1,9 +1,10 @@
 name: ci
 
 # The checks of scripts/verify.sh for the first two lists of statements, as a GitHub workflow
-# (the third list needs a large dependency and is checked with `scripts/verify.sh --heavy`). It starts only by hand ("Run
-# workflow"); scripts/verify.sh on the maintainer's machine is the check of record. To have it
-# run on every change, add `push:` (branches: [main]) and `pull_request:` under `on:`.
+# (the third list builds two large vendored libraries and is checked with
+# `scripts/verify.sh --heavy`). It runs on every push to main and on every pull request, and can
+# be started by hand ("Run workflow"). scripts/verify.sh on the maintainer's machine remains the
+# check made before anything is pushed.
 #
 # Three jobs.
 #   ladder  The repository checks that need no build (scripts/check_ladder.py), after a self-test
@@ -16,6 +17,9 @@ name: ci
 #           library uses only the standard axioms and replays through the kernel).
 
 on:
+  push:
+    branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:

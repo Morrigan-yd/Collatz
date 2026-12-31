@@ -49,4 +49,28 @@ def evenSteps : Nat → Nat → Nat
   | 0, _ => 0
   | k + 1, n => (if n % 2 = 0 then 1 else 0) + evenSteps k (step n)
 
+/-- The shortcut map, written `T` in the literature: an even number is halved, and an odd number
+`n` goes to `(3 * n + 1) / 2`, which is the odd step of `step` and the halving that always
+follows it, taken as one step. -/
+def shortStep (n : Nat) : Nat :=
+  if n % 2 = 0 then n / 2 else (3 * n + 1) / 2
+
+/-- `shortIter j n` is the result of applying `shortStep` to `n`, `j` times. -/
+def shortIter : Nat → Nat → Nat
+  | 0, n => n
+  | j + 1, n => shortIter j (shortStep n)
+
+/-- The number of odd numbers among the first `j` terms `n, shortStep n, …` of the shortcut
+trajectory of `n`. -/
+def shortOdd : Nat → Nat → Nat
+  | 0, _ => 0
+  | j + 1, n => (if n % 2 = 0 then 0 else 1) + shortOdd j (shortStep n)
+
+/-- The `j` shortcut steps from `n` form a paradoxical sequence in the sense of Rozier and
+Terracol: `n` is above 2, the `q` odd steps among them do not make up for the halvings
+(`3 ^ q < 2 ^ j`, so that the sequence would end below `n` if `n` were large), and yet it ends at
+or above `n`. Sequences that differ in `n` or in `j` count as different. -/
+def IsParadoxical (n j : Nat) : Prop :=
+  2 < n ∧ 3 ^ shortOdd j n < 2 ^ j ∧ n ≤ shortIter j n
+
 end Collatz
