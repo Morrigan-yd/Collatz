@@ -74,15 +74,19 @@ theorem noDivergence_of_conjecture (h : ∀ n, 0 < n → ReachesOne n) : NoDiver
       rw [h1]
       exact Nat.le_trans h2 (Nat.le_max_right _ _)
 
-theorem noNontrivialCycle_of_conjecture (h : ∀ n, 0 < n → ReachesOne n) :
-    NoNontrivialCycle := by
-  intro n k hn hk hcyc
-  obtain ⟨j, hj⟩ := h n hn
+/-- A number on a cycle that reaches 1 is 1, 2 or 4. -/
+theorem mem_of_iter_eq_of_reachesOne {n k : Nat} (hk : 0 < k) (hcyc : iter k n = n)
+    (h : ReachesOne n) : n = 1 ∨ n = 2 ∨ n = 4 := by
+  obtain ⟨j, hj⟩ := h
   have hle : j ≤ k * j := Nat.le_mul_of_pos_left j hk
   have h1 : iter (k * j) n = iter (k * j - j) 1 := by
     rw [← hj, ← iter_add, Nat.sub_add_cancel hle]
   rw [iter_mul_of_iter_eq hcyc j] at h1
   rcases iter_one_mem (k * j - j) with h | h | h <;> omega
+
+theorem noNontrivialCycle_of_conjecture (h : ∀ n, 0 < n → ReachesOne n) :
+    NoNontrivialCycle :=
+  fun n _ hn hk hcyc => mem_of_iter_eq_of_reachesOne hk hcyc (h n hn)
 
 theorem conjecture_of_noDivergence_of_noNontrivialCycle (hB : NoDivergence)
     (hC : NoNontrivialCycle) : ∀ n, 0 < n → ReachesOne n := by

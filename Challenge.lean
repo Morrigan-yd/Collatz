@@ -17,8 +17,8 @@ The proofs are in the `Collatz` library, and `lake comparator` checks that each 
 The theorems come in three parts:
 
 * **Proved here.** Named in `comparator.json` and accepted by `lake comparator`.
-* **Known, not yet proved here.** Results from the literature. The statement is fixed in this
-  file before work on a formal proof starts.
+* **Known, not yet proved here.** Results that are in the literature or follow from a published
+  argument. The statement is fixed in this file before work on a formal proof starts.
 * **Open.** Nobody has a proof. The Collatz conjecture itself is in this part.
 
 A statement in this file is not edited once it is here, with one exception: a proved statement may
@@ -54,8 +54,8 @@ def NoNontrivialCycle : Prop :=
 /-! ## Proved here -/
 
 /-- Every positive number up to `10 ^ 5` reaches 1. The proof is a computation checked inside
-Lean's kernel. (Computer searches outside any proof assistant have gone much further, past
-`2 ^ 70`; this statement is the part that is machine-checked here.) -/
+Lean's kernel. (Computer searches outside any proof assistant have gone much further, to
+`2 ^ 71` (Bařina, 2025); this statement is the part that is machine-checked here.) -/
 theorem reachesOne_of_le (n : Nat) (hn : 0 < n) (hle : n ≤ 100000) : ReachesOne n := by
   sorry
 
@@ -76,16 +76,19 @@ theorem iter_two_pow_mul_sub_one (k m : Nat) (hm : 0 < m) :
     iter (2 * k) (2 ^ k * m - 1) = 3 ^ k * m - 1 := by
   sorry
 
-/-! ## Known, not yet proved here -/
-
-/-- A cycle through a number above 4 has at least 2510 steps. This is what the classical product
-argument gives from the verified range `10 ^ 5` above: a cycle that avoids `1, 2, 4` stays above
-`10 ^ 5`, so the ratio of its halvings to its odd steps is very close to `log 3 / log 2`, and no
-fraction with a small denominator is that close. (Eliahou, 1993, obtains far larger bounds from
-far larger computer searches that are not machine-checked.) -/
+/-- A cycle through a number above 4 has at least 2510 steps, counting every halving and every
+`3 * n + 1` step. This follows from the verified range above by a classical argument: a cycle
+that avoids `1, 2, 4` stays above `10 ^ 5`, so with `K` odd steps and `L` halvings it needs
+`3 ^ K < 2 ^ L` and `2 ^ L * 100001 ^ K ≤ 300004 ^ K`, and the first exponents that allow both
+are `K = 971` and `L = 1539`. (Eliahou, 1993, obtains far larger bounds from far larger computer
+searches that are not machine-checked.) -/
 theorem cycle_length_ge (n k : Nat) (hn : 4 < n) (hk : 0 < k) (hcyc : iter k n = n) :
     2510 ≤ k := by
   sorry
+
+/-! ## Known, not yet proved here -/
+
+-- Nothing is registered in this part at present.
 
 /-! ## Open -/
 

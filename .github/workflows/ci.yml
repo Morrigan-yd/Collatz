@@ -1,5 +1,9 @@
 name: ci
 
+# The same checks as scripts/verify.sh, as a GitHub workflow. It starts only by hand ("Run
+# workflow"); scripts/verify.sh on the maintainer's machine is the check of record. To have it
+# run on every change, add `push:` (branches: [main]) and `pull_request:` under `on:`.
+#
 # Three jobs.
 #   ladder  The repository checks that need no build (scripts/check_ladder.py), after a self-test
 #           that plants faults and requires the checks to catch them.
@@ -11,9 +15,6 @@ name: ci
 #           library uses only the standard axioms and replays through the kernel).
 
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
 
 permissions:

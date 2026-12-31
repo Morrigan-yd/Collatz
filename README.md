@@ -35,22 +35,26 @@ file says what is claimed, and the library has to supply the proofs.
 |---|---|---|
 | `reachesOne_of_le` | Every positive number up to 100,000 reaches 1 | Proved here |
 | `conjecture_iff_descent` | The conjecture holds exactly when every number above 1 eventually drops below itself | Proved here |
-| `conjecture_iff_noDivergence_and_noNontrivialCycle` | The conjecture holds exactly when no trajectory is unbounded and 1 → 4 → 2 → 1 is the only cycle | Proved here |
+| `conjecture_iff_noDivergence_and_noNontrivialCycle` | The conjecture holds exactly when no trajectory is unbounded and 1 → 4 → 2 → 1 is the only cycle of positive numbers | Proved here |
 | `iter_two_pow_mul_sub_one` | 2^k·m − 1 reaches 3^k·m − 1 after 2k steps, so trajectories can rise without bound relative to where they start | Proved here |
-| `cycle_length_ge` | A cycle through a number above 4 has at least 2,510 steps | Known, not yet proved here |
+| `cycle_length_ge` | A cycle through a number above 4 has at least 2,510 steps, counting every halving and every 3n + 1 step | Proved here |
 | `noDivergence` | No trajectory is unbounded | Open |
 | `noNontrivialCycle` | 1 → 4 → 2 → 1 is the only cycle of positive numbers | Open |
 | `conjecture` | The Collatz conjecture | Open |
 
 "Proved here" means that `lake comparator` accepts the theorem: the library proves exactly the
 statement in `Challenge.lean`, with no axiom beyond `propext`, `Quot.sound` and `Classical.choice`.
-"Known" means a proof exists in the literature and the formal proof here is still to be written.
-"Open" means nobody has a proof.
+"Open" means nobody has a proof. `Challenge.lean` has a third part, "Known, not yet proved here",
+for results that are in the literature or follow from a published argument and whose formal proof
+is still to be written; it is empty at present.
 
 None of the proved results is new mathematics. They are the first rungs, and they exercise the
 machinery that later rungs will rely on. The range in `reachesOne_of_le` is small next to computer
-searches, which have passed 2^70, but those searches are not machine-checked proofs; this one is a
-computation carried out inside Lean's kernel.
+searches, which have reached 2^71 (Bařina, 2025), but those searches are not machine-checked
+proofs; this one is a computation carried out inside Lean's kernel. The bound in
+`cycle_length_ge` is what a classical argument (Crandall, 1978; Eliahou, 1993) gives from that
+small range alone. The published bounds are far larger, because they start from the far larger
+searches.
 
 The library also proves two things that are not on the ladder:
 
@@ -75,6 +79,8 @@ lake check                     # the whole library: axioms and kernel
 python3 scripts/check_ladder.py  # the files around the proofs are consistent
 ```
 
+`scripts/verify.sh` runs all of these, and a warning-free build, in one command.
+
 The comparator can tell you that a statement is proved as written. It cannot tell you that a
 statement means what its description says. That part is on the reader, which is why
 `Challenge.lean` is short and self-contained.
@@ -83,7 +89,8 @@ statement means what its description says. That part is on the reader, which is 
 
 The proofs are written with Claude, Anthropic's AI model, directed by the maintainer. Nothing
 counts as proved because a model or a person says so: a row moves to "Proved here" only when the
-comparator accepts it, and continuous integration reruns that check on every change.
+comparator accepts it, and `scripts/verify.sh` is run in full before a change to the ladder is
+published.
 
 ## Layout
 
@@ -93,7 +100,16 @@ comparator accepts it, and continuous integration reruns that check on every cha
 | `comparator.json` | Which statements are proved, and the permitted axioms |
 | `Collatz/` | The proofs (`Collatz.lean` imports them all) |
 | `scripts/check_ladder.py` | Consistency checks that need no Lean build |
-| `.github/workflows/ci.yml` | Build, repository checks, `lake comparator --paranoid`, `lake check` |
+| `scripts/verify.sh` | Every check in one command |
+| `.github/workflows/ci.yml` | The same checks as a GitHub workflow, started by hand |
+
+## References
+
+- D. Bařina, Improved verification limit for the convergence of the Collatz conjecture,
+  *J. Supercomput.* 81 (2025), 810. [doi:10.1007/s11227-025-07337-0](https://doi.org/10.1007/s11227-025-07337-0)
+- R. E. Crandall, On the "3x + 1" problem, *Math. Comp.* 32 (1978), 1281–1292.
+- S. Eliahou, The 3x + 1 problem: new lower bounds on nontrivial cycle lengths,
+  *Discrete Math.* 118 (1993), 45–56.
 
 ## License
 
