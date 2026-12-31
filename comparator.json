@@ -1,0 +1,16 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Collatz",
+  "theorem_names": [
+    "Collatz.reachesOne_of_le",
+    "Collatz.conjecture_iff_descent",
+    "Collatz.conjecture_iff_noDivergence_and_noNontrivialCycle",
+    "Collatz.iter_two_pow_mul_sub_one"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

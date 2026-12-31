@@ -1,0 +1,14 @@
+/-
+Copyright (c) 2026 Morrigan-yd. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
+module
+
+public import Collatz.Defs
+public import Collatz.Basic
+public import Collatz.Descent
+public import Collatz.Range
+public import Collatz.Cycle
+public import Collatz.Climb
+public import Collatz.Controls
+public import Collatz.Bridge

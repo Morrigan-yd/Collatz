@@ -1,0 +1,122 @@
+name: ci
+
+# Three jobs.
+#   ladder  The repository checks that need no build (scripts/check_ladder.py), after a self-test
+#           that plants faults and requires the checks to catch them.
+#   build   Compiles the library and fails on any warning; compiles the challenge file.
+#   verify  Starts from a fresh checkout and asks Lean's own tools for the verdict:
+#           `lake comparator --paranoid` (every theorem named in comparator.json proves the
+#           statement in Challenge.lean, uses only the permitted axioms, and is accepted by Lean's
+#           kernel and by the independent checkers bundled with Lean) and `lake check` (the whole
+#           library uses only the standard axioms and replays through the kernel).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    # An explicit `shell: bash` runs steps with `-eo pipefail`, so a failure before `| tee` fails
+    # the step.
+    shell: bash
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ladder:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: The checks catch planted faults
+        run: python3 scripts/check_ladder.py --self-test
+
+      - name: Repository checks
+        run: python3 scripts/check_ladder.py
+
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      # Where `lake exe cache get` keeps the downloaded Mathlib archives; cached below.
+      MATHLIB_CACHE_DIR: ${{ github.workspace }}/.mathlib-cache
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Cache Mathlib build archives
+        uses: actions/cache@v6
+        with:
+          path: .mathlib-cache
+          key: mathlib-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
+
+      # Only installs elan and the toolchain named in lean-toolchain; the steps below run lake.
+      - name: Install Lean
+        uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          use-mathlib-cache: false
+          use-github-cache: false
+          build: false
+          test: false
+          lint: false
+
+      - name: Fetch the Mathlib build cache
+        run: |
+          lean --version
+          lake exe cache get
+
+      - name: lake build (fails on any warning, so on any sorry)
+        run: lake build --wfail
+
+      # Not part of the default build: every theorem in it ends in `sorry` by design.
+      - name: The challenge file compiles
+        run: lake build Challenge
+
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      MATHLIB_CACHE_DIR: ${{ github.workspace }}/.mathlib-cache
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Cache Mathlib build archives
+        uses: actions/cache@v6
+        with:
+          path: .mathlib-cache
+          key: mathlib-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
+
+      - name: Install Lean
+        uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          use-mathlib-cache: false
+          use-github-cache: false
+          build: false
+          test: false
+          lint: false
+
+      # Both checkers build and export inside a bubblewrap sandbox. Ubuntu 24.04 lets only programs
+      # with an AppArmor profile create user namespaces, which bubblewrap needs.
+      - name: Install bubblewrap
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
+      - name: Fetch the Mathlib build cache
+        run: lake exe cache get
+
+      - name: lake comparator, with every bundled checker
+        run: lake comparator --paranoid
+
+      - name: lake check
+        run: lake check

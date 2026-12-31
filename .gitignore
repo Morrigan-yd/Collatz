@@ -1,0 +1,26 @@
+# Tracked: Lean sources, the challenge file and its comparator settings, scripts, CI and README.md.
+# Not tracked: build output, downloads and working documents.
+
+# Working documents stay local: notes, plans, ledgers, idea cards, reports. README.md is the only
+# tracked Markdown file (scripts/check_ladder.py fails if another one is added).
+*.md
+!/README.md
+/notes/
+
+# Lean and Lake: build output and downloaded dependencies
+/.lake/
+/.mathlib-cache/
+*.olean
+*.ilean
+
+# Python
+__pycache__/
+*.pyc
+
+# Logs and temporary files
+*.log
+*.tmp
+*.part
+
+# Operating system
+.DS_Store

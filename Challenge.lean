@@ -1,0 +1,104 @@
+/-
+Copyright (c) 2026 Morrigan-yd. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
+
+/-!
+# The Collatz challenge
+
+This file is the project's list of statements. It imports nothing: every statement depends only
+on the definitions below and on Lean's core library, so it can be read and judged on its own.
+
+Every theorem here ends in `sorry` on purpose. This file says what is claimed, not why it holds.
+The proofs are in the `Collatz` library, and `lake comparator` checks that each theorem named in
+`comparator.json` is proved there with exactly the statement written here, using no axiom beyond
+`propext`, `Quot.sound` and `Classical.choice`, and that Lean's kernel accepts the proof.
+
+The theorems come in three parts:
+
+* **Proved here.** Named in `comparator.json` and accepted by `lake comparator`.
+* **Known, not yet proved here.** Results from the literature. The statement is fixed in this
+  file before work on a formal proof starts.
+* **Open.** Nobody has a proof. The Collatz conjecture itself is in this part.
+
+A statement in this file is not edited once it is here, with one exception: a proved statement may
+be replaced by a stronger one that implies it.
+-/
+
+namespace Collatz
+
+/-! ## Definitions -/
+
+/-- One step of the Collatz map: an even number is halved, an odd number `n` goes to
+`3 * n + 1`. -/
+def step (n : Nat) : Nat :=
+  if n % 2 = 0 then n / 2 else 3 * n + 1
+
+/-- `iter k n` is the result of applying `step` to `n`, `k` times. -/
+def iter : Nat → Nat → Nat
+  | 0, n => n
+  | k + 1, n => iter k (step n)
+
+/-- The trajectory of `n` reaches 1. -/
+def ReachesOne (n : Nat) : Prop :=
+  ∃ k, iter k n = 1
+
+/-- No trajectory is unbounded. -/
+def NoDivergence : Prop :=
+  ∀ n, ∃ B, ∀ k, iter k n ≤ B
+
+/-- The only cycle of positive numbers is `1 → 4 → 2 → 1`. -/
+def NoNontrivialCycle : Prop :=
+  ∀ n k, 0 < n → 0 < k → iter k n = n → n = 1 ∨ n = 2 ∨ n = 4
+
+/-! ## Proved here -/
+
+/-- Every positive number up to `10 ^ 5` reaches 1. The proof is a computation checked inside
+Lean's kernel. (Computer searches outside any proof assistant have gone much further, past
+`2 ^ 70`; this statement is the part that is machine-checked here.) -/
+theorem reachesOne_of_le (n : Nat) (hn : 0 < n) (hle : n ≤ 100000) : ReachesOne n := by
+  sorry
+
+/-- The conjecture is equivalent to: every number above 1 eventually drops below itself. -/
+theorem conjecture_iff_descent :
+    (∀ n, 0 < n → ReachesOne n) ↔ ∀ n, 1 < n → ∃ k, iter k n < n := by
+  sorry
+
+/-- The conjecture is equivalent to its two halves together: no trajectory is unbounded, and
+`1 → 4 → 2 → 1` is the only cycle of positive numbers. -/
+theorem conjecture_iff_noDivergence_and_noNontrivialCycle :
+    (∀ n, 0 < n → ReachesOne n) ↔ NoDivergence ∧ NoNontrivialCycle := by
+  sorry
+
+/-- The number `2 ^ k * m - 1` reaches `3 ^ k * m - 1` after `2 * k` steps, so there is no bound
+on how far a trajectory rises above its starting point. -/
+theorem iter_two_pow_mul_sub_one (k m : Nat) (hm : 0 < m) :
+    iter (2 * k) (2 ^ k * m - 1) = 3 ^ k * m - 1 := by
+  sorry
+
+/-! ## Known, not yet proved here -/
+
+/-- A cycle through a number above 4 has at least 2510 steps. This is what the classical product
+argument gives from the verified range `10 ^ 5` above: a cycle that avoids `1, 2, 4` stays above
+`10 ^ 5`, so the ratio of its halvings to its odd steps is very close to `log 3 / log 2`, and no
+fraction with a small denominator is that close. (Eliahou, 1993, obtains far larger bounds from
+far larger computer searches that are not machine-checked.) -/
+theorem cycle_length_ge (n k : Nat) (hn : 4 < n) (hk : 0 < k) (hcyc : iter k n = n) :
+    2510 ≤ k := by
+  sorry
+
+/-! ## Open -/
+
+/-- **The Collatz conjecture.** Every positive number reaches 1. -/
+theorem conjecture (n : Nat) (hn : 0 < n) : ReachesOne n := by
+  sorry
+
+/-- The first half of the conjecture: no trajectory is unbounded. -/
+theorem noDivergence : NoDivergence := by
+  sorry
+
+/-- The second half of the conjecture: `1 → 4 → 2 → 1` is the only cycle of positive numbers. -/
+theorem noNontrivialCycle : NoNontrivialCycle := by
+  sorry
+
+end Collatz
