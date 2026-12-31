@@ -35,8 +35,8 @@ python3 scripts/check_ladder.py
 step "lake build (fails on any warning, so on any sorry)"
 lake build --wfail
 
-step "The challenge file compiles (every theorem in it ends in sorry by design)"
-lake build Challenge > /dev/null
+step "The challenge files compile (every theorem in them ends in sorry by design)"
+lake build Challenge Challenge.Analytic > /dev/null
 echo "ok"
 
 if [ "$quick" -eq 1 ]; then
@@ -51,6 +51,9 @@ fi
 
 step "lake comparator --paranoid: statements match, permitted axioms only, every bundled kernel"
 lake comparator --paranoid
+
+step "lake comparator --paranoid, the second list of statements (Challenge/Analytic.lean)"
+lake comparator --paranoid --config comparator-analytic.json
 
 step "lake check: the whole library, axioms and kernel"
 lake check

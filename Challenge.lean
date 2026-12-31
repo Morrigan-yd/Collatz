@@ -2,6 +2,7 @@
 Copyright (c) 2026 Morrigan-yd. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
 
 /-!
 # The Collatz challenge
@@ -23,7 +24,12 @@ The theorems come in three parts:
 
 A statement in this file is not edited once it is here, with one exception: a proved statement may
 be replaced by a stronger one that implies it.
+
+Statements that need real numbers are in `Challenge/Analytic.lean`, which imports this file and
+Mathlib and is checked against `comparator-analytic.json` in the same way.
 -/
+
+@[expose] public section
 
 namespace Collatz
 

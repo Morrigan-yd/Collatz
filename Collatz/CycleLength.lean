@@ -149,29 +149,23 @@ theorem cycAll_check : cycAll 100001 970 = true := by decide +kernel
 
 theorem two_pow_lt_three_pow : 2 ^ 1538 < 3 ^ 971 := by decide +kernel
 
--- The proof compares with `2 ^ 1538` and `3 ^ 971`; the elaborator's default limit on exponents is 256.
-set_option exponentiation.threshold 2000 in
-/-- A cycle through a number above 4 has at least 2510 steps, counting every halving and every
-`3 * n + 1` step. -/
-theorem cycle_length_ge (n k : Nat) (hn : 4 < n) (hk : 0 < k) (hcyc : iter k n = n) :
-    2510 ≤ k := by
-  have hn0 : 0 < n := by omega
-  -- The cycle stays above the verified range.
-  have hbig : ∀ j, 100001 ≤ iter j n := by
-    intro j
-    by_contra hlt
-    have hr : ReachesOne (iter j n) := reachesOne_of_le _ (iter_pos hn0 j) (by omega)
-    have := mem_of_iter_eq_of_reachesOne hk hcyc (ReachesOne.of_iter hr)
-    omega
+/-- The three facts about a cycle that every later result starts from. If `n > 0` returns to
+itself after `k > 0` steps and every value on the way is at least `m`, then, with `K` odd steps
+and `L` halvings, there is at least one odd step, `3 ^ K < 2 ^ L`, and
+`2 ^ L * m ^ K ≤ (3 * m + 1) ^ K`. -/
+theorem cycle_inequalities {n k m : Nat} (hn0 : 0 < n) (hk : 0 < k) (hcyc : iter k n = n)
+    (hm : ∀ j, m ≤ iter j n) :
+    1 ≤ oddSteps k n ∧ 3 ^ oddSteps k n < 2 ^ evenSteps k n ∧
+      2 ^ evenSteps k n * m ^ oddSteps k n ≤ (3 * m + 1) ^ oddSteps k n := by
   have hlow := three_pow_mul_le k n
-  have hup := two_pow_mul_le 100001 k n (fun j _ => hbig j)
+  have hup := two_pow_mul_le m k n (fun j _ => hm j)
   have hKL := oddSteps_add_evenSteps k n
   rw [hcyc] at hlow hup
-  generalize oddSteps k n = K at hlow hup hKL
-  generalize evenSteps k n = L at hlow hup hKL
+  generalize oddSteps k n = K at hlow hup hKL ⊢
+  generalize evenSteps k n = L at hlow hup hKL ⊢
   have h1 : 3 ^ K ≤ 2 ^ L := Nat.le_of_mul_le_mul_right hlow hn0
-  have h2 : 2 ^ L * 100001 ^ K ≤ (3 * 100001 + 1) ^ K := by
-    have h3 : 2 ^ L * 100001 ^ K * n ≤ (3 * 100001 + 1) ^ K * n := by
+  have h2 : 2 ^ L * m ^ K ≤ (3 * m + 1) ^ K := by
+    have h3 : 2 ^ L * m ^ K * n ≤ (3 * m + 1) ^ K * n := by
       rw [Nat.mul_right_comm]
       exact hup
     exact Nat.le_of_mul_le_mul_right h3 hn0
@@ -199,6 +193,26 @@ theorem cycle_length_ge (n k : Nat) (hn : 4 < n) (hk : 0 < k) (hcyc : iter k n =
       rw [Nat.pow_succ]
       omega
     omega
+  exact ⟨hK, h1', h2⟩
+
+-- The proof compares with `2 ^ 1538` and `3 ^ 971`; the elaborator's default limit on exponents is 256.
+set_option exponentiation.threshold 2000 in
+/-- A cycle through a number above 4 has at least 2510 steps, counting every halving and every
+`3 * n + 1` step. -/
+theorem cycle_length_ge (n k : Nat) (hn : 4 < n) (hk : 0 < k) (hcyc : iter k n = n) :
+    2510 ≤ k := by
+  have hn0 : 0 < n := by omega
+  -- The cycle stays above the verified range.
+  have hbig : ∀ j, 100001 ≤ iter j n := by
+    intro j
+    by_contra hlt
+    have hr : ReachesOne (iter j n) := reachesOne_of_le _ (iter_pos hn0 j) (by omega)
+    have := mem_of_iter_eq_of_reachesOne hk hcyc (ReachesOne.of_iter hr)
+    omega
+  obtain ⟨hK, h1', h2⟩ := cycle_inequalities hn0 hk hcyc hbig
+  have hKL := oddSteps_add_evenSteps k n
+  generalize oddSteps k n = K at hK h1' h2 hKL
+  generalize evenSteps k n = L at h1' h2 hKL
   have hK971 : 971 ≤ K := by
     by_contra hlt
     exact not_le_of_cycOK (cycOK_of_cycAll 970 cycAll_check K hK (by omega)) L h1' h2

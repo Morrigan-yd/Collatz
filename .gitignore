@@ -7,6 +7,9 @@
 !/README.md
 /notes/
 
+# Other people's repositories, cloned and built here to audit them before anything is adopted
+/audits/
+
 # Lean and Lake: build output and downloaded dependencies
 /.lake/
 /.mathlib-cache/

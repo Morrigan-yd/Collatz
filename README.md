@@ -56,6 +56,22 @@ proofs; this one is a computation carried out inside Lean's kernel. The bound in
 small range alone. The published bounds are far larger, because they start from the far larger
 searches.
 
+### Conditional results
+
+[`Challenge/Analytic.lean`](Challenge/Analytic.lean) lists statements that need real numbers. It
+imports `Challenge.lean` and Mathlib, and is checked the same way against
+`comparator-analytic.json`. The statements proved from it so far are conditional: each has a named
+hypothesis and is proved with that hypothesis, not without it.
+
+| Theorem | Hypothesis | What it says | Status |
+|---|---|---|---|
+| `cycle_min_le_of_logGap` | `LogGap c μ`: whenever 3^K < 2^L, the gap L·log 2 − K·log 3 is at least c/K^μ | Every cycle of length k contains a number at most k^(μ+1)/(3c) | Proved here, with the hypothesis |
+
+The hypothesis is the point: it isolates what a result from elsewhere would have to supply.
+Classical effective bounds for linear forms in logarithms give `LogGap` with a large exponent
+(Rhin, 1987; Matveev, 2000). A proof that log 3 / log 2 has irrationality exponent 2 would give
+it for every μ > 1. None of these is proved in this repository.
+
 The library also proves two things that are not on the ladder:
 
 - [`Collatz/Bridge.lean`](Collatz/Bridge.lean): the conjecture as stated here is equivalent to the
@@ -75,6 +91,7 @@ lake exe cache get             # download Mathlib's prebuilt files
 lake comparator                # every proved statement matches, uses only the standard axioms,
                                # and is accepted by Lean's kernel
 lake comparator --paranoid     # the same, also through the independent checkers bundled with Lean
+lake comparator --paranoid --config comparator-analytic.json   # the second list of statements
 lake check                     # the whole library: axioms and kernel
 python3 scripts/check_ladder.py  # the files around the proofs are consistent
 ```
@@ -98,6 +115,8 @@ published.
 |---|---|
 | `Challenge.lean` | The statements. Imports nothing. |
 | `comparator.json` | Which statements are proved, and the permitted axioms |
+| `Challenge/Analytic.lean` | Statements that need real numbers. Imports `Challenge.lean` and Mathlib. |
+| `comparator-analytic.json` | The same for the second list |
 | `Collatz/` | The proofs (`Collatz.lean` imports them all) |
 | `scripts/check_ladder.py` | Consistency checks that need no Lean build |
 | `scripts/verify.sh` | Every check in one command |
@@ -108,6 +127,10 @@ published.
 - D. Bařina, Improved verification limit for the convergence of the Collatz conjecture,
   *J. Supercomput.* 81 (2025), 810. [doi:10.1007/s11227-025-07337-0](https://doi.org/10.1007/s11227-025-07337-0)
 - R. E. Crandall, On the "3x + 1" problem, *Math. Comp.* 32 (1978), 1281–1292.
+- E. M. Matveev, An explicit lower bound for a homogeneous rational linear form in logarithms of
+  algebraic numbers. II, *Izv. Math.* 64 (2000), 1217–1269.
+- G. Rhin, Approximants de Padé et mesures effectives d'irrationalité, *Séminaire de Théorie des
+  Nombres, Paris 1985–86*, Progr. Math. 71, Birkhäuser (1987), 155–164.
 - S. Eliahou, The 3x + 1 problem: new lower bounds on nontrivial cycle lengths,
   *Discrete Math.* 118 (1993), 45–56.
 

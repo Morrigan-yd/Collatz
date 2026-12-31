@@ -1,0 +1,13 @@
+{
+  "challenge_module": "Challenge.Analytic",
+  "solution_module": "Collatz",
+  "theorem_names": [
+    "Collatz.cycle_min_le_of_logGap"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

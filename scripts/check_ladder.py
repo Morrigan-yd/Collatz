@@ -6,16 +6,19 @@
 `lake comparator` and `lake check` are the authority on what is proved. This script keeps the
 files around them honest and runs in a second:
 
-1. `Challenge.lean` imports nothing, has its four parts in order, and every theorem in it ends
-   in `sorry`.
-2. `comparator.json` names exactly the theorems of the part "Proved here", permits exactly the
-   three standard axioms, and points at the right modules.
-3. The definitions of `Challenge.lean` and `Collatz/Defs.lean` are the same text.
+1. Each challenge file is a module with its four parts in order, imports only what it may
+   (`Challenge.lean`: nothing; `Challenge/Analytic.lean`: `Challenge` and Mathlib), and every
+   theorem in it ends in `sorry`.
+2. Each comparator file names exactly the theorems of the part "Proved here" of its challenge
+   file, permits exactly the three standard axioms, and points at the right modules.
+3. Every definition of a challenge file is in the library with the same text
+   (`Challenge.lean` against `Collatz/Defs.lean`, in order).
 4. No library file contains `sorry`, `native_decide`, `axiom`, another way around the kernel, or
    any metaprogramming command; every library file carries the license header and is imported
    by `Collatz.lean`.
-5. Every theorem of "Proved here" is declared exactly once in the library.
-6. `README.md` mentions every theorem of `Challenge.lean`, and it is the only tracked `.md` file.
+5. Every theorem of "Proved here" is declared exactly once in the library, and no other
+   challenge theorem is declared there.
+6. `README.md` mentions every challenge theorem, and it is the only tracked `.md` file.
 
 Usage:
     python3 scripts/check_ladder.py              # check the repository
@@ -35,6 +38,13 @@ ROOT = Path(__file__).resolve().parent.parent
 PARTS = ["Definitions", "Proved here", "Known, not yet proved here", "Open"]
 STANDARD_AXIOMS = {"propext", "Quot.sound", "Classical.choice"}
 NAMESPACE = "Collatz"
+# The challenge files: what each may import, and whether its part "Open" must be non-empty.
+CHALLENGES = [
+    {"file": "Challenge.lean", "config": "comparator.json", "module": "Challenge",
+     "imports": [], "open_required": True},
+    {"file": "Challenge/Analytic.lean", "config": "comparator-analytic.json",
+     "module": "Challenge.Analytic", "imports": ["Challenge", "Mathlib."], "open_required": False},
+]
 HEADER = (
     "/-\n"
     "Copyright (c) 2026 Morrigan-yd. All rights reserved.\n"
@@ -137,28 +147,36 @@ def normalize(block: str) -> str:
     return "\n".join(line.rstrip() for line in block.strip().splitlines())
 
 
-def check(files: dict[str, str], tracked_md: list[str] | None) -> list[str]:
-    """Return the list of problems. `files` maps repository paths to their text."""
-    problems: list[str] = []
-    challenge = files["Challenge.lean"]
-    code = blank_comments(challenge)
+def check_challenge(files: dict[str, str], spec: dict, library_defs: list[str],
+                    problems: list[str]) -> dict[str, list[str]] | None:
+    """Checks 1 to 3 for one challenge file. Returns its theorem names by part."""
+    name, config_name = spec["file"], spec["config"]
+    text = files[name]
+    code = blank_comments(text)
 
     # 1. The challenge file.
-    if re.search(r"(?m)^\s*(public\s+|private\s+|meta\s+)*import\b", code):
-        problems.append("Challenge.lean imports something; it must import nothing")
-    if re.search(r"(?m)^module\b", code):
-        problems.append("Challenge.lean is a module; it must be a plain file")
+    if not re.search(r"(?m)^module$", code):
+        problems.append(f"{name} is not a module")
+    imports = re.findall(r"(?m)^\s*(?:public\s+|private\s+|meta\s+)*import\s+(\S+)", code)
+    if not spec["imports"] and imports:
+        problems.append(f"{name} imports something; it must import nothing")
+    for imported in imports:
+        allowed = any(imported == a or (a.endswith(".") and imported.startswith(a))
+                      for a in spec["imports"])
+        if spec["imports"] and not allowed:
+            problems.append(f"{name} imports {imported}; it may import only "
+                            f"{' and '.join(spec['imports'])}*")
     offsets = []
     for part in PARTS:
         marker = f"/-! ## {part} -/"
-        if challenge.count(marker) != 1:
-            problems.append(f"Challenge.lean: the heading '{marker}' must occur exactly once")
-            return problems
-        offsets.append(challenge.index(marker))
+        if text.count(marker) != 1:
+            problems.append(f"{name}: the heading '{marker}' must occur exactly once")
+            return None
+        offsets.append(text.index(marker))
     if offsets != sorted(offsets):
-        problems.append("Challenge.lean: the parts are out of order")
-        return problems
-    offsets.append(len(challenge))
+        problems.append(f"{name}: the parts are out of order")
+        return None
+    offsets.append(len(text))
 
     def part_of(offset: int) -> str | None:
         for i, part in enumerate(PARTS):
@@ -167,61 +185,83 @@ def check(files: dict[str, str], tracked_md: list[str] | None) -> list[str]:
         return None
 
     by_part: dict[str, list[str]] = {part: [] for part in PARTS}
-    names: list[str] = []
-    for offset, name, text in blocks(code, "theorem"):
+    for offset, theorem, body in blocks(code, "theorem"):
         part = part_of(offset)
         if part is None or part == "Definitions":
-            problems.append(f"Challenge.lean: theorem {name} is outside the three theorem parts")
+            problems.append(f"{name}: theorem {theorem} is outside the three theorem parts")
             continue
-        by_part[part].append(name)
-        names.append(name)
-        if not re.search(r":=\s*by\s+sorry\s*$", text) or len(re.findall(r"\bsorry\b", text)) != 1:
-            problems.append(f"Challenge.lean: theorem {name} must end in ':= by sorry'")
-    for name in sorted(set(names)):
-        if names.count(name) > 1:
-            problems.append(f"Challenge.lean: theorem {name} is stated more than once")
+        by_part[part].append(theorem)
+        if not re.search(r":=\s*by\s+sorry\s*$", body) or len(re.findall(r"\bsorry\b", body)) != 1:
+            problems.append(f"{name}: theorem {theorem} must end in ':= by sorry'")
     for keyword in ("lemma", "axiom", "opaque", "instance", "abbrev", "example"):
         if blocks(code, keyword):
-            problems.append(f"Challenge.lean: '{keyword}' declarations are not expected here")
+            problems.append(f"{name}: '{keyword}' declarations are not expected here")
     challenge_defs = blocks(code, "def")
-    for offset, name, _ in challenge_defs:
+    for offset, definition, _ in challenge_defs:
         if part_of(offset) != "Definitions":
-            problems.append(f"Challenge.lean: def {name} is outside the part 'Definitions'")
-    if not by_part["Open"]:
-        problems.append("Challenge.lean: the part 'Open' is empty")
+            problems.append(f"{name}: def {definition} is outside the part 'Definitions'")
+    if spec["open_required"] and not by_part["Open"]:
+        problems.append(f"{name}: the part 'Open' is empty")
 
     # 2. The comparator configuration.
     try:
-        config = json.loads(files["comparator.json"])
+        config = json.loads(files[config_name])
     except json.JSONDecodeError as error:
-        problems.append(f"comparator.json is not valid JSON: {error}")
-        return problems
-    if config.get("challenge_module") != "Challenge":
-        problems.append("comparator.json: challenge_module must be 'Challenge'")
+        problems.append(f"{config_name} is not valid JSON: {error}")
+        return by_part
+    if config.get("challenge_module") != spec["module"]:
+        problems.append(f"{config_name}: challenge_module must be '{spec['module']}'")
     if config.get("solution_module") != NAMESPACE:
-        problems.append(f"comparator.json: solution_module must be '{NAMESPACE}'")
+        problems.append(f"{config_name}: solution_module must be '{NAMESPACE}'")
     permitted = config.get("permitted_axioms")
     if not isinstance(permitted, list) or set(permitted) != STANDARD_AXIOMS or len(permitted) != 3:
-        problems.append("comparator.json: permitted_axioms must be exactly the three standard axioms")
+        problems.append(f"{config_name}: permitted_axioms must be exactly the three standard axioms")
     if config.get("definition_names") not in ([], None):
-        problems.append("comparator.json: definition_names must be empty")
+        problems.append(f"{config_name}: definition_names must be empty")
     listed = config.get("theorem_names")
-    proved = [f"{NAMESPACE}.{name}" for name in by_part["Proved here"]]
+    proved = [f"{NAMESPACE}.{theorem}" for theorem in by_part["Proved here"]]
     if listed != proved:
         problems.append(
-            "comparator.json: theorem_names must be the theorems of 'Proved here', in order.\n"
-            f"    in Challenge.lean:  {proved}\n    in comparator.json: {listed}"
+            f"{config_name}: theorem_names must be the theorems of 'Proved here' in {name}, "
+            f"in order.\n    in {name}: {proved}\n    in {config_name}: {listed}"
         )
 
-    # 3. The two copies of the definitions.
-    library_defs = blocks(blank_comments(files["Collatz/Defs.lean"]), "def")
-    ours = [normalize(text) for _, _, text in challenge_defs]
-    theirs = [normalize(text) for _, _, text in library_defs]
-    if ours != theirs:
-        problems.append("The definitions of Challenge.lean and Collatz/Defs.lean differ")
+    # 3. The definitions are in the library with the same text.
+    ours = [normalize(body) for _, _, body in challenge_defs]
+    if name == "Challenge.lean":
+        core = [normalize(body) for _, _, body in
+                blocks(blank_comments(files["Collatz/Defs.lean"]), "def")]
+        if ours != core:
+            problems.append("The definitions of Challenge.lean and Collatz/Defs.lean differ")
+    else:
+        for (_, definition, _), body in zip(challenge_defs, ours):
+            if body not in library_defs:
+                problems.append(f"{name}: def {definition} is not defined with the same text "
+                                "in the library")
+    return by_part
+
+
+def check(files: dict[str, str], tracked_md: list[str] | None) -> list[str]:
+    """Return the list of problems. `files` maps repository paths to their text."""
+    problems: list[str] = []
+    library = {path: text for path, text in files.items() if path.startswith("Collatz")}
+    library_defs = [normalize(body) for text in library.values()
+                    for _, _, body in blocks(blank_comments(text), "def")]
+
+    proved: list[str] = []
+    unproved: list[str] = []
+    for spec in CHALLENGES:
+        by_part = check_challenge(files, spec, library_defs, problems)
+        if by_part is None:
+            return problems
+        proved += by_part["Proved here"]
+        unproved += by_part["Known, not yet proved here"] + by_part["Open"]
+    names = proved + unproved
+    for name in sorted(set(names)):
+        if names.count(name) > 1:
+            problems.append(f"theorem {name} is stated more than once in the challenge files")
 
     # 4. The library.
-    library = {path: text for path, text in files.items() if path.startswith("Collatz")}
     root = blank_comments(files["Collatz.lean"])
     imported = set(re.findall(r"(?m)^public import (Collatz\.\S+)$", root))
     for path, text in sorted(library.items()):
@@ -244,20 +284,20 @@ def check(files: dict[str, str], tracked_md: list[str] | None) -> list[str]:
 
     # 5. Every proved theorem is declared exactly once in the library.
     declared: dict[str, int] = {}
-    for path, text in library.items():
+    for text in library.values():
         for _, name, _ in blocks(blank_comments(text), "theorem"):
             declared[name] = declared.get(name, 0) + 1
-    for name in by_part["Proved here"]:
+    for name in proved:
         if declared.get(name, 0) != 1:
             problems.append(
                 f"theorem {name} is in 'Proved here' and is declared {declared.get(name, 0)} "
                 "times in the library (expected once)"
             )
-    for name in by_part["Known, not yet proved here"] + by_part["Open"]:
+    for name in unproved:
         if declared.get(name, 0):
             problems.append(
                 f"theorem {name} is declared in the library but is not in 'Proved here': "
-                "move it there and add it to comparator.json"
+                "move it there and add it to the comparator file"
             )
 
     # 6. The README and the tracked documents.
@@ -273,7 +313,9 @@ def check(files: dict[str, str], tracked_md: list[str] | None) -> list[str]:
 
 
 def read_repository() -> tuple[dict[str, str], list[str] | None]:
-    paths = ["Challenge.lean", "comparator.json", "README.md", "Collatz.lean"]
+    paths = ["README.md", "Collatz.lean"]
+    for spec in CHALLENGES:
+        paths += [spec["file"], spec["config"]]
     paths += sorted(str(p.relative_to(ROOT)) for p in (ROOT / "Collatz").rglob("*.lean"))
     files = {path: (ROOT / path).read_text(encoding="utf-8") for path in paths}
     try:
@@ -299,6 +341,7 @@ def self_test(files: dict[str, str]) -> tuple[list[str], int]:
 
     first_proved = json.loads(files["comparator.json"])["theorem_names"][0]
     short = first_proved.split(".", 1)[1]
+    analytic = json.loads(files["comparator-analytic.json"])["theorem_names"][0]
     faults = {
         "a proved theorem dropped from comparator.json": (
             mutate("comparator.json", f'    "{first_proved}",\n', ""), "comparator.json"),
@@ -317,6 +360,15 @@ def self_test(files: dict[str, str]) -> tuple[list[str], int]:
         "a changed definition in the challenge file": (
             mutate("Challenge.lean", "  if n % 2 = 0 then n / 2 else 3 * n + 1",
                    "  if n % 2 = 0 then n / 2 else 3 * n + 3"), "definitions"),
+        "the second challenge file importing the library": (
+            mutate("Challenge/Analytic.lean", "public import Challenge\n",
+                   "public import Challenge\npublic import Collatz.LogGap\n"), "it may import only"),
+        "a changed definition in the second challenge file": (
+            mutate("Challenge/Analytic.lean", "c / (K : ℝ) ^ μ ≤ L * Real.log 2",
+                   "c / (K : ℝ) ^ μ < L * Real.log 2"), "not defined with the same text"),
+        "a proved theorem dropped from comparator-analytic.json": (
+            mutate("comparator-analytic.json", f'    "{analytic}"\n', ""),
+            "comparator-analytic.json"),
         "sorry in the library": (
             mutate("Collatz/Basic.lean", "theorem reachesOne_one : ReachesOne 1 := ⟨0, rfl⟩",
                    "theorem reachesOne_one : ReachesOne 1 := by sorry"), "'sorry' is not allowed"),
@@ -371,9 +423,12 @@ def main() -> int:
     for problem in problems:
         print("PROBLEM:", problem)
     if not problems:
-        code = blank_comments(files["Challenge.lean"])
-        print(f"ok: {len(blocks(code, 'theorem'))} statements in Challenge.lean, "
-              f"{len(json.loads(files['comparator.json'])['theorem_names'])} of them proved")
+        stated = sum(len(blocks(blank_comments(files[spec["file"]]), "theorem"))
+                     for spec in CHALLENGES)
+        proved = sum(len(json.loads(files[spec["config"]])["theorem_names"])
+                     for spec in CHALLENGES)
+        print(f"ok: {stated} statements in {len(CHALLENGES)} challenge files, "
+              f"{proved} of them proved")
     return 1 if problems else 0
 
 
