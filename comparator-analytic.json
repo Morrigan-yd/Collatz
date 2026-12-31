@@ -4,9 +4,7 @@
   "theorem_names": [
     "Collatz.cycle_min_le_of_logGap",
     "Collatz.positiveDensity_of_not_reachesOne",
-    "Collatz.positiveDensity_of_unbounded",
-    "Collatz.logGap_pade",
-    "Collatz.not_isMCycle_of_le_91"
+    "Collatz.positiveDensity_of_unbounded"
   ],
   "definition_names": [],
   "permitted_axioms": [

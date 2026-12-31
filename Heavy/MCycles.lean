@@ -23,7 +23,9 @@ restated here.
   computer search up to `2 ^ 71` as a hypothesis (`not_isMCycle_of_le_91`). The definitions
   `shortcut` and `IsMCycle` below are the ones it uses (`collatzShortcut`, `IsMCycle`, which
   follow Google DeepMind's `formal-conjectures`), restated so that the statement can be read in
-  `Challenge/Analytic.lean` without the vendored library.
+  `Challenge/Heavy.lean` without the vendored library.
+
+This file is in the `Heavy` library because the vendored files import all of Mathlib.
 -/
 
 @[expose] public section

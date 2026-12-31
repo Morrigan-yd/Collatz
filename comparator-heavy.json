@@ -3,7 +3,10 @@
   "solution_module": "Heavy",
   "theorem_names": [
     "Collatz.logGap_matveev",
-    "Collatz.cycle_min_le"
+    "Collatz.cycle_min_le",
+    "Collatz.logGap_pade",
+    "Collatz.not_isMCycle_of_le_91",
+    "Collatz.cycle_min_le_poly"
   ],
   "definition_names": [],
   "permitted_axioms": [

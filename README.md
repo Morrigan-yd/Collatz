@@ -41,7 +41,6 @@ real numbers and for proofs that need a large dependency, are described further 
 | `iter_two_pow_mul_sub_one` | 2^k·m − 1 reaches 3^k·m − 1 after 2k steps, so trajectories can rise without bound relative to where they start | Proved here |
 | `cycle_length_ge` | A cycle through a number above 4 has at least 2,510 steps, counting every halving and every 3n + 1 step | Proved here |
 | `conjecture_iff_odd_fraction` | The conjecture holds exactly when every number above 1 reaches a moment at which its 3n + 1 steps number at most 7/13 of its halvings | Proved here, from numlogic |
-| `cycle_min_le_poly` | Every cycle of length k contains a number at most 2^3583·k^49/3. No hypothesis. The bound is polynomial in k (the elementary one is exponential); it excludes no cycle that is not already excluded | Proved here, from the m-cycle library |
 | `noDivergence` | No trajectory is unbounded | Open |
 | `noNontrivialCycle` | 1 → 4 → 2 → 1 is the only cycle of positive numbers | Open |
 | `conjecture` | The Collatz conjecture | Open |
@@ -65,34 +64,24 @@ searches.
 ### The second list: real numbers, and conditional results
 
 [`Challenge/Analytic.lean`](Challenge/Analytic.lean) lists statements that need Mathlib: real
-numbers, densities, finite sets. It imports `Challenge.lean` and Mathlib, and is checked the same
-way against `comparator-analytic.json`. Most of its statements are conditional: such a statement
-has a named hypothesis and is proved with that hypothesis, not without it.
+numbers and densities. It imports `Challenge.lean` and Mathlib, and is checked the same way
+against `comparator-analytic.json`. Its statements so far are conditional: each has a named
+hypothesis and is proved with that hypothesis, not without it.
 
 | Theorem | Hypothesis | What it says | Status |
 |---|---|---|---|
-| `logGap_pade` | none | `LogGap c μ` (next row) holds with c = 2^(−3583) and μ = 48 | Proved here, from the m-cycle library |
-| `not_isMCycle_of_le_91` | every positive number up to 2^71 reaches 1 (a computer search, not machine-checked) | No number above 2 lies on a cycle of the shortcut map with 91 or fewer local minima | Proved here, with the hypothesis; from the m-cycle library |
 | `cycle_min_le_of_logGap` | `LogGap c μ`: whenever K > 0 and 3^K < 2^L, the gap L·log 2 − K·log 3 is at least c/K^μ | Every cycle of length k contains a number at most k^(μ+1)/(3c) | Proved here, with the hypothesis |
 | `positiveDensity_of_not_reachesOne` | `PredecessorsHavePositiveDensity`: every positive number not divisible by 3 is reached from a positive lower density of starting numbers | If one positive number never reaches 1, the numbers that never reach 1 have positive lower density | Proved here, with the hypothesis |
 | `positiveDensity_of_unbounded` | the same | If one trajectory is unbounded, the numbers with an unbounded trajectory have positive lower density | Proved here, with the hypothesis |
 
 The hypothesis is the point: it isolates what a result from elsewhere has to supply. With
 μ = 13.3 it is a known theorem (Rhin, 1987, in the form Simons and de Weger use), which is not
-proved in this repository. With exponent 48 it is proved here (`logGap_pade`), and that is what
-gives `cycle_min_le_poly` in the first table. The theorem bounds the least number on a cycle in
-terms of the cycle's length; as a bound on the length itself it says less than
+proved in this repository. With exponent 48 it is proved in the third list (`logGap_pade`,
+below), and that is what gives `cycle_min_le_poly` there. The theorem bounds the least number
+on a cycle in terms of the cycle's length; as a bound on the length itself it says less than
 `cycle_length_ge` does. It is a link: any better lower bound on the gap passes through it into
 a better bound on cycles. A proof that log 3 / log 2 has irrationality exponent 2, for instance,
 would give the hypothesis for every μ > 1.
-
-`not_isMCycle_of_le_91` is Hercher's theorem (2023) with the later verified range: his own
-assumption was a search up to about 2^69.4, and the statement here assumes the search up to 2^71
-(Bařina, 2025). That search was not done in a proof assistant, so the theorem carries it as an
-explicit assumption and is only as good as the search. No cycle through a number above 2 is
-known for any number of local minima, so the theorem rules out hypothetical cycles; the
-definition it uses is not empty, because the known cycle 1 → 2 → 1 satisfies it with one local
-minimum.
 
 `PredecessorsHavePositiveDensity` is a strong statement: for the target 1 it already says that a
 positive proportion of all numbers reach 1, which was open before 2026. It was claimed in 2026
@@ -102,22 +91,34 @@ a hypothesis. If it holds, the two theorems say what follows: were the numbers t
 to have density zero, there could be none of them. So, given the hypothesis, "almost every
 number reaches 1" is no weaker than the conjecture itself.
 
-### Results that rest on a large dependency
+### The third list: results that rest on large outside developments
 
 [`Challenge/Heavy.lean`](Challenge/Heavy.lean) is the third list. Its proofs are in the `Heavy`
-library, which is not part of the default build because it compiles a large outside development.
-It is checked on demand, against `comparator-heavy.json`.
+library, which is not part of the default build: it compiles the two large outside developments
+in `CollatzMCycles/` and `Matveev/`, and the first of them imports all of Mathlib. It is checked
+on demand, against `comparator-heavy.json` (`scripts/verify.sh --heavy`).
 
 | Theorem | What it says | Rests on | Status |
 |---|---|---|---|
+| `logGap_pade` | The gap hypothesis `LogGap c μ` of the second list holds with c = 2^(−3583) and μ = 48. No hypothesis | A Padé estimate from the m-cycle library | Proved here |
+| `cycle_min_le_poly` | Every cycle of length k contains a number at most 2^3583·k^49/3. No hypothesis. The bound is polynomial in k (the elementary one is exponential); it excludes no cycle that is not already excluded | `logGap_pade` and `cycle_min_le_of_logGap` | Proved here |
+| `not_isMCycle_of_le_91` | **If** every positive number up to 2^71 reaches 1 (a computer search, not machine-checked), no number above 2 lies on a cycle of the shortcut map with 91 or fewer local minima | The m-cycle library | Proved here, with the hypothesis |
 | `logGap_matveev` | The gap hypothesis `LogGap c μ` holds for an explicit c and an explicit μ of about 5.9·10^8 | Matveev's theorem, as formalized in [jcobosmeta/lean-matveev-theorem](https://github.com/jcobosmeta/lean-matveev-theorem) | Proved here |
 | `cycle_min_le` | Every cycle of length k contains a number at most k^(μ+1)/(3c), for that μ and c. No hypothesis | `logGap_matveev` and `cycle_min_le_of_logGap` | Proved here |
 
-The constants are enormous. The elementary bound (every number on a cycle of length k is below
-3^k) is smaller than this one for every k up to roughly 10^10, and `cycle_min_le_poly`
-in the first table, which comes from a different method, is far better still. This route is kept
-because it rests on a general theorem: the same dependency would serve for other pairs of
-numbers than 2 and 3.
+`not_isMCycle_of_le_91` is Hercher's theorem (2023) with the later verified range: his own
+assumption was a search up to about 2^69.4, and the statement here assumes the search up to 2^71
+(Bařina, 2025). That search was not done in a proof assistant, so the theorem carries it as an
+explicit assumption and is only as good as the search. No cycle through a number above 2 is
+known for any number of local minima, so the theorem rules out hypothetical cycles; the
+definition it uses is not empty, because the known cycle 1 → 2 → 1 satisfies it with one local
+minimum.
+
+The constants of the two Matveev rows are enormous. The elementary bound (every number on a
+cycle of length k is below 3^k) is smaller than `cycle_min_le` for every k up to roughly 10^10,
+and `cycle_min_le_poly`, which comes from a different method, is far better still. The Matveev
+route is kept because it rests on a general theorem: the same library would serve for other
+pairs of numbers than 2 and 3.
 
 ### Built on other people's work
 
@@ -136,14 +137,16 @@ The aim is to build on what exists, not to redo it. So far three outside develop
   ([`CollatzMCycles/PORTING.txt`](CollatzMCycles/PORTING.txt)). Before taking it in, the
   maintainer ran that repository's own statement-against-proof check on the port, with all the
   bundled kernels.
-  [`Collatz/MCycles.lean`](Collatz/MCycles.lean) restates two of its results in this
+  [`Heavy/MCycles.lean`](Heavy/MCycles.lean) restates two of its results in this
   repository's terms: `logGap_pade`, which gives `cycle_min_le_poly`, and
-  `not_isMCycle_of_le_91`.
-- [jcobosmeta/lean-matveev-theorem](https://github.com/jcobosmeta/lean-matveev-theorem)
-  (Apache-2.0) is a dependency of the `Heavy` library, pinned to the commit that the maintainer
-  built and checked on 2026-12-31: its own statement-against-proof check passed through all the
-  bundled kernels, and its whole library uses only the three standard axioms. Nothing from it is
-  copied into this repository.
+  `not_isMCycle_of_le_91`. Like `Matveev/`, it is built only for the third list.
+- [`Matveev/`](Matveev/) is the library of
+  [jcobosmeta/lean-matveev-theorem](https://github.com/jcobosmeta/lean-matveev-theorem)
+  (Apache-2.0; J. Cobos del Álamo and contributors), copied in without any change at the commit
+  that the maintainer built and checked on 2026-12-31: its own statement-against-proof check
+  passed through all the bundled kernels, and its whole library uses only the three standard
+  axioms. [`Matveev/SHA256SUMS`](Matveev/SHA256SUMS) lists the checksum of every file, so the
+  copy can be compared with the original. Only the `Heavy` library imports it.
 
 The library also proves two things that are not on the ladder:
 
@@ -175,9 +178,28 @@ python3 scripts/check_ladder.py  # the files around the proofs are consistent
 `scripts/verify.sh` runs all of these except the third list, and a warning-free build, in one
 command; `scripts/verify.sh --heavy` adds the third list.
 
+### What the comparator cannot check, and what is done about it
+
 The comparator can tell you that a statement is proved as written. It cannot tell you that a
-statement means what its description says. That part is on the reader, which is why
-`Challenge.lean` is short and self-contained.
+statement means what its description says. Three things narrow that gap.
+
+- **Silent default values.** Lean's functions are total: `a - b` on natural numbers is 0 when
+  `b > a`, `x / 0` is 0, the logarithm of a negative number is the logarithm of its absolute
+  value, an infinite set has cardinality 0. A statement can be true only because one of these
+  values did the work. `scripts/check_traps.py` scans the elaborated statements for every such
+  construct (it sees types, so subtraction of real numbers is not reported and subtraction of
+  natural numbers is), and each finding has to be answered in
+  [`scripts/traps_reviewed.txt`](scripts/traps_reviewed.txt) with the reason why the default
+  value cannot bite there. A new finding with no answer fails the check.
+- **Empty definitions.** A property that nothing satisfies makes every theorem that assumes it
+  true for no reason. Every property defined in the lists must have a witness, a theorem that
+  something satisfies it ([`Collatz/Witnesses.lean`](Collatz/Witnesses.lean)); the same check
+  enforces this.
+- **Hidden context.** The lists may not use commands that change the meaning of what follows
+  them (`variable`, `notation`, `set_option`, `open` and others), and a mistyped name in a
+  statement is an error, not a new variable. `scripts/check_ladder.py` enforces this.
+
+What remains is reading: `Challenge.lean` is short and self-contained so that it can be read.
 
 ## How the proofs are written
 
@@ -194,13 +216,15 @@ published (with `--heavy` when the third list is touched).
 | `comparator.json` | Which statements are proved, and the permitted axioms |
 | `Challenge/Analytic.lean` | Statements that need real numbers. Imports `Challenge.lean` and Mathlib. |
 | `comparator-analytic.json` | The same for the second list |
-| `Challenge/Heavy.lean` | Statements whose proofs need a large dependency. Imports the first two lists. |
+| `Challenge/Heavy.lean` | Statements whose proofs need a large outside development. Imports the first two lists. |
 | `comparator-heavy.json` | The same for the third list |
 | `Heavy/` | The proofs of the third list (`Heavy.lean` imports them all); not in the default build |
 | `Collatz/` | The proofs (`Collatz.lean` imports them all) |
 | `Numlogic/` | Vendored: the Collatz core of smangano/numlogic (CC0), ported to this Lean version |
-| `CollatzMCycles/` | Vendored: hamsade-google/collatz-mcycles-lean (Apache-2.0), ported to this Lean version |
+| `CollatzMCycles/` | Vendored: hamsade-google/collatz-mcycles-lean (Apache-2.0), ported to this Lean version; built only for the third list |
+| `Matveev/` | Vendored, unchanged: the library of jcobosmeta/lean-matveev-theorem (Apache-2.0); built only for the third list |
 | `scripts/check_ladder.py` | Consistency checks that need no Lean build |
+| `scripts/check_traps.py`, `scripts/TrapScan.lean`, `scripts/traps_reviewed.txt` | The scan for silent default values and for properties without a witness, and its answers |
 | `scripts/verify.sh` | Every check in one command |
 | `.github/workflows/ci.yml` | The checks of the first two lists as a GitHub workflow, started by hand |
 

@@ -82,6 +82,14 @@ jobs:
       - name: The challenge files compile
         run: lake build Challenge Challenge.Analytic Challenge.Heavy
 
+      # Values that Lean fills in silently (0 for a negative difference of natural numbers, 0 for
+      # a division by zero, and so on) must each be answered, and every property the lists define
+      # must have a witness. The first step checks the scanner on a fixture.
+      - name: Trap check
+        run: |
+          python3 scripts/check_traps.py --self-test
+          python3 scripts/check_traps.py
+
   verify:
     runs-on: ubuntu-24.04
     timeout-minutes: 60

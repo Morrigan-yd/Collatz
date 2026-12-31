@@ -26,5 +26,15 @@ CollatzMCycles/ and CollatzMCycles.lean
     its first line, and the changes are listed in CollatzMCycles/PORTING.txt. No statement was
     changed.
 
+Matveev/ and Matveev.lean
+    The library of jcobosmeta/lean-matveev-theorem
+    (https://github.com/jcobosmeta/lean-matveev-theorem) at commit
+    75e0bc940574298e3fdd1cf77934328d544fe1ee, licensed under the Apache License, Version 2.0, by
+    Javier Cobos del Álamo and the lean-matveev-theorem contributors. The 214 files are included
+    without any change; Matveev/SHA256SUMS lists their checksums, which can be compared with the
+    upstream commit. The upstream files carry no copyright header and the repository has no
+    NOTICE file. Its statement list, its documentation and its own build configuration are not
+    included.
+
 When code from another project is copied in, the copied file keeps its original notice and the
 project is listed above with its license.

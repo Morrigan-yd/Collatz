@@ -8,8 +8,8 @@
 #                               lake check (several minutes)
 #   scripts/verify.sh --quick   repository checks and build only (under a minute once built)
 #   scripts/verify.sh --heavy   everything, and then the `Heavy` library: its build (the first
-#                               one compiles the Matveev development, a quarter of an hour on a
-#                               large machine) and its comparator check
+#                               one compiles the vendored Matveev library, a quarter of an hour
+#                               on a large machine) and its comparator check
 #
 # The two lake checkers build inside a bubblewrap sandbox, so the full run needs Linux with
 # `bwrap` installed and unprivileged user namespaces allowed.
@@ -44,6 +44,12 @@ step "The challenge files compile (every theorem in them ends in sorry by design
 lake build Challenge Challenge.Analytic Challenge.Heavy > /dev/null
 echo "ok"
 
+step "Trap check: the scanner finds the traps planted in its fixture"
+python3 scripts/check_traps.py --self-test
+
+step "Trap check: every silent default value in the statements is answered, every property has a witness"
+python3 scripts/check_traps.py
+
 if [ "$quick" -eq 1 ]; then
   printf '\nQuick checks passed. Run without --quick for the verdict.\n'
   exit 0
@@ -65,8 +71,8 @@ lake check
 
 what=verified
 if [ "$heavy" -eq 1 ]; then
-  # The dependency has style warnings of its own, so this build cannot use --wfail. Warnings and
-  # errors that name one of our files fail the run.
+  # The vendored Matveev library is built as it is upstream and may print warnings of its own,
+  # so this build does not use --wfail. Warnings and errors that name one of our files fail it.
   step "lake build Heavy (our own files must be free of warnings)"
   log=$(mktemp)
   lake build Heavy > "$log" 2>&1 || { tail -n 30 "$log"; rm -f "$log"; exit 1; }
@@ -77,6 +83,9 @@ if [ "$heavy" -eq 1 ]; then
   fi
   rm -f "$log"
   echo "ok"
+
+  step "Trap check, with the witnesses that are theorems of the Heavy library"
+  python3 scripts/check_traps.py --heavy
 
   step "lake comparator --paranoid, the third list of statements (Challenge/Heavy.lean)"
   lake comparator --paranoid --config comparator-heavy.json

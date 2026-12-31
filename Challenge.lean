@@ -112,16 +112,6 @@ theorem conjecture_iff_odd_fraction :
       ∀ n, 1 < n → ∃ k, 0 < evenSteps k n ∧ 13 * oddSteps k n ≤ 7 * evenSteps k n := by
   sorry
 
-/-- Every cycle of length `k` contains a number that is at most `2 ^ 3583 * k ^ 49 / 3`. There is
-no hypothesis. The bound is polynomial in the length, where the elementary bound is exponential
-(below `3 ^ k`); it is the smaller of the two for cycles of more than about 3400 steps. It
-excludes no cycle that other results do not already exclude. The proof rests on a lower bound for
-`L * log 2 - K * log 3` taken from hamsade-google/collatz-mcycles-lean (`logGap_pade` in
-`Challenge/Analytic.lean`). -/
-theorem cycle_min_le_poly {n k : Nat} (hn : 0 < n) (hk : 0 < k) (hcyc : iter k n = n) :
-    ∃ j, 3 * iter j n ≤ 2 ^ 3583 * k ^ 49 := by
-  sorry
-
 /-! ## Known, not yet proved here -/
 
 -- Nothing is registered in this part at present.

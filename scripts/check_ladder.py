@@ -20,7 +20,11 @@ files around them honest and runs in a second:
    challenge theorem is declared there.
 6. `README.md` mentions every challenge theorem, and it is the only tracked `.md` file.
 7. Every file of the vendored libraries `Numlogic/` and `CollatzMCycles/` carries its provenance
-   header, is a module and contains none of the words refused in 4.
+   header, is a module and contains none of the words refused in 4. Every file of `Matveev/`,
+   which is vendored unmodified, has the checksum recorded in `Matveev/SHA256SUMS`.
+8. The lists use no command that can quietly change what a statement says (`variable`,
+   `notation`, `set_option`, `open` and the like), and `lakefile.toml` keeps `autoImplicit`
+   off for the package, so a mistyped name in a statement is an error and not a new variable.
 
 Usage:
     python3 scripts/check_ladder.py              # check the repository
@@ -29,6 +33,7 @@ Usage:
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import subprocess
@@ -110,6 +115,18 @@ FORBIDDEN = [
     "setEnv",
     "modifyEnv",
 ]
+
+
+# Commands that can change the meaning of what follows them without appearing in it. A list of
+# statements needs none: every statement there spells out its own variables and names.
+LIST_FORBIDDEN = [
+    "variable", "variables", "set_option", "open", "notation", "infix", "infixl", "infixr",
+    "prefix", "postfix", "macro", "macro_rules", "syntax", "elab", "attribute", "local", "scoped",
+    "include", "omit", "universe", "private", "protected", "instance", "deriving",
+]
+# A library that is vendored without any change: its files are checked against a checksum list
+# made from the upstream commit.
+UNMODIFIED = {"Matveev": "Matveev/SHA256SUMS"}
 
 
 def blank_comments(text: str) -> str:
@@ -221,6 +238,11 @@ def check_challenge(files: dict[str, str], spec: dict, library_defs: list[str],
     for keyword in ("lemma", "axiom", "opaque", "instance", "abbrev", "example"):
         if blocks(code, keyword):
             problems.append(f"{name}: '{keyword}' declarations are not expected here")
+    # 8. No command that changes the meaning of the statements after it.
+    for word in LIST_FORBIDDEN:
+        for m in re.finditer(rf"(?m)^[ \t]*(?:@\[[^\]]*\][ \t]*)?{word}\b", code):
+            line = code.count("\n", 0, m.start()) + 1
+            problems.append(f"{name}:{line}: '{word}' is not allowed in a list of statements")
     challenge_defs = blocks(code, "def")
     for offset, definition, _ in challenge_defs:
         if part_of(offset) != "Definitions":
@@ -366,11 +388,40 @@ def check(files: dict[str, str], tracked_md: list[str] | None) -> list[str]:
             if module.replace(".", "/") + ".lean" not in vendored:
                 problems.append(f"{root_path} imports {module}, which has no file")
 
+    # 7, continued. The library that is vendored unmodified.
+    for name, sums_path in UNMODIFIED.items():
+        recorded = {}
+        for line in files[sums_path].splitlines():
+            digest, _, path = line.partition("  ")
+            recorded[path] = digest
+        present = {path for path in files
+                   if path.endswith(".lean") and (path == f"{name}.lean" or path.startswith(f"{name}/"))}
+        for path in sorted(present - set(recorded)):
+            problems.append(f"{path}: not in {sums_path}, so it is not an upstream file")
+        for path in sorted(set(recorded) - present):
+            problems.append(f"{path}: listed in {sums_path} but missing")
+        for path in sorted(present & set(recorded)):
+            if hashlib.sha256(files[path].encode("utf-8")).hexdigest() != recorded[path]:
+                problems.append(f"{path}: differs from the upstream file ({sums_path})")
+            stripped = blank_comments(files[path])
+            for word in FORBIDDEN:
+                for m in re.finditer(rf"(?<![\w.]){re.escape(word)}(?![\w])", stripped):
+                    line = stripped.count("\n", 0, m.start()) + 1
+                    problems.append(f"{path}:{line}: '{word}' is not allowed in the vendored library")
+
+    # 8, continued. Auto-bound implicit variables stay off for the package.
+    if not re.search(r"(?m)^\[leanOptions\]\nautoImplicit = false$", files["lakefile.toml"]):
+        problems.append("lakefile.toml: the package must set `autoImplicit = false` under "
+                        "[leanOptions]")
+
     return problems
 
 
 def read_repository() -> tuple[dict[str, str], list[str] | None]:
-    paths = ["README.md"]
+    paths = ["README.md", "lakefile.toml"]
+    for name, sums_path in UNMODIFIED.items():
+        paths += [sums_path, f"{name}.lean"]
+        paths += sorted(str(p.relative_to(ROOT)) for p in (ROOT / name).rglob("*.lean"))
     for spec in CHALLENGES:
         paths += [spec["file"], spec["config"]]
     for lib in LIBRARIES:
@@ -379,7 +430,10 @@ def read_repository() -> tuple[dict[str, str], list[str] | None]:
     for name in VENDORED:
         paths += [f"{name}.lean"]
         paths += sorted(str(p.relative_to(ROOT)) for p in (ROOT / name).rglob("*.lean"))
-    files = {path: (ROOT / path).read_text(encoding="utf-8") for path in paths}
+    files = {}
+    for path in paths:
+        with open(ROOT / path, encoding="utf-8", newline="") as handle:  # bytes as they are
+            files[path] = handle.read()
     try:
         out = subprocess.run(
             ["git", "-C", str(ROOT), "ls-files", "*.md"],
@@ -483,6 +537,19 @@ def self_test(files: dict[str, str]) -> tuple[list[str], int]:
         "a vendored file of the second library without its provenance line": (
             mutate("CollatzMCycles/SpecDefs.lean", "-- Ported to Lean v4.37.1 from", "-- From"),
             "provenance header"),
+        "a changed file in the library that is vendored unmodified": (
+            mutate("Matveev/StatementCheck.lean", "theorem two_three", "theorem two_three'"),
+            "differs from the upstream file"),
+        "a variable command in a list of statements": (
+            mutate("Challenge.lean", "namespace Collatz\n", "namespace Collatz\n\nvariable (n : Nat)\n"),
+            "'variable' is not allowed in a list of statements"),
+        "an option changed in a list of statements": (
+            mutate("Challenge/Analytic.lean", "namespace Collatz\n",
+                   "namespace Collatz\n\nset_option autoImplicit true\n"),
+            "'set_option' is not allowed in a list of statements"),
+        "auto-bound implicit variables switched on for the package": (
+            mutate("lakefile.toml", "[leanOptions]\nautoImplicit = false", "[leanOptions]\nautoImplicit = true"),
+            "autoImplicit = false"),
         "a vendored file left out of Numlogic.lean": (
             mutate("Numlogic.lean", "public import Numlogic.CollatzWidthGrowth\n", ""),
             "not imported by Numlogic.lean"),
