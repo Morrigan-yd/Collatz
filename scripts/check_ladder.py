@@ -11,8 +11,9 @@ files around them honest and runs in a second:
 2. `comparator.json` names exactly the theorems of the part "Proved here", permits exactly the
    three standard axioms, and points at the right modules.
 3. The definitions of `Challenge.lean` and `Collatz/Defs.lean` are the same text.
-4. No library file contains `sorry`, `native_decide`, `axiom` or another way around the kernel,
-   and every library file carries the license header and is imported by `Collatz.lean`.
+4. No library file contains `sorry`, `native_decide`, `axiom`, another way around the kernel, or
+   any metaprogramming command; every library file carries the license header and is imported
+   by `Collatz.lean`.
 5. Every theorem of "Proved here" is declared exactly once in the library.
 6. `README.md` mentions every theorem of `Challenge.lean`, and it is the only tracked `.md` file.
 
@@ -54,6 +55,25 @@ FORBIDDEN = [
     "ofReduceNat",
     "skipKernelTC",
     "sorryAx",
+    # Metaprogramming. A proof library of elementary mathematics needs none of it, and code that
+    # runs during elaboration can alter the environment that later declarations are checked
+    # against (Lean issue 17305 is one such route). The kernel replay in `lake comparator` and
+    # `lake check` is the real defense; refusing these commands outright is the cheap one.
+    "run_meta",
+    "run_cmd",
+    "run_elab",
+    "#eval",
+    "elab",
+    "elab_rules",
+    "macro",
+    "macro_rules",
+    "syntax",
+    "initialize",
+    "builtin_initialize",
+    "realizeConst",
+    "addDecl",
+    "setEnv",
+    "modifyEnv",
 ]
 
 
@@ -307,6 +327,10 @@ def self_test(files: dict[str, str]) -> tuple[list[str], int]:
         "an axiom in the library": (
             mutate("Collatz/Basic.lean", "theorem reachesOne_one", "axiom cheat : False\n\ntheorem reachesOne_one"),
             "'axiom' is not allowed"),
+        "code that runs during elaboration in the library": (
+            mutate("Collatz/Basic.lean", "theorem reachesOne_one",
+                   "run_meta do\n  pure ()\n\ntheorem reachesOne_one"),
+            "'run_meta' is not allowed"),
         "a library file left out of Collatz.lean": (
             mutate("Collatz.lean", "public import Collatz.Climb\n", ""), "not imported"),
         "a proved theorem missing from the library": (
