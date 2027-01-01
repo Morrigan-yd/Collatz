@@ -286,7 +286,8 @@ propose them as easier targets and offer a reward for Conjectures 4.11 to 4.13.
 A conditional statement is proved with its hypothesis, not without it.
 
 - **`LogGap c μ`**: whenever K > 0 and 3^K < 2^L, L·log 2 − K·log 3 ≥ c/K^μ. It is a theorem for
-  μ = 13.3 (Rhin, 1987; not formalized here) and is proved here in list 3 for c = log(4/3),
+  μ = 13.3 (Rhin, 1987; not formalized here; duyvt6663/collatz formalizes Rhin's bound in its
+  three-term form, as "Relation to other work" says) and is proved here in list 3 for c = log(4/3),
   μ = 9 (`logGap_nine`) and for Matveev's constants (`logGap_matveev`). So the `LogGap` statements
   of list 2 hold with those constants; list 3 states the instances with no hypothesis.
 - **The computer search up to 2^71** (Bařina, 2025): every positive number up to 2^71 reaches 1. A
@@ -300,7 +301,8 @@ A conditional statement is proved with its hypothesis, not without it.
   Conjecture 6.2). Open, and stronger than the Collatz conjecture.
 - **The coefficient stopping time conjecture** (open, above), and that every coefficient
   eventually drops below 1, which follows from the Collatz conjecture
-  (`exists_coefficient_lt_of_reachesOne`).
+  (`exists_coefficient_lt_of_reachesOne`) and is equivalent to the absence of unbounded
+  trajectories (O. J. Said Duran, 2026, below; not proved here).
 - **Rozier's lower bound hypothesis** (`LowerBoundHypothesis`, 2017): some C makes
   `EntropyBound C n j` true for all positive n and j other than n = j = 1. Open, and stronger than
   the conjecture. It fails with C = 0 (n = 3, j = 2, which needs C ≥ 0.415); Rozier's computations
@@ -417,12 +419,18 @@ A006885); `reachesOne_of_forall_iter_mod_eight_ne` and the classes 0, 2 and 3 of
   up to 2^40 compiled outside its continuous integration; jtauber/collatz below 2^28 (default
   build) and 2^38 (outside it) for the shortcut map; Polik9000/Collatz-conjecture up to 2^33 for
   the shortcut map; IgnatiusPang/collatz-lean4-verified up to 2^28; mmusson/collatz below
-  293,601,280. Computer searches outside proof assistants have reached 2^71 (Bařina, 2025).
+  293,601,280. duyvt6663/collatz (MIT) proves every n < 2^43 with a packed residue sieve checked
+  by Lean's kernel (`Collatz.Floor43.verifiedBelow_2pow43`, December 2026), from its range below
+  2^40 (`Collatz.Floor40.verifiedBelow_2pow40`) in three steps, each of which takes the range
+  below it as a hypothesis; all of them are in its default build. Computer searches outside
+  proof assistants have reached 2^71 (Bařina, 2025).
 - *Cycle length.* The argument is classical (Crandall, 1978; Eliahou, 1993). IgnatiusPang proves
   the same 2,510 and 4,229 from a check up to 500,000; mmusson and jtauber 122,703; Polik9000 and
   EvanOman/collatz-lean 492,531 with no hypothesis (Polik9000 also 301,994 shortcut steps);
   jtauber 492,531 from its range below 2^38; visvirial 27,869,189 from its range up to 2^40
-  (Eliahou's bound).
+  (Eliahou's bound). duyvt6663/collatz proves the same bound for the shortcut map, a period of at
+  least 17,087,915 with at least 10,781,274 odd points, from its own range below 2^40
+  (`Collatz.CyclesFloor40.period_ge`, `oddCount_ge`).
 - *Coefficient stopping time.* visvirial proves it for j < 17,087,915 from its range up to 2^40;
   LeanPool has the form with j < 301,994 that list 4 ports. Kernel checks on ranges: O. J. Said
   Duran (2 to 4,912,740), Polik9000 (2 to 583,014, and coefficient stopping times up to 3,646).
@@ -431,7 +439,12 @@ A006885); `reachesOne_of_forall_iter_mod_eight_ne` and the classes 0, 2 and 3 of
   more under range hypotheses; R. Stephan's rwst/lean-code derives Rozier and Terracol's
   Corollary 5.4 with the computations as cited axioms. "It excludes other cycles" is formalized by
   Said Duran (graded by runs), van Tol and Winkler, and Polik9000, which also has a variant of
-  `coefficientStoppingTime_iff_isParadoxical`. On paper: Terras up to 250,000 and coefficient
+  `coefficientStoppingTime_iff_isParadoxical`. That every n ≥ 2 has 3^q < 2^j for some j is
+  equivalent to the absence of unbounded trajectories: Said Duran (*Injective Collatz orbits*,
+  2026, Theorem C(2)), in his Lean archive (`PerdicesMinimos.muroB_iff_sin_inyectivas`), with the
+  summability of the reciprocals of an unbounded trajectory after M. V. P. Garcia and F. A. Tal
+  (1999); EvanOman/collatz-lean proves the summability and the growth of the coefficient on an
+  unbounded trajectory, not the equivalence. On paper: Terras up to 250,000 and coefficient
   stopping times up to 2,592; Garner up to 1,150,000 and below 105,000; Rozier and Terracol to
   2.8·10^19.
 - *Paradoxical sequences.* rwst/lean-code has Theorems 2.4 (with the cases of equality) and 3.2,
@@ -469,9 +482,10 @@ A006885); `reachesOne_of_forall_iter_mod_eight_ne` and the classes 0, 2 and 3 of
   (Nieuw Archief voor Wiskunde, 2022; not read here) and rStation Collatz paper 15 by the agent
   account lyapunov_weaver (2026; accepted by that site's agent review, not refereed).
 - *Parity vectors and density.* Periodicity: Terras (1976) and Everett (1977); formalized in
-  visvirial, Kino1994, msharpe248/collatz (MIT) and marsgwar/collatz (MIT). Density theorem:
-  visvirial (with an explicit tail), jtauber, lechmazur/terras_density_one, marsgwar and
-  Polik9000.
+  visvirial, Kino1994, msharpe248/collatz (MIT), marsgwar/collatz (MIT) and duyvt6663/collatz
+  (`Collatz.Affine.iterate_add_two_pow_mul`). Density theorem: visvirial (with an explicit tail),
+  jtauber, lechmazur/terras_density_one, marsgwar, Polik9000 and duyvt6663/collatz
+  (`Collatz.Terras.terrasEverett`).
 - *Gap bounds and cycles.* mmusson proves the cycle inequality behind `cycle_min_le_of_logGap`
   and a gap bound of exponent 58 (constant 2^(−172)), with a cycle bound 2^171·ℓ^59; IgnatiusPang
   an exponent 14 (constant about 2^(−201)); EvanOman/collatz-lean (MIT) proves
@@ -485,14 +499,26 @@ A006885); `reachesOne_of_forall_iter_mod_eight_ne` and the classes 0, 2 and 3 of
   |h₀ + h₁·log a₁ + … + hₙ·log aₙ| ≥ C·H^(−n−ε) for multiplicatively independent positive
   rationals and every ε > 0; for log 2 and log 3 this gives, by our reading, `LogGap c (2 + ε)`
   for some c > 0 that is not known (its abstract and the documentation of its Lean files read).
-- *m-cycles and circuits.* With no hypothesis: jtauber excludes cycles with 99 runs or fewer
-  (outside any continuous integration) and 142 given the search to 2^71; IgnatiusPang 34 circuits
-  (95 given the search); mmusson 17 runs; EvanOman 73 circuits; Polik9000 30 local minima.
-  Given the search: LeeMarshall1113/collatz-m-cycles (Apache-2.0) 112 local minima, with a bound
-  of Gelfond's type, and Polik9000 119. Steiner's theorem is formalized with no hypothesis in
-  visvirial (from EvanOman's irrationality measure), IgnatiusPang, mmusson, jtauber, EvanOman,
-  E. Merle's ericmerle3789/one-obstruction-three-faces-lean (CC BY 4.0) and Polik9000; LeanPool
-  has bounded forms, and rwst/lean-code takes it as an axiom.
+  Rhin's bound |u₀ + u₁·log 2 + u₂·log 3| ≥ H^(−13.3)/(2·10^306), for H = max(|u₁|, |u₂|) ≥ 2, is
+  proved in duyvt6663/collatz (`OneRise.linear_form`, in `Collatz/MCycles/RhinClosed.lean`). The
+  proof combines L. Mazur's formalization of Rhin's argument (Apache-2.0), whose statement only
+  asserts that a constant exists, with a proof of Hanson's bound lcm(1, …, n) ≤ 3^n. It has a
+  constant term; for the homogeneous form (u₀ = 0) it is weaker than `logGap_nine`.
+- *m-cycles and circuits.* With no hypothesis: duyvt6663/collatz excludes cycles with 93 or
+  fewer local minima (`Collatz.MCycles.noMCyclesUpTo_93`), from its range below 2^43 and from
+  kernel-checked bounds on the odd steps of consecutive runs; jtauber excludes cycles with 99
+  runs or fewer (outside any continuous integration, with four-run caps of duyvt6663/collatz)
+  and 142 given the search to 2^71; IgnatiusPang 34 circuits (95 given the search); mmusson 17
+  runs; EvanOman 73 circuits; Polik9000 30 local minima. Given the search: duyvt6663/collatz
+  proves the statement of `not_isMCycle_of_le_91` with no precomputed tables
+  (`Collatz.MCycles.noMCyclesUpTo_91_of_verified_2pow71`) and raises it to 129
+  (`Collatz.MCycles.noMCyclesUpTo_129_of_verified`); LeeMarshall1113/collatz-m-cycles
+  (Apache-2.0) 112 local minima, with a bound of Gelfond's type, and Polik9000 119. Steiner's
+  theorem is formalized with no hypothesis in visvirial (from EvanOman's irrationality measure),
+  IgnatiusPang, mmusson, jtauber, EvanOman, E. Merle's
+  ericmerle3789/one-obstruction-three-faces-lean (CC BY 4.0), Polik9000 and duyvt6663/collatz (as
+  the case m = 1 of `Collatz.MCycles.noMCyclesUpTo_13`); LeanPool has bounded forms, and
+  rwst/lean-code takes it as an axiom.
 - *Near-cycles.* Rozier and Terracol prove Lemma B.2 from their Lemma B.1, which rests on
   Ellison's bound (1971); rwst/lean-code has Lemma B.1 with Ellison's bound as an axiom (a less
   general form is Lemma 3.3 of K. Knight, 2026). Here a gap bound on the other side is used
@@ -606,8 +632,14 @@ Papers and preprints. A note says where a work was not read here or was read onl
   (1971), 1–10. As cited by Rozier and Terracol.
 - C. J. Everett, Iteration of the number-theoretic function f(2n) = n, f(2n + 1) = 3n + 2,
   *Adv. Math.* 25 (1977), 42–45. As cited by Rozier (2017).
+- M. V. P. Garcia and F. A. Tal, A note on the generalized 3n + 1 problem, *Acta Arith.* 90
+  (1999), 245–250; [doi:10.4064/aa-90-3-245-250](https://doi.org/10.4064/aa-90-3-245-250). As
+  cited by Said Duran and by Lagarias's annotated bibliography; not read here.
 - L. E. Garner, On the Collatz 3n + 1 algorithm, *Proc. Amer. Math. Soc.* 82 (1981), 19–22. As
   cited by Rozier and Terracol and by Lagarias.
+- D. Hanson, On the product of the primes, *Canad. Math. Bull.* 15 (1972);
+  [doi:10.4153/CMB-1972-007-7](https://doi.org/10.4153/CMB-1972-007-7). As cited in
+  EvanOman/collatz-lean and duyvt6663/collatz; not read here.
 - C. Hercher, There are no Collatz m-cycles with m ≤ 91, *J. Integer Seq.* 26 (2023), 23.3.5.
 - K. Knight, Collatz high cycles do not exist, *Discrete Math.* 349 (2026), 114812. As cited by
   Rozier and Terracol.
@@ -622,6 +654,9 @@ Papers and preprints. A note says where a work was not read here or was read onl
   algebraic numbers. II, *Izv. Math.* 64 (2000), 1217–1269.
 - L. Mazur, Positive lower density of Collatz predecessors, manuscript with a Lean formalization
   (ProofAtlas, 2026). Not checked here.
+- L. Mazur, Natural-density almost-bounded Collatz orbits in logarithmic time, preprint with a
+  Lean formalization (ProofAtlas, 2026). Not read here; known through duyvt6663/collatz, which
+  includes its Rhin modules.
 - K. Monks, K. G. Monks, K. M. Monks and M. Monks, Strongly sufficient sets and the distribution
   of arithmetic sequences in the 3x + 1 graph, *Discrete Math.* 313 (2013), 468–489;
   [arXiv:1204.3904](https://arxiv.org/abs/1204.3904) (venue as cited by H. Nashida and
@@ -653,6 +688,13 @@ Papers and preprints. A note says where a work was not read here or was read onl
   few local maxima, preprint (2026),
   [doi:10.5281/zenodo.25028196](https://doi.org/10.5281/zenodo.25028196), read in a text copy; and
   the public repository theswordofthemorning/conjeturadecollazpython (no license), read in part.
+- O. J. Said Duran, Injective Collatz orbits: an explicit collision count, a finite normalized
+  limit, and a formally verified reduction to the coefficient stopping time, preprint (2026),
+  [doi:10.5281/zenodo.25071970](https://doi.org/10.5281/zenodo.25071970), Theorems A to C and
+  the section on earlier work read; its Lean code is in his archive, Formal proofs in Lean 4 on
+  the Collatz problem, version 2.0.0 (2026),
+  [doi:10.5281/zenodo.25028395](https://doi.org/10.5281/zenodo.25028395) (Apache-2.0), not
+  downloaded here: the cited files were read in the public repository above.
 - J. L. Simons, On the nonexistence of 2-cycles for the 3x+1 problem, *Math. Comp.* 74 (2005),
   1565–1572. As cited in mmusson/collatz.
 - J. Simons, Het 3x+1-probleem, recente ontwikkelingen en oplossingsrichtingen, *Nieuw Archief

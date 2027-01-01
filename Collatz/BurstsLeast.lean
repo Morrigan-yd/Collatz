@@ -46,9 +46,9 @@ for a number that does not fall below itself by its coefficient stopping time. T
 sharpens the bound of the start by the maximum excursion of the least term in the proof of
 Rozier and Terracol's Theorem 5.3: the trajectory of the least term is cut at its first descent.
 
-Core Lean only. The statements have powers at the top level, and `Challenge.lean` reads them with
-the power of Lean's core library; a file that imports Mathlib would read them differently, and
-`lake comparator` would reject the match.
+Core Lean only, like `Collatz/ParadoxFinite.lean`, on which it builds: no file it imports
+imports Mathlib. Neither fact is a statement of the lists; both are library lemmas, used in the
+proof of `isParadoxical_and_shortBursts_le_three_iff` (`Heavy/FewBursts.lean`).
 -/
 
 @[expose] public section

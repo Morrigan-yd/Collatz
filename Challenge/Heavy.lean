@@ -77,10 +77,13 @@ The proof is EvanOman/collatz-lean's `two_log_power_bound_nine`
 `Collatz/Theory/EffectiveLinearFormsAndPade.lean` at commit 7817f37, MIT License). Six of its
 files, pruned to the 186 declarations that this theorem and its variant
 `two_log_power_bound_sub_nine` need, are vendored in `EvanOman/` with no statement changed, and
-built and checked here like the rest of the library. Its route: continued-fraction certificates
-checked by Lean's kernel for `K ≤ 10 ^ 3500`, and beyond that an integral of Rhin's type with an
-explicit bound on `lcm (1, …, n)`. That repository is developed largely by AI coding agents, by
-its own contributor notes, as this one is. Its own continuous integration built the six files at
+built and checked here like the rest of the library. The variant has the slightly better
+exponent `179 / 20 = 8.95` with the same constant, and the library restates it as
+`logGap_sub_nine` (`LogGap (log (4 / 3)) (179 / 20)`); the lists use the exponent 9. The route
+of the proof: continued-fraction certificates checked by Lean's kernel for `K ≤ 10 ^ 3500`, and
+beyond that an integral of Rhin's type with an explicit bound on `lcm (1, …, n)`. That
+repository is developed largely by AI coding agents, by its own contributor notes, as this one
+is. Its own continuous integration built the six files at
 its commit e18a0c7 (23 December 2026), where they are byte-identical to the ones ported; its
 build job has failed at later commits, 7817f37 among them, although these six files did not
 change.
@@ -91,7 +94,13 @@ hamsade-google/collatz-mcycles-lean gives (`logGap_pade_of_nine` in the library)
 bounds are, by our reading, weaker for every `K`: exponent 14 with constant `2 ^ (-201)` in
 IgnatiusPang/collatz-lean4-verified (`CollatzAnalytic.linear_form_kappa14_tight_small`) and
 exponent 58 with constant `2 ^ (-172)` in mmusson/collatz (`Collatz.gap_all59`); both were read
-in source, not built or checked here. -/
+in source, not built or checked here. Rhin's bound is formalized in duyvt6663/collatz (MIT) in
+its three-term form, with a constant term and an explicit constant:
+`|u₀ + u₁ * log 2 + u₂ * log 3| ≥ H ^ (-13.3) / (2 * 10 ^ 306)` for `H = max |u₁| |u₂| ≥ 2`
+(`OneRise.linear_form` in `Collatz/MCycles/RhinClosed.lean`, December 2026), from L. Mazur's
+formalization of Rhin's argument (Apache-2.0) and a proof of Hanson's bound
+`lcm (1, …, n) ≤ 3 ^ n`. In the homogeneous case `u₀ = 0` it is weaker than this theorem; read in
+source, not built or checked here. -/
 theorem logGap_nine : LogGap (Real.log (4 / 3)) 9 := by
   sorry
 
@@ -105,13 +114,20 @@ any proof assistant, which is why it stands here as a hypothesis. The definition
 not empty: the known cycle `1 → 2 → 1` of the shortcut map is a cycle with one local minimum.
 
 Stronger results are formalized, counted in runs of odd terms, in circuits or in local minima.
-jtauber/collatz proves this statement given the search (`Cycles.mcycle_bound_91`), excludes
-cycles with 142 runs or fewer given it (`Five202.runs_ge_143_at_71`) and with 99 or fewer with
-no hypothesis (`Five202.runs_ge_100_at_38`, built outside any continuous integration);
-IgnatiusPang/collatz-lean4-verified excludes nontrivial cycles of at most 34 circuits with no
-hypothesis and of 95 or fewer given the search, and mmusson/collatz cycles with 17 runs or fewer
-with no hypothesis. EvanOman/collatz-lean excludes nontrivial cycles of at most 73 circuits with
-no hypothesis (`seventy_three_circuits_excluded`); given the search to `2 ^ 71`,
+duyvt6663/collatz (MIT), with the same definition of m-cycles, proves this statement given the
+search below `2 ^ 71` with no precomputed tables
+(`Collatz.MCycles.noMCyclesUpTo_91_of_verified_2pow71`, December 2026), excludes cycles with 129
+or fewer local minima given it (`Collatz.MCycles.noMCyclesUpTo_129_of_verified`), and with 93 or
+fewer with no hypothesis (`Collatz.MCycles.noMCyclesUpTo_93`), from its kernel-checked range
+below `2 ^ 43` and kernel-checked bounds on the odd steps of consecutive runs; all three are in
+its default build. jtauber/collatz proves this statement given the search
+(`Cycles.mcycle_bound_91`), excludes cycles with 142 runs or fewer given it
+(`Five202.runs_ge_143_at_71`) and with 99 or fewer with no hypothesis
+(`Five202.runs_ge_100_at_38`, built outside any continuous integration, with four-run caps of
+duyvt6663/collatz); IgnatiusPang/collatz-lean4-verified excludes nontrivial cycles of at most 34
+circuits with no hypothesis and of 95 or fewer given the search, and mmusson/collatz cycles with
+17 runs or fewer with no hypothesis. EvanOman/collatz-lean excludes nontrivial cycles of at most
+73 circuits with no hypothesis (`seventy_three_circuits_excluded`); given the search to `2 ^ 71`,
 LeeMarshall1113/collatz-m-cycles (Apache-2.0) proves at least 112 local minima
 (`Collatz.Gelfond.main_statement_111_barina_only`) and Polik9000/Collatz-conjecture at least 119
 (`Collatz.no_118_cycle_barina_only`), and Polik9000 at least 30 local minima with no hypothesis
@@ -303,7 +319,9 @@ term, with `isParadoxical_min_le_poly`; the sources are those of the theorem abo
 It is weak: it improves on `isParadoxical_lt_three_pow` (`n < 3 ^ j`) only for lengths of at
 least 204 when `R = 3`, 360 when `R = 4` and 1,090 when `R = 6` (for `R ≤ 3` the starts are known
 exactly, by `isParadoxical_and_shortBursts_le_three_iff`). For `j = 8` and `R = 3`, the case of
-the five shortest known sequences, it allows every start up to `2 ^ 131 - 1`. -/
+the five shortest known sequences, it allows every start up to
+2,861,564,844,380,265,891,862,413,621,801,952,015,156, about `1.05 * 2 ^ 131`: the largest `n`
+with `(n + 1) ^ 125 ≤ (4 * 8 ^ 10) ^ 512 = 2 ^ 16384`. -/
 theorem isParadoxical_start_of_shortBursts_le {n j R : ℕ} (hp : IsParadoxical n j)
     (hR : shortBursts j n ≤ R) : (n + 1) ^ 5 ^ R ≤ (4 * j ^ 10) ^ 8 ^ R := by
   sorry

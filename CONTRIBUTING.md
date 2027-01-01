@@ -78,8 +78,9 @@ Open an issue with the form "Mathematical result" before writing a proof. It mus
   any proof work);
 - which missing step of the [research map](docs/RESEARCH_MAP.md) it addresses, and which kind of
   work it is: a mechanism uniform in the number of bursts; a classification for a larger fixed
-  number of bursts; a larger verified range; a conditional statement; an adoption of a stronger
-  result from elsewhere; a correction.
+  number of bursts; a larger verified range, if a statement of the route needs it (larger ranges
+  are already kernel-checked elsewhere); a conditional statement; an adoption of a stronger result
+  from elsewhere; a correction.
 
 Proposals that address none of the open questions of the map are not taken up for now. Adoptions
 and corrections are always welcome. The number of statements is not the measure of progress.

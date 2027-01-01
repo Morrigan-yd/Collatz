@@ -64,13 +64,13 @@ Compiling the certificate takes about 1.3 processor-hours, and `lake comparator`
 about 1.2 to 1.5 hours with Lean's kernel and, in one measured run, in 5.2 hours with every
 bundled checker (`--paranoid`), so it is checked on demand and not with every change.
 
-It is not the largest range checked in a proof assistant: other Lean developments state
-kernel-checked ranges of similar or larger size, visvirial's own repository below `2 ^ 40` and
-jtauber/collatz below `2 ^ 38` for the shortcut map; neither was built or checked here.
-Polik9000/Collatz-conjecture proves every positive number up to `2 ^ 33` reaches 1 under the
-shortcut map, by a kernel computation (`Cycles.MinBound33.hX33`; read in source, not built or
-checked here). Computer searches outside proof assistants have reached `2 ^ 71` (Bařina,
-2025). -/
+Larger ranges are kernel-checked in other Lean developments: below `2 ^ 43` in duyvt6663/collatz
+(MIT), by a packed residue sieve (`Collatz.Floor43.verifiedBelow_2pow43`, December 2026), from its
+range below `2 ^ 40` in three steps, each with the range below it as a hypothesis, all in its
+default build; below `2 ^ 40` in visvirial's own repository; and, for the shortcut map, below
+`2 ^ 38` in jtauber/collatz and up to `2 ^ 33` in Polik9000/Collatz-conjecture
+(`Cycles.MinBound33.hX33`). All read in source, not built or checked here. Computer searches outside
+proof assistants have reached `2 ^ 71` (Bařina, 2025). -/
 theorem reachesOne_of_lt (n : Nat) (hn : 0 < n) (hlt : n < 7281311744) : ReachesOne n := by
   sorry
 
@@ -92,18 +92,18 @@ generated certificate that of the Lean Pool contributors. The port renamed the n
 to `LeanPool.Collatz`, narrowed the imports and left out the declarations that the proof does
 not use; it changed no statement and no proof step (`Sieve/PORTING.txt`, section "Second port").
 
-The same bound is also proved with no hypothesis in Polik9000/Collatz-conjecture
+The same bound is also proved with no hypothesis in EvanOman/collatz-lean
+(`unconditional_frozen_cycle_length_ge_492531`) and Polik9000/Collatz-conjecture
 (`Cycles.CycleLengthC.no_short_C_cycle`, and 301,994 shortcut steps in
-`Cycles.CycleLength.cycle_length`) and in EvanOman/collatz-lean
-(`unconditional_frozen_cycle_length_ge_492531`), and jtauber/collatz proves it from its range
-below `2 ^ 38` (`Cycles.cycle_bound_uncond_38`, as 301,994 shortcut steps of which 190,537 are
-odd, outside its default build); read in source, not built or checked here.
-
-visvirial's repository also states 27,869,189 steps (17,087,915 steps of the shortcut map) from
-its range up to `2 ^ 40`, which is compiled outside its continuous integration
-(`CollatzBig.Big40.cycle_length_ge`; read in source, not built or checked here). That is
-Eliahou's bound (1993), which he obtained from computations outside any proof assistant, as are
-the larger bounds that larger searches have given since. -/
+`Cycles.CycleLength.cycle_length`), and from a range below `2 ^ 38` in jtauber/collatz
+(`Cycles.cycle_bound_uncond_38`: 301,994 shortcut steps, 190,537 odd, outside its default build);
+read in source, not built or checked here. visvirial's repository also states 27,869,189 steps
+(17,087,915 of the shortcut map) from its range up to `2 ^ 40`, compiled outside its continuous
+integration (`CollatzBig.Big40.cycle_length_ge`), and duyvt6663/collatz (MIT) a period of at least
+17,087,915 for the shortcut map, with 10,781,274 odd points, from its range below `2 ^ 40` in its
+default build (`Collatz.CyclesFloor40.period_ge`); read in source, not built or checked here. That
+is Eliahou's bound (1993), from computations outside any proof assistant, as are the larger bounds
+of larger searches since. -/
 theorem cycle_length_ge_492531 (n k : Nat) (hn : 4 < n) (hk : 0 < k) (hcyc : iter k n = n) :
     492531 ≤ k := by
   sorry

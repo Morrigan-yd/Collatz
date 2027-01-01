@@ -148,8 +148,9 @@ fourth list proves every positive number below 7,281,311,744 reaches 1 (`reaches
 `Challenge/Range.lean`), and, read in source but not built or checked here, other Lean
 developments check ranges below 293,601,280 in mmusson/collatz, up to `2 ^ 28` in
 IgnatiusPang/collatz-lean4-verified, up to `2 ^ 33` for the shortcut map in
-Polik9000/Collatz-conjecture, below `2 ^ 38` for the shortcut map in jtauber/collatz and below
-`2 ^ 40` in visvirial/collatz-conjecture-lean. The bound of `cycle_length_ge` below is derived
+Polik9000/Collatz-conjecture, below `2 ^ 38` for the shortcut map in jtauber/collatz, below
+`2 ^ 40` in visvirial/collatz-conjecture-lean and below `2 ^ 43` in duyvt6663/collatz
+(`Collatz.Floor43.verifiedBelow_2pow43`). The bound of `cycle_length_ge` below is derived
 from this small range. -/
 theorem reachesOne_of_le (n : Nat) (hn : 0 < n) (hle : n ≤ 100000) : ReachesOne n := by
   sorry
@@ -389,7 +390,12 @@ theorem noNontrivialCycle_of_coefficientStoppingTime (h : CoefficientStoppingTim
 shortcut trajectory eventually drops below 1 (in the terms of Rozier and Terracol's Definition
 1.2: its coefficient stopping time is finite). At the moment the trajectory first falls below its
 start, the coefficient is below 1. There is no hypothesis beyond the trajectory of this one
-number; so if the Collatz conjecture holds, every coefficient stopping time is finite. -/
+number; so if the Collatz conjecture holds, every coefficient stopping time is finite. It is
+enough that no trajectory is unbounded: "every `n > 1` has `3 ^ q < 2 ^ j` for some `j`" is
+equivalent to "no trajectory is unbounded", by O. J. Said Duran (2026, Theorem C(2) of *Injective
+Collatz orbits*, in his Lean archive as `PerdicesMinimos.muroB_iff_sin_inyectivas`), with a
+summability step that he credits to M. V. P. Garcia and F. A. Tal (1999); read in source, not
+built or checked here, and not proved in this repository. -/
 theorem exists_coefficient_lt_of_reachesOne (n : Nat) (hn : 1 < n) (h : ReachesOne n) :
     ∃ j, 3 ^ shortOdd j n < 2 ^ j := by
   sorry
@@ -399,7 +405,13 @@ of the shortcut trajectory of every number above 1 eventually drops below 1, the
 number reaches 1. By `exists_coefficient_lt_of_reachesOne` the second hypothesis follows from the
 Collatz conjecture, so given the first hypothesis the two are equivalent. Both hypotheses are
 open. We know of no proof that the coefficient stopping time conjecture follows from the Collatz
-conjecture, or that it implies it; the sources cited here do not discuss either direction. -/
+conjecture, or that it implies it; the sources cited here do not discuss either direction. The
+second hypothesis is equivalent to "no trajectory is unbounded" (O. J. Said Duran, 2026, Theorem
+C(2) of *Injective Collatz orbits*, formalized in his Lean archive as
+`PerdicesMinimos.muroB_iff_sin_inyectivas`; the summability step is credited there to M. V. P.
+Garcia and F. A. Tal, 1999; read in source, not built or checked here, and not proved in this
+repository), so this theorem says that the first hypothesis and the absence of unbounded
+trajectories imply the conjecture. -/
 theorem conjecture_of_coefficientStoppingTime (h : CoefficientStoppingTimeConjecture)
     (hdrop : ∀ n, 1 < n → ∃ j, 3 ^ shortOdd j n < 2 ^ j) : ∀ n, 0 < n → ReachesOne n := by
   sorry
