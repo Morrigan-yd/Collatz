@@ -345,17 +345,17 @@ that changes a list or a library is covered only once its own row is here.
 
 | Lists | Check | Commit | Result |
 |---|---|---|---|
-| 1 to 3 | `scripts/verify.sh --heavy`: every checker on lists 1, 2 and 3, and `lake check` | 77c2661 | passed on 2027-01-01, 42 minutes |
+| 1 to 3 | `scripts/verify.sh --heavy`: every checker on lists 1, 2 and 3, and `lake check` | 6426ef1 | passed on 2027-01-01, 48 minutes |
 | 4 | `scripts/verify.sh --range`: every checker on list 4 (and on lists 1 and 2) | d698da4 | passed on 2027-01-01, 342 minutes |
 | 4 | `lake comparator --config comparator-range.json` (Lean's kernel) | a2e1da3 | accepted on 2027-01-01, 87.5 minutes |
 
 The commits after d698da4 did not change what the checkers of list 4 see. The export of the
 dependency closure of its three theorems, which is the checkers' input on the proof side, is
-byte-identical at d698da4, 88b2543, a2e1da3, 146699f, 6c600da and 77c2661 (SHA-256
+byte-identical at d698da4, 88b2543, a2e1da3, 146699f, 6c600da, 77c2661 and 6426ef1 (SHA-256
 `1f5fd22652a87c8ff68748cc0330fb80d3576575c20a673baed701e0fb02ea5c`). The export of the statements
 is identical at d698da4 and 88b2543; at a2e1da3, which changed comments only, it differs in three
 numbers, the source line numbers that Lean records inside each `sorry`; and at 146699f,
-6c600da and 77c2661 it is identical to that of a2e1da3 (SHA-256
+6c600da, 77c2661 and 6426ef1 it is identical to that of a2e1da3 (SHA-256
 `99081aa9c7b0cfb1cc878b924140a327574dcecf6d0114cabc3146a62d1d15ce`).
 `scripts/range_export.sh` prints the SHA-256 of both exports.
 
