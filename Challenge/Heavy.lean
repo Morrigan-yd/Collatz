@@ -112,6 +112,88 @@ theorem exists_shortIter_lt_poly {n j : ℕ} (hlt : 3 ^ shortOdd j n < 2 ^ j)
     (hsmall : 2 ^ 3583 * j ^ 49 < 3 * n) : ∃ i, i ≤ j ∧ shortIter i n < n := by
   sorry
 
+/-- Steiner (1978): the only cycle of the shortcut map that is one run of odd terms followed by
+one run of even terms (a *circuit*) is `1 → 2 → 1`. If the first `a > 0` terms from `n` are odd,
+the next `b` are even, and the trajectory is back at `n` after these `a + b` steps, then `n = 1`
+and `a = b = 1`. The hypothesis `a > 0` is needed: for `a = 0`, the number 0 satisfies the
+others for every `b`, and every number does for `b = 0`. No hypothesis `b > 0` is needed, since
+odd steps alone only increase. Davison (1977) reduced the circuits that are cycles to the
+equation `(2 ^ (k + l) - 3 ^ k) * h = 2 ^ l - 1`, and Steiner showed with Baker's method that its
+only solution in positive integers is `k = l = h = 1`. The source is R. P. Steiner, *A theorem on
+the Syracuse problem*, Proc. 7th Manitoba Conference on Numerical Mathematics and Computing
+(1977), Congressus Numerantium XX (1978), 553–559, checked here against J. C. Lagarias's annotated
+bibliography (entries 48 and 158), not against the paper itself.
+
+Steiner's theorem has been formalized before with no hypothesis: in
+visvirial/collatz-conjecture-lean (`Collatz.no_circuit`, without Baker's theorem, from
+EvanOman/collatz-lean's irrationality measure), in IgnatiusPang/collatz-lean4-verified
+(`no_nontrivial_one_circuit_cycles`) and, as part of the exclusion of cycles with at most two runs
+of odd terms, in mmusson/collatz; none of them was built or checked here. R. Stephan's formalization
+of Rozier and Terracol (rwst/lean-code, `RT/LocalMaxima.lean`) takes it as an axiom
+(`no_nontrivial_circuit`). The proof here rests on the gap bound already in this repository (the
+Padé estimate behind `logGap_pade`, which leaves fewer than 4208 odd terms) and a kernel
+computation for the rest; the library also proves Steiner's equation itself (`steiner_equation`)
+and the case of one local minimum of `not_isMCycle_of_le_91` without its search hypothesis
+(`not_isMCycle_one`), as lemmas in `Heavy/Circuits.lean`. The scope is one family of parity
+patterns: it says nothing about cycles with two or more runs of odd terms, beyond what
+`not_isMCycle_of_le_91` gives under its hypothesis. -/
+theorem circuit_eq_one {n a b : ℕ} (ha : 0 < a)
+    (hodd : ∀ i, i < a → shortIter i n % 2 = 1)
+    (heven : ∀ i, a ≤ i → i < a + b → shortIter i n % 2 = 0)
+    (hcyc : shortIter (a + b) n = n) : n = 1 ∧ a = 1 ∧ b = 1 := by
+  sorry
+
+/-- Rozier and Terracol, Lemma A.1 (*Paradoxical behavior in Collatz sequences*,
+arXiv:2502.00948v5, Appendix A): no paradoxical sequence has the parity pattern `1 ^ a 0 ^ b`,
+one run of odd terms followed by one run of even terms. They state it for `j ≥ q ≥ 1`, here
+`a + b ≥ a ≥ 1`; the case `a = 0` is included here and is trivial (halvings alone end below the
+start). Their proof settles the case where the sequence ends above its start by elementary
+means (`eq_of_isParadoxical_circuit` in the library) and quotes the non-existence of circuits
+for the case where it returns to its start, which is `circuit_eq_one` here. R. Stephan's
+formalization proves the lemma from the axiom `no_nontrivial_circuit`; this one, in this
+repository's definitions of paradoxical sequences, has no axiom and no hypothesis. The scope is
+the sequences with a single local maximum, a thin family: it says nothing about other
+paradoxical sequences. -/
+theorem not_isParadoxical_of_circuit {n a b : ℕ}
+    (hodd : ∀ i, i < a → shortIter i n % 2 = 1)
+    (heven : ∀ i, a ≤ i → i < a + b → shortIter i n % 2 = 0) :
+    ¬ IsParadoxical n (a + b) := by
+  sorry
+
+/-- **Conditional on a logarithmic bound on the delay.** If every `n ≥ 2` reaches 1 within
+`α * log n` shortcut steps (natural logarithm), then the lengths of the paradoxical sequences
+are bounded. This is `isParadoxical_bounded_of_logGap_of_delay` with the gap supplied by
+`logGap_pade`, so the bound on the delay is the only hypothesis.
+
+That hypothesis is Conjecture 6.2 of Rozier and Terracol (2026). It is open, and stronger than the
+Collatz conjecture (which says only that the delay is finite), so this theorem does not reduce the
+conjecture to anything weaker; see the second list for what it does show. Rozier and Terracol derive
+the same conclusion from Rhin's bound on the gap, with the explicit `j < 17,397` for `α = 42` and
+the exponent `β = 3` of their bound on the largest term; here `B` is only claimed to exist.
+R. Stephan's rwst/lean-code formalizes their argument for its own definitions
+(`RT.paradoxical_length_bounded_of_conjecture_62`), with Rhin's bound as a cited axiom and the bound
+on the largest term that they derive from the conjecture as a further hypothesis (read in source,
+not built or checked here); here the gap bound is proved, so no axiom beyond the standard ones is
+used. -/
+theorem isParadoxical_bounded_of_delay {α : ℝ}
+    (hd : ∀ n : ℕ, 1 < n → ∃ k : ℕ, (k : ℝ) ≤ α * Real.log n ∧ shortIter k n = 1) :
+    ∃ B, ∀ n j, IsParadoxical n j → j ≤ B := by
+  sorry
+
+/-- **Conditional on a logarithmic bound on the delay.** If every `n ≥ 2` reaches 1 within
+`α * log n` shortcut steps, then there are only finitely many paradoxical sequences, as pairs
+`(n, j)` of a start and a length. This is the conclusion of Rozier and Terracol (2026, end of
+Section 6) in their words: their Conjecture 6.2, "if true, implies that the number of paradoxical
+sequences is finite". It is the theorem above combined with `finite_isParadoxical_iff`. The
+hypothesis is open and implies the Collatz conjecture by itself. R. Stephan's rwst/lean-code
+draws the same conclusion from its form of the theorem above, with a cited axiom, as described
+there (`RT.finitely_many_paradoxical_of_paradoxical_length_bounded`; read in source, not built or
+checked here). -/
+theorem finite_isParadoxical_of_delay {α : ℝ}
+    (hd : ∀ n : ℕ, 1 < n → ∃ k : ℕ, (k : ℝ) ≤ α * Real.log n ∧ shortIter k n = 1) :
+    {p : ℕ × ℕ | IsParadoxical p.1 p.2}.Finite := by
+  sorry
+
 /-! ## Known, not yet proved here -/
 
 -- Nothing is registered in this part at present.

@@ -11,6 +11,7 @@ public import Mathlib.Tactic.Linarith
 public import RT.Approximation
 public import Collatz.Cycle
 public import Collatz.Shortcut
+public import Collatz.Parity
 public import Numlogic.CollatzRunDescent
 
 /-!
@@ -43,21 +44,9 @@ namespace Collatz
 
 open CollatzDescent (iterate oddCount)
 
-/-! ## The shortcut map of `Challenge.lean` is the vendored one -/
+/-! ## The shortcut map of `Challenge.lean` is the vendored one
 
-theorem shortIter_eq_iterate (j n : Nat) : shortIter j n = iterate n j := by
-  induction j generalizing n with
-  | zero => rfl
-  | succ j ih => exact ih (shortStep n)
-
-theorem shortOdd_eq_oddCount (j n : Nat) : shortOdd j n = oddCount n j := by
-  induction j generalizing n with
-  | zero => rfl
-  | succ j ih =>
-    show (if n % 2 = 0 then 0 else 1) + shortOdd j (shortStep n)
-      = (if n % 2 = 0 then 0 else 1) + oddCount (CollatzDescent.step n) j
-    rw [ih]
-    rfl
+The bridges `shortIter_eq_iterate` and `shortOdd_eq_oddCount` are in `Collatz/Parity.lean`. -/
 
 theorem isParadoxical_iff (n j : Nat) :
     IsParadoxical n j ↔ 2 < n ∧ 3 ^ oddCount n j < 2 ^ j ∧ n ≤ iterate n j := by

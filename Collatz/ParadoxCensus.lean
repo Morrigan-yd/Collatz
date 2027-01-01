@@ -13,8 +13,9 @@ Every paradoxical sequence that starts at a number up to `10 ^ 4` starts at a nu
 and has at most 92 steps (`isParadoxical_le_of_le`). Both bounds are attained
 (`Collatz/Witnesses.lean`). Rozier and Terracol list all 593 of these sequences and prove, from
 their own search and published tables of record trajectories, none of it machine-checked, that
-no other starts below `2.8 * 10 ^ 19`; they conjecture that there is no other at all. Together with their Corollary
-3.3 that conjecture gives the Collatz conjecture (`conjecture_of_isParadoxical_le_4614`).
+no other starts below `2.8 * 10 ^ 19`; they conjecture that there is no other at all. Together
+with their Corollary 3.3 that conjecture gives the Collatz conjecture
+(`conjecture_of_isParadoxical_le_4614`).
 
 The census is a computation checked inside Lean's kernel (`decide +kernel`): a checker follows
 each trajectory down to 1 or 2, after which no term can be at or above a start above 2, and

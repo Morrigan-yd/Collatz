@@ -6,7 +6,12 @@
     "Collatz.isParadoxical_min_le_of_logGap",
     "Collatz.exists_shortIter_lt_of_logGap",
     "Collatz.positiveDensity_of_not_reachesOne",
-    "Collatz.positiveDensity_of_unbounded"
+    "Collatz.positiveDensity_of_unbounded",
+    "Collatz.finite_isParadoxical_length",
+    "Collatz.finite_isParadoxical_iff",
+    "Collatz.conjecture_of_finite_isParadoxical",
+    "Collatz.isParadoxical_bounded_of_logGap_of_delay",
+    "Collatz.hasDensityOne_exists_shortIter_lt"
   ],
   "definition_names": [],
   "permitted_axioms": [

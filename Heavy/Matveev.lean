@@ -12,13 +12,15 @@ public import Collatz.LogGap
 
 `Collatz/LogGap.lean` proves that a lower bound `c / K ^ μ` on the gap between `L * log 2` and
 `K * log 3` bounds the least element of a cycle. This file supplies such a bound, from Matveev's
-theorem on linear forms in logarithms as formalized in jcobosmeta/lean-matveev-theorem
-(`Matveev.StatementCheck.two_three`, the case of the numbers 2 and 3). The result is a bound on
-cycles with no hypothesis.
+theorem on linear forms in logarithms (E. M. Matveev, 2000, Corollary 2.3), in the form given by
+Bugeaud, Mignotte and Siksek (Ann. of Math. 163, 2006, Theorem 9.4), as formalized in
+jcobosmeta/lean-matveev-theorem (`Matveev.StatementCheck.two_three`, the case of the numbers 2
+and 3). The result is a bound on cycles with no hypothesis.
 
 The constants are explicit and enormous: the exponent is about `5.9 * 10 ^ 8`. The bound is far
-weaker than what the classical measure of Rhin gives on paper; what it has that those do not is
-a machine-checked proof on this toolchain.
+weaker than what the classical measure of Rhin gives on paper, and than the Padé bound
+`logGap_pade` in `Heavy/MCycles.lean`, which is machine-checked here too. It is kept because it
+rests on a general theorem: the same library would serve for pairs of numbers other than 2 and 3.
 
 This library is not part of the default build, because it compiles the Matveev development.
 -/

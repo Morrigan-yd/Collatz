@@ -185,7 +185,8 @@ theorem cycle_inequalities {n k m : Nat} (hn0 : 0 < n) (hk : 0 < k) (hcyc : iter
     omega
   exact ⟨hK, h1', h2⟩
 
--- The proof compares with `2 ^ 1538` and `3 ^ 971`; the elaborator's default limit on exponents is 256.
+-- The proof compares with `2 ^ 1538` and `3 ^ 971`; the elaborator's default limit on exponents
+-- is 256.
 set_option exponentiation.threshold 2000 in
 /-- A cycle through a number above 4 has at least 2510 steps, counting every halving and every
 `3 * n + 1` step. -/

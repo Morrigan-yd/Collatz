@@ -1,0 +1,103 @@
+PORTING NOTES: rwst/lean-code, Terras's density theorem (15 files), commit a58c1a4 -> Lean v4.37.1
+=================================================================================================
+
+Source: https://github.com/rwst/lean-code, commit a58c1a4348607997c806bb619a392954c693a358
+(2026-10-23). Original toolchain: leanprover/lean4:v4.35.0-rc3 with Mathlib at
+5e0c4e5239cb0a2d86d68a884bf52cfd963fce22. Target: leanprover/lean4:v4.37.1 with Mathlib v4.37.1.
+
+What is taken: the import closure of CC/Density/TerrasDensity.lean, whose final theorem is
+
+    theorem CC.Density.hasNaturalDensityOne_stopping_time_ne_top :
+        CET.QuantitativeDensity.HasNaturalDensityOne {n | CC.stopping_time n ≠ ⊤}
+
+(Terras 1976: the numbers with a finite stopping time have natural density one), less the files
+that change 3 below removes from it. Nothing else of that repository is included.
+
+Licenses and authors, as the files and the repository say
+---------------------------------------------------------
+At that commit the repository's LICENSE is the text of CC0 1.0 Universal, and its README says
+that everything is released under CC0 1.0 except `DistributionModOne/` (not used here); the
+README of its `CET/` folder says that the files there are not CC0 but Apache-2.0, with
+per-file headers.
+
+    file (path upstream = path under Terras/)   lines  header upstream
+    CC/Elementary.lean                              95  none (repository LICENSE: CC0 1.0)
+    CC/Terras.lean                                 132  none (CC0 1.0)
+    CC/Parity.lean                                  78  none (CC0 1.0)
+    CC/Decomposition.lean                          230  none (CC0 1.0)
+    CC/Periodicity.lean                             51  none (CC0 1.0)
+    CC/TerrasBijection.lean                        112  Ralf Stephan with Claude Code, CC0 1.0
+    CC/BinomialTail.lean                           442  Idris Ali Shaik, Apache-2.0 (from
+                                                        shaikidris/CET v2.0.1, adapted by
+                                                        Ralf Stephan, as the header says)
+    CC/Density/BadResidues.lean                    155  Nikolay Metchev with GitHub Copilot, CC0
+    CC/Density/DescentFromResidue.lean              75  same
+    CC/Density/ShellCount.lean                     143  same
+    CC/Density/ShellExceptional.lean               338  same
+    CC/Density/TerrasDensity.lean                  113  same
+    CET/QuantitativeDensity.lean                   156  Idris Ali Shaik, Apache-2.0 (from
+                                                        shaikidris/CET v2.0.1, adapted by
+                                                        Ralf Stephan, as the header says)
+    CET/ShellToGlobalDensity.lean                  193  same
+    CET/VaryingShellDensity.lean                   282  same
+    total                                         2595
+
+Every upstream header is kept as it was, below the new first line (change 1). The four
+Apache-2.0 files are modified files in the sense of that license; the new first line of each
+says so and points here.
+
+The upstream closure, before change 3, also contained CC/SRSBridge.lean and SRS/Basic.lean,
+SRS/Interpretation.lean, SRS/ArcticInterpretation.lean (CC0, 1,952 lines, string rewriting
+systems; SRS/Interpretation.lean declares two `axiom`s), and Corpus/Util/Attributes/*.lean
+(643 lines, the cataloging attributes, adapted from google-deepmind/formal-conjectures,
+Apache-2.0, with `unsafe` metaprogramming). None of them is included.
+
+Changes
+-------
+1. Every file has a new first line naming its source:
+     -- Ported to Lean v4.37.1 from rwst/lean-code at a58c1a4 (file <path>); changes are listed in Terras/PORTING.txt.
+   The original header comment, where there is one, follows it unchanged.
+2. Module system, as for RT/: `module` was added after the header, every `import` became
+   `public import`, and `@[expose] public section` was added after the imports, so that the
+   files are modules like the rest of this repository. The imports of the ported files were
+   renamed for the new folder: `CC.X` -> `Terras.CC.X`, `CET.X` -> `Terras.CET.X`. Namespaces
+   (`CC`, `CC.Density`, `CC.ParityTail`, `CET.QuantitativeDensity`) and declaration names are
+   unchanged.
+3. Left out, in CC/Density/ShellExceptional.lean: the import `CC.SRSBridge` and the theorem
+   `CC.Density.five_eighths_le_criticalRatio` with its doc comment (15 lines), which states
+   `(5 : ℝ) / 8 ≤ CC.SRSBridge.criticalRatio`. Nothing uses that theorem (upstream, no file
+   mentions it outside ShellExceptional.lean, and there only in comments); its own doc comment
+   calls it the link between the `Nat` bound `3 ^ 5 ≤ 2 ^ 8` and the real threshold
+   `log 2 / log 3`. Keeping it would have brought in the 1,952 lines of CC/SRSBridge.lean and
+   its SRS/ imports, among them two `axiom` declarations (see above). The module doc comment of
+   ShellExceptional.lean still lists it under "Contents"; it was left as it is.
+4. The imports `Corpus.Util.Attributes.Basic` and `Corpus.Util.Attributes.Database` were
+   removed from the eight files that had them, and with them the 61 attribute lines of the form
+   `@[category ..., AMS ..., ref "...", group "..."]`, each on its own line before a
+   declaration. As in RT/PORTING.txt: those attributes belong to the cataloging system of
+   rwst/lean-code, attach labels to declarations, and enter no statement or proof.
+5. CC/Elementary.lean: `import Mathlib.Tactic` (the whole tactic library, about 3,000 Mathlib
+   modules with its imports) was replaced by the three imports that the 15 files turned out to
+   need from it: `Mathlib.Algebra.BigOperators.Fin` (for `Finset.sum_range`, used in
+   CC/Parity.lean), `Mathlib.RingTheory.Coprime.Lemmas` (for `Nat.Coprime.isCoprime`, used in
+   CC/Periodicity.lean) and `Mathlib.Tactic.IntervalCases` (used in
+   CC/Density/BadResidues.lean). Found by building without it. This keeps the default build of
+   this repository, which imports this library, about 160 Mathlib modules larger than before,
+   instead of about 1,100.
+6. Forced by the newer Mathlib (deprecations, which fail a build with warnings as errors):
+   - CC/Terras.lean: `import Mathlib.Data.Int.Star` -> `import Mathlib.Algebra.Order.Star.Int`
+     (the old module is deprecated since 2026-09-30 and only imports the new one).
+   - CET/ShellToGlobalDensity.lean (2 places) and CC/BinomialTail.lean (2 places), inside
+     `rw [...]`: `Real.exp_nat_mul` -> `Real.exp_natCast_mul` (the old name is a deprecated
+     alias of the new one since 2026-11-12).
+
+No statement was changed, no proof step other than the four renamed lemma names of change 6,
+and no name. Nothing else had to be repaired: with the changes above, `lake build --wfail
+Terras` succeeds without warnings.
+
+Terras.lean is the root file of the vendored library and imports every file.
+
+Checks made here: `lake build --wfail Terras`; `#print axioms
+CC.Density.hasNaturalDensityOne_stopping_time_ne_top` gives propext, Classical.choice and
+Quot.sound. Collatz/TerrasDensity.lean restates the result for the definitions of
+Challenge/Analytic.lean, and `lake comparator --config comparator-analytic.json` replays it.

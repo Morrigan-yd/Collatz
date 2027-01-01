@@ -30,6 +30,13 @@ name = "Numlogic"
 [[lean_lib]]
 name = "RT"
 
+# Vendored: 15 files of rwst/lean-code at commit a58c1a4 (CC0; the three files from CET/ and
+# `CC/BinomialTail.lean` are Apache-2.0 from I. A. Shaik), Terras's theorem that almost every
+# number falls below itself, ported to this toolchain with no statement changed
+# (Terras/PORTING.txt). `Collatz/TerrasDensity.lean` builds on it.
+[[lean_lib]]
+name = "Terras"
+
 # Vendored: hamsade-google/collatz-mcycles-lean (Apache-2.0) at commit 7938ce2, ported to this
 # toolchain with no statement changed (CollatzMCycles/PORTING.txt). `Heavy/MCycles.lean` builds
 # on it. Not a default target: several of its files import all of Mathlib, which the default

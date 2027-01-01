@@ -6,3 +6,5 @@ module
 
 public import Heavy.Matveev
 public import Heavy.MCycles
+public import Heavy.Circuits
+public import Heavy.ParadoxDelay

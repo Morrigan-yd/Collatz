@@ -23,6 +23,19 @@ RT/ and RT.lean
     changed; the changes the port needed are listed in RT/PORTING.txt. CC0 asks for no
     attribution; it is given here because the work is theirs.
 
+Terras/ and Terras.lean
+    A port to Lean v4.37.1 of 15 files of rwst/lean-code (https://github.com/rwst/lean-code) at
+    commit a58c1a4348607997c806bb619a392954c693a358 (2026-10-23): the proof of Terras's density
+    theorem and what it imports from that repository. Eleven of the files are dedicated to the
+    public domain under CC0 1.0 Universal; their headers, where they have one, name Ralf Stephan
+    in collaboration with Claude Code, and Nikolay Metchev in collaboration with GitHub Copilot.
+    Four files, Terras/CET/QuantitativeDensity.lean, Terras/CET/ShellToGlobalDensity.lean,
+    Terras/CET/VaryingShellDensity.lean and Terras/CC/BinomialTail.lean, are
+    Copyright (c) 2026 Idris Ali Shaik and licensed under the Apache License, Version 2.0; they
+    come from shaikidris/CET v2.0.1 by way of rwst/lean-code, as their headers say. Every file
+    keeps its header and says in its first line that it was modified; no statement was changed,
+    and the changes are listed in Terras/PORTING.txt.
+
 CollatzMCycles/ and CollatzMCycles.lean
     A port to Lean v4.37.1 of hamsade-google/collatz-mcycles-lean
     (https://github.com/hamsade-google/collatz-mcycles-lean) at commit

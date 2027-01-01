@@ -17,16 +17,27 @@ each property defined in the statement lists, this file (or the file where it is
 theorem showing that something satisfies it, and where it is cheap, one showing that something
 does not. `scripts/check_traps.py` requires the first kind for every property and checks both.
 
-| Property | Satisfied by | Not satisfied by |
-|---|---|---|
-| `ReachesOne` | `reachesOne_one` (in `Basic`) | `not_reachesOne_zero` |
-| `LogGap` | `logGap_pade` (in `Heavy/MCycles.lean`) | `not_logGap_one_zero` |
-| `HasPositiveLowerDensity` | `hasPositiveLowerDensity_univ` | `not_hasPositiveLowerDensity_empty` |
-| `IsMCycle` | `isMCycle_one_one` (in `Heavy/MCycles.lean`) | |
-| `IsParadoxical` | `isParadoxical_seven_eight`, and the two that attain the bounds of the census | `not_isParadoxical_seven_seven` |
+Each property, with what satisfies it and what does not:
 
-Nothing elementary satisfies `LogGap`: any instance of it is a theorem about how well `log 3 / log 2`
-can be approximated. So its witness is in the `Heavy` library, with the results it comes from.
+* `ReachesOne`: `reachesOne_one` (in `Basic`); not `not_reachesOne_zero`.
+* `LogGap`: `logGap_pade` (in `Heavy/MCycles.lean`); not `not_logGap_one_zero`.
+* `HasPositiveLowerDensity`: `hasPositiveLowerDensity_univ`; not
+  `not_hasPositiveLowerDensity_empty`.
+* `HasDensityOne`: `hasDensityOne_univ`; not `not_hasDensityOne_even` (both in `TerrasDensity`).
+* `IsMCycle`: `isMCycle_one_one` (in `Heavy/MCycles.lean`).
+* `IsParadoxical`: `isParadoxical_seven_eight`, and the two that attain the bounds of the census;
+  not `not_isParadoxical_seven_seven`.
+* `EntropyBound`: `entropyBound_zero_one_two`; not `not_entropyBound_zero_three_two`, and
+  `not_entropyBound_one_one` for every constant.
+
+Nothing elementary satisfies `LogGap`: any instance of it is a theorem about how well
+`log 3 / log 2` can be approximated. So its witness is in the `Heavy` library, with the results
+it comes from.
+
+`LowerBoundHypothesis` is Rozier's open hypothesis, a proposition without arguments, so it has no
+witness here (no proof of it is known); `not_forall_entropyBound_zero` shows that it fails with
+the constant `C = 0`, and `not_entropyBound_one_one` that the exception `n = j = 1` in it is
+needed whatever the constant.
 -/
 
 @[expose] public section
@@ -87,5 +98,29 @@ theorem isParadoxical_4614 : IsParadoxical 4614 73 := by
 theorem isParadoxical_3567 : IsParadoxical 3567 92 := by
   unfold IsParadoxical
   decide +kernel
+
+/-- From `n = 1` the first two shortcut terms are `1, 2`: one odd term out of two, where Rozier's
+bound is attained with `C = 0` (`2 ^ 2 * 1 * 1 = 1 * 1 * 2 ^ 2`). -/
+theorem entropyBound_zero_one_two : EntropyBound 0 1 2 := by
+  unfold EntropyBound
+  decide +kernel
+
+/-- From `n = 3` the first two shortcut terms are `3, 5`, both odd, and Rozier's bound with
+`C = 0` would need `3 ≥ 4`. -/
+theorem not_entropyBound_zero_three_two : ¬ EntropyBound 0 3 2 := by
+  unfold EntropyBound
+  decide +kernel
+
+/-- For `n = j = 1` the bound fails whatever the constant `C`: it would need `1 ≥ 2`, since
+`1 ^ C = 1`. This is why Rozier's hypothesis leaves that pair out. -/
+theorem not_entropyBound_one_one (C : Nat) : ¬ EntropyBound C 1 1 := by
+  unfold EntropyBound
+  rw [Nat.one_pow]
+  decide +kernel
+
+/-- Rozier's hypothesis fails with the constant `C = 0`. -/
+theorem not_forall_entropyBound_zero :
+    ¬ ∀ n j, 0 < n → 0 < j → ¬ (n = 1 ∧ j = 1) → EntropyBound 0 n j :=
+  fun h => not_entropyBound_zero_three_two (h 3 2 (by decide) (by decide) (by decide))
 
 end Collatz

@@ -17,6 +17,8 @@ TRAP|nat_sub|Collatz.iter_two_pow_mul_sub_one|2 ^ k * m - 1 :: the hypothesis `0
 TRAP|nat_sub|Collatz.iter_two_pow_mul_sub_one|3 ^ k * m - 1 :: the hypothesis `0 < m` gives `3 ^ k * m ≥ 1`, so nothing is cut off at zero
 TRAP|nat_div|Collatz.shortStep|n / 2 :: reached only in the branch where `n % 2 = 0`, so the division is exact
 TRAP|nat_div|Collatz.shortStep|(3 * n + 1) / 2 :: reached only for odd `n`, where `3 * n + 1` is even, so the division is exact
+TRAP|mod_zero|Collatz.forall_parity_eq_iff_mod_eq|n % 2 ^ j :: the modulus `2 ^ j` is at least 1 for every `j`, so it is never 0
+TRAP|mod_zero|Collatz.forall_parity_eq_iff_mod_eq|m % 2 ^ j :: the modulus `2 ^ j` is at least 1 for every `j`, so it is never 0
 
 WITNESS|Collatz.ReachesOne|Collatz.reachesOne_one
 COUNTER|Collatz.ReachesOne|Collatz.not_reachesOne_zero
@@ -24,6 +26,19 @@ CLOSED|Collatz.NoDivergence :: the first half of the conjecture. It is stated as
 CLOSED|Collatz.NoNontrivialCycle :: the second half of the conjecture. It is stated as open and occurs in an equivalence; no theorem takes it as a hypothesis
 WITNESS|Collatz.IsParadoxical|Collatz.isParadoxical_seven_eight
 COUNTER|Collatz.IsParadoxical|Collatz.not_isParadoxical_seven_seven
+CLOSED|Collatz.CoefficientStoppingTimeConjecture :: Terras's coefficient stopping time conjecture, stated as open (`coefficientStoppingTime`). Two theorems take it as a hypothesis (`noNontrivialCycle_of_coefficientStoppingTime`, `conjecture_of_coefficientStoppingTime`); if it were false they would say nothing, and the README says that they are conditional on it. The condition inside it is proved for 1 < n ≤ 10^5 (`coefficientStoppingTime_of_le`) and fails at n = 1, which its hypothesis `1 < n` excludes
+TRAP|nat_sub|Collatz.EntropyBound|j - Collatz.shortOdd j n :: `shortOdd j n ≤ j` always (`shortOdd_le` in `Collatz/ParadoxFinite.lean`: at most `j` of the first `j` terms are odd), so nothing is cut off at zero
+TRAP|zero_pow_zero|Collatz.EntropyBound|Collatz.shortOdd j n ^ Collatz.shortOdd j n :: wanted: with `q = 0` the factor `q ^ q` stands for the limit of `x ^ x` at 0, which is 1, as Rozier's `H (0) = 0` by continuous extension; the integer form was compared with the real formula for all n ≤ 10^7, j ≤ 1000
+TRAP|zero_pow_zero|Collatz.EntropyBound|(j - Collatz.shortOdd j n) ^ (j - Collatz.shortOdd j n) :: wanted: with `q = j` the factor stands for the limit of `x ^ x` at 0, which is 1, as Rozier's `H (1) = 0` by continuous extension; the pattern with every term odd is then bounded by `n * j ^ C ≥ 2 ^ j`, which is Rozier's bound there
+TRAP|zero_pow_zero|Collatz.EntropyBound|j ^ C :: the base is 0 only for `j = 0`, the empty pattern, where Rozier's bound is not defined. `LowerBoundHypothesis` requires `0 < j`, as Rozier does. The one theorem that concludes `EntropyBound` without that (`entropyBound_zero_of_two_mul_shortOdd_le`, with `C = 0`) reads `1 ≤ n` at `j = 0`, which its hypothesis `0 < n` makes true
+TRAP|zero_pow_zero|Collatz.EntropyBound|j ^ j :: the base is 0 only for `j = 0`, the empty pattern, where Rozier's bound is not defined. `LowerBoundHypothesis` requires `0 < j`, as Rozier does. The one theorem that concludes `EntropyBound` without that (`entropyBound_zero_of_two_mul_shortOdd_le`, with `C = 0`) reads `1 ≤ n` at `j = 0`, which its hypothesis `0 < n` makes true
+TRAP|nat_sub|Collatz.entropy_le_of_distinct|j - Collatz.shortOdd j n :: `shortOdd j n ≤ j` always (`shortOdd_le` in `Collatz/ParadoxFinite.lean`), so nothing is cut off at zero
+TRAP|zero_pow_zero|Collatz.entropy_le_of_distinct|Collatz.shortOdd j n ^ Collatz.shortOdd j n :: wanted: as in `EntropyBound`, `q ^ q` with `q = 0` stands for the limit of `x ^ x` at 0, which is 1 (Rozier's `H (0) = 0`); in the hypothesis it makes `q = 0` satisfy the condition `r ≤ r_H`, as it should
+TRAP|zero_pow_zero|Collatz.entropy_le_of_distinct|(j - Collatz.shortOdd j n) ^ (j - Collatz.shortOdd j n) :: wanted, as in `EntropyBound` (`H (1) = 0`); and `q = j` never satisfies the hypothesis `3 ^ q * q ^ q ≤ j ^ j` for `j > 0`, so that case is not used
+TRAP|zero_pow_zero|Collatz.entropy_le_of_distinct|j ^ j :: the hypothesis `0 < j` makes the base positive
+WITNESS|Collatz.EntropyBound|Collatz.entropyBound_zero_one_two
+COUNTER|Collatz.EntropyBound|Collatz.not_entropyBound_zero_three_two
+CLOSED|Collatz.LowerBoundHypothesis :: Rozier's lower bound hypothesis (2017, Hypothesis 2.3), the hypothesis of `conjecture_of_lowerBoundHypothesis`. It is open, so it has no witness; `not_forall_entropyBound_zero` shows that it fails with `C = 0`, and `not_entropyBound_one_one` that its exception `n = j = 1` is needed for every `C`. If it were false, that theorem would say nothing, and the README says that it is conditional on it
 
 # --- Challenge/Analytic.lean
 
@@ -35,11 +50,15 @@ TRAP|div_zero|Collatz.isParadoxical_min_le_of_logGap|↑j ^ (μ + 1) / (3 * c) :
 TRAP|real_power|Collatz.isParadoxical_min_le_of_logGap|↑j ^ (μ + 1) :: the hypothesis `IsParadoxical n j` forces `j ≥ 1` (at `j = 0` it would need `3 ^ 0 < 2 ^ 0`), so the base is positive
 TRAP|real_power|Collatz.exists_shortIter_lt_of_logGap|↑j ^ (μ + 1) :: the hypothesis `3 ^ shortOdd j n < 2 ^ j` forces `j ≥ 1` (at `j = 0` it reads `1 < 1`), so the base is positive
 TRAP|ncard_infinite|Collatz.HasPositiveLowerDensity|(S ∩ Set.Iio N).ncard :: the set lies inside `{0, …, N - 1}`, so it is finite and `ncard` is its true size
+TRAP|real_log|Collatz.isParadoxical_bounded_of_logGap_of_delay|Real.log ↑n :: the logarithm is taken only under the hypothesis `1 < n` of the same quantifier, so `n ≥ 2` and `Real.log n > 0`; the values `Real.log 0 = Real.log 1 = 0` are never used, and `n` is cast to ℝ exactly
+TRAP|ncard_infinite|Collatz.HasDensityOne|(S ∩ Set.Iio N).ncard :: the set lies inside `{0, …, N - 1}`, so it is finite and `ncard` is its true size
 
 WITNESS|Collatz.LogGap|Collatz.logGap_pade|heavy
 COUNTER|Collatz.LogGap|Collatz.not_logGap_one_zero
 WITNESS|Collatz.HasPositiveLowerDensity|Collatz.hasPositiveLowerDensity_univ
 COUNTER|Collatz.HasPositiveLowerDensity|Collatz.not_hasPositiveLowerDensity_empty
+WITNESS|Collatz.HasDensityOne|Collatz.hasDensityOne_univ
+COUNTER|Collatz.HasDensityOne|Collatz.not_hasDensityOne_even
 CLOSED|Collatz.PredecessorsHavePositiveDensity :: the hypothesis of the two dichotomy theorems. It was claimed in 2026 and is not proved here; if it were false, those two theorems would say nothing, and the README says that they are conditional on it
 
 # --- Challenge/Heavy.lean
@@ -51,3 +70,5 @@ WITNESS|Collatz.IsMCycle|Collatz.isMCycle_one_one|heavy
 TRAP|div_zero|Collatz.matveevConstant|Real.exp (-(Collatz.matveevExponent + 1)) / 4 ^ Collatz.matveevExponent :: a real power of 4 is positive
 TRAP|div_zero|Collatz.cycle_min_le|↑k ^ (Collatz.matveevExponent + 1) / (3 * Collatz.matveevConstant) :: `matveevConstant` is positive (`matveevConstant_pos` in `Heavy/Matveev.lean`), so the denominator is
 TRAP|real_power|Collatz.cycle_min_le|↑k ^ (Collatz.matveevExponent + 1) :: the hypothesis `0 < k` makes the base positive
+TRAP|real_log|Collatz.isParadoxical_bounded_of_delay|Real.log ↑n :: the logarithm is taken only under the hypothesis `1 < n` of the same quantifier, so `n ≥ 2` and `Real.log n > 0`; the values `Real.log 0 = Real.log 1 = 0` are never used, and `n` is cast to ℝ exactly
+TRAP|real_log|Collatz.finite_isParadoxical_of_delay|Real.log ↑n :: the logarithm is taken only under the hypothesis `1 < n` of the same quantifier, so `n ≥ 2` and `Real.log n > 0`; the values `Real.log 0 = Real.log 1 = 0` are never used, and `n` is cast to ℝ exactly

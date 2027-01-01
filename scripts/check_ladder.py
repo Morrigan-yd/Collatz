@@ -80,6 +80,12 @@ VENDORED = {
         "root_header": "-- Root of the port of one file of rwst/lean-code at commit a58c1a4 (CC0 1.0)",
         "flat": True,
     },
+    # 15 files of rwst/lean-code (CC0; four of them Apache-2.0): Terras's density theorem.
+    "Terras": {
+        "header": "-- Ported to Lean v4.37.1 from rwst/lean-code at a58c1a4 (file C",
+        "root_header": "-- Root of the port of 15 files of rwst/lean-code at commit a58c1a4 (CC0 1.0",
+        "flat": True,
+    },
     # hamsade-google/collatz-mcycles-lean (Apache-2.0).
     "CollatzMCycles": {
         "header": "-- Ported to Lean v4.37.1 from hamsade-google/collatz-mcycles-lean at 7938ce2 (file CollatzMCycles/",

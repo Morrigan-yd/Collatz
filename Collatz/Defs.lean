@@ -73,4 +73,38 @@ or above `n`. Sequences that differ in `n` or in `j` count as different. -/
 def IsParadoxical (n j : Nat) : Prop :=
   2 < n ∧ 3 ^ shortOdd j n < 2 ^ j ∧ n ≤ shortIter j n
 
+/-- Terras's coefficient stopping time conjecture, in a form without stopping-time functions.
+After `j` shortcut steps from `n`, `q = shortOdd j n` of them from odd numbers, the result is
+`3 ^ q / 2 ^ j * n` plus a remainder that is never negative; `3 ^ q / 2 ^ j` is called the
+coefficient. The statement says: whenever the coefficient of the first `j` steps from a number
+`n > 1` is below 1, the trajectory has already fallen below `n` within those `j` steps.
+
+With `j` the first time at which the coefficient is below 1 (the coefficient stopping time), this
+says that the first time at which the trajectory is below `n` (the stopping time) comes no later.
+It never comes earlier: as the remainder is never negative, the result can be below `n` only
+where the coefficient is below 1. So the two times are equal, which is Terras's conjecture as
+Rozier and Terracol (2026, Section 1, with the two times of their Definition 1.2) state it, for
+all `n ≥ 2`. A number whose coefficient never drops below 1 meets the condition trivially; its
+trajectory never falls below it either, so both times are infinite, as in their definition.
+The condition fails for `n = 1`, whose trajectory never goes below 1 although `3 ^ 1 < 2 ^ 2`. -/
+def CoefficientStoppingTimeConjecture : Prop :=
+  ∀ n j, 1 < n → 3 ^ shortOdd j n < 2 ^ j → ∃ i, i ≤ j ∧ shortIter i n < n
+
+/-- Rozier's lower bound for the first `j` terms `n, shortStep n, …` of the shortcut trajectory
+of `n`, with the constant `C`. Write `q` for the number of odd numbers among them. The bound is
+`n ≥ j ^ (-C) * 2 ^ ((1 - H (q / j)) * j)`, where `H` is the binary entropy function,
+`H x = -x * log₂ x - (1 - x) * log₂ (1 - x)`. Since `2 ^ (-j * H (q / j))` is
+`q ^ q * (j - q) ^ (j - q) / j ^ j`, it is an inequality between whole numbers, the one below.
+Lean's `0 ^ 0 = 1` matches `H 0 = H 1 = 0`, and `q ≤ j`, so the subtraction is exact. -/
+def EntropyBound (C n j : Nat) : Prop :=
+  2 ^ j * shortOdd j n ^ shortOdd j n * (j - shortOdd j n) ^ (j - shortOdd j n)
+    ≤ n * j ^ C * j ^ j
+
+/-- Rozier's lower bound hypothesis (LBH): there is a constant `C` such that every pair of
+positive numbers `n` and `j`, other than `n = j = 1`, satisfies `EntropyBound C n j`. Rozier's
+constant is a real number `C ≥ 0`. Because `j ^ (-C)` does not grow with `C` when `j ≥ 1`, a real
+constant exists exactly when a whole one does. -/
+def LowerBoundHypothesis : Prop :=
+  ∃ C, ∀ n j, 0 < n → 0 < j → ¬ (n = 1 ∧ j = 1) → EntropyBound C n j
+
 end Collatz
