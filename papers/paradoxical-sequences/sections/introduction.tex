@@ -81,11 +81,11 @@ each with an earlier or related version named at its statement.
   (Theorems~\ref{thm:length-R}--\ref{thm:finite-R}). Earlier versions rest on Rhin's bound: on
   paper with a better exponent (Polik9000's Corollary~6.1), and in R.~Stephan's Lean reduction
   with Rhin's bound as an axiom and an excursion hypothesis that is not discharged.
-\item The classification of the paradoxical sequences with at most three runs of odd terms (they
-  are the five of $8$ steps from $7$, $9$, $18$, $19$ and $25$) resting on no unformalized input, by a
-  kernel computation (Theorem~\ref{thm:three-runs}). The list and the method are on paper, in
-  Polik9000's unrefereed Theorem~8.1 (from Rhin's bound and a computation in Python; 38 sequences
-  with at most seven runs). Four runs are not covered here.
+\item The classification of the paradoxical sequences with at most five runs of odd terms (they
+  are the five of $8$ steps from $7$, $9$, $18$, $19$ and $25$, each with three runs) resting on no
+  unformalized input, by a kernel computation (Theorem~\ref{thm:five-runs}). The list and the
+  method are on paper, in Polik9000's unrefereed Theorem~8.1 (from Rhin's bound and a computation
+  in Python; 38 sequences with at most seven runs). Six runs are not covered here.
 \item A formal statement and proof of Lemma~B.2 of Rozier and Terracol on near-cycles
   (Theorem~\ref{thm:nearcycle}), by a route that replaces their use of Ellison's bound by the
   other side of the gap bound.
@@ -97,7 +97,10 @@ each with an earlier or related version named at its statement.
   $n < 3^j$ (whose contrapositive is already a lemma of rwst/lean-code, vendored here, though not
   the proof used); the kernel-checked excursion record used in Theorem~\ref{thm:short} (a published computation,
   \lab{K}, of which we found no earlier formal statement); and the
-  equivalence of finiteness with a bound on the number of runs (Theorem~\ref{thm:equiv}). Each of
+  equivalence of finiteness with a bound on the number of runs (Theorem~\ref{thm:equiv}); and
+  the chain inequality (Lemma~\ref{lem:chain}), whose real form, split at a small interior term
+  with the better exponent $(\log_2 3)^R$, is Polik9000's unrefereed Theorem~5.2, and whose
+  engine and cycle form are M.~Musson's \lean{runs_growth} and \lean{runs_bound_of_min}. Each of
   these has a related or weaker earlier version, which is named at the statement.
 \end{enumerate}
 The rest is the formalization, for one set of definitions and checked by every checker of
@@ -156,7 +159,8 @@ Growth over a window with $\le R$ runs (Thm.~\ref{thm:window}) & \lean{shortIter
 Length bound from any term (Thm.~\ref{thm:runs-length}) & \lean{two_pow_le_of_shortBursts_le} & 1 & \lab{N}\\
 Length bound with $\le R$ runs (Thm.~\ref{thm:length-R}) & \lean{isParadoxical_length_of_shortBursts_le} & 3 & \lab{N}\\
 Finitely many with $\le R$ runs & \lean{finite_isParadoxical_of_shortBursts_le} & 3 & \lab{N}\\
-At most 3 runs: exactly the five of 8 steps (Thm.~\ref{thm:three-runs}) & \lean{isParadoxical_and_shortBursts_le_three_iff} & 3 & \lab{N}\\
+At most 5 runs: exactly the five of 8 steps (Thm.~\ref{thm:five-runs}) & \lean{isParadoxical_and_shortBursts_le_five_iff} & 3 & \lab{N}\\
+Chain inequality (Lemma~\ref{lem:chain}) & \lean{BurstsChain.two_pow_shortOdd_le_of_min} & -- & \lab{N}\\
 Steiner: the only circuit is $1\to2\to1$ & \lean{circuit_eq_one} & 3 & \lab{K}\\
 Near-cycles are paradoxical (Lemma~B.2) & \lean{isParadoxical_of_shortIter_eq_add_one} & 3 & \lab{K}\\
 Finite $\Leftrightarrow$ bounded number of runs (Thm.~\ref{thm:equiv}) & \lean{finite_isParadoxical_iff_shortBursts_bounded} & 3 & \lab{N}\\

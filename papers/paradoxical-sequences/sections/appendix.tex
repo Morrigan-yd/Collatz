@@ -76,7 +76,7 @@ Descent if $4j^{10}<3n$ & \lean{exists_shortIter_lt_poly} & 3 & \file{Heavy/MCyc
 Cycle minimum $\le 4k^{10}/3$ & \lean{cycle_min_le_poly} & 3 & \file{Heavy/MCycles.lean} & \lab{N} & list 2 and \lean{logGap_nine}\\
 \multicolumn{6}{@{}l}{\emph{Section~\ref{sec:bursts}: runs of odd terms}}\\
 Run identity & \lean{odd_run} & -- & \file{Collatz/Circuit.lean} & \lab{K} & elementary\\
-One-run inequality & \lean{Bursts.run_growth} & -- & \file{Collatz/Bursts.lean} & \lab{K} & Simons--de Weger; Hercher Lemma 14; Musson\\
+One-run inequality & \lean{Bursts.run_growth} & -- & \file{Collatz/Bursts.lean} & \lab{K} & Simons--de Weger; Hercher Lemma 20; Musson\\
 Growth over $b$ runs \eqref{eq:growth} & \lean{Bursts.growth} & -- & \file{Collatz/Bursts.lean} & \lab{K} & same method\\
 Window growth & \lean{shortIter_growth_of_shortBursts_le} & 1 & \file{Collatz/Bursts.lean} & \lab{N} & one-run inequality, split at the least term\\
 Length from any term & \lean{two_pow_le_of_shortBursts_le} & 1 & \file{Collatz/Bursts.lean} & \lab{N} & window growth, count of runs\\
@@ -88,9 +88,14 @@ Bounded for each $R$ & \lean{isParadoxical_bounded_of_shortBursts_le} & 3 & \fil
 Finite for each $R$ & \lean{finite_isParadoxical_of_shortBursts_le} & 3 & \file{Heavy/Bursts.lean} & \lab{N} & previous row, start bound\\
 Least-term inequality & \lean{succ_mul_sub_le_of_shortBursts} & -- & \file{Collatz/BurstsLeast.lean} & \lab{N} & Simons--de Weger (cycles); Polik9000 Prop.\ 3.1 (paper, weaker); Musson \lean{run_orbit} (stronger)\\
 Excursion of the least term & \lean{exists_le_shortIter_of_min} & -- & \file{Collatz/BurstsLeast.lean} & \lab{N} & RT proof of Thm 5.3, cut at the first descent\\
-At most 3 runs: the five of 8 steps & \lean{isParadoxical_and_shortBursts_le_three_iff} & 3 & \file{Heavy/FewBursts.lean} & \lab{N} & bounds above, two lemmas, kernel census\\
-None with $\le 2$ runs & \lean{not_isParadoxical_of_shortBursts_le_two} & -- & \file{Heavy/FewBursts.lean} & \lab{N} & corollary of the previous row\\
-CST with $\le 3$ runs & \lean{coefficientStoppingTime_of_shortBursts_le_three} & -- & \file{Heavy/FewBursts.lean} & \lab{N} & corollary of the classification\\
+Stretch lemma & \lean{BurstsChain.stretch_bound} & -- & \file{Collatz/BurstsChain.lean} & \lab{N} & one-run identity, $3^5 \le 2^8$; Musson \lean{runs_growth}\\
+Chain inequality & \lean{BurstsChain.two_pow_shortOdd_le_of_min} & -- & \file{Collatz/BurstsChain.lean} & \lab{N} & stretch lemma, split at the least term; Polik9000 Thm 5.2 (paper); Musson \lean{runs_bound_of_min} (cycles)\\
+At most 5 runs: the five of 8 steps & \lean{isParadoxical_and_shortBursts_le_five_iff} & 3 & \file{Heavy/FewBursts.lean} & \lab{N} & bounds above, three lemmas, kernel census\\
+Six runs from 432 & \lean{isParadoxical_432_27} & -- & \file{Heavy/FewBursts.lean} & \lab{N} & direct computation\\
+At most 3 runs & \lean{isParadoxical_and_shortBursts_le_three_iff} & -- & \file{Heavy/FewBursts.lean} & \lab{N} & corollary of the classification\\
+At most 4 runs & \lean{isParadoxical_and_shortBursts_le_four_iff} & -- & \file{Heavy/FewBursts.lean} & \lab{N} & corollary of the classification\\
+None with $\le 2$ runs & \lean{not_isParadoxical_of_shortBursts_le_two} & -- & \file{Heavy/FewBursts.lean} & \lab{N} & corollary of the classification\\
+CST with $\le 5$ runs & \lean{coefficientStoppingTime_of_shortBursts_le_five} & -- & \file{Heavy/FewBursts.lean} & \lab{N} & corollary of the classification\\
 Steiner's theorem & \lean{circuit_eq_one} & 3 & \file{Heavy/Circuits.lean} & \lab{K} & Steiner 1978\\
 Lemma A.1 & \lean{not_isParadoxical_of_circuit} & 3 & \file{Heavy/Circuits.lean} & \lab{K} & RT Lemma A.1\\
 Lemma B.2, near-cycles & \lean{isParadoxical_of_shortIter_eq_add_one} & 3 & \file{Heavy/NearCycles.lean} & \lab{K} & RT Lemma B.2\\

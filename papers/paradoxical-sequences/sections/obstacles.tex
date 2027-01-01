@@ -13,8 +13,9 @@
   is lost on a single run in the worst case. Any proof of a bound uniform in $R$ has to show that
   the worst cases cannot follow one another; the tools used here (a lower bound on one linear
   form, one inequality per run) work one $R$ at a time.
-\item \emph{Four runs, resting on no unformalized input.} Four runs is the natural next case after
-  Theorem~\ref{thm:three-runs}. Four runs are not covered here; on paper, Polik9000's unrefereed computation from Rhin's bound covers up to seven. Each further number of runs is more of the same, and no number of such
+\item \emph{Six runs, resting on no unformalized input.} Six runs is the natural next case after
+  Theorem~\ref{thm:five-runs}; the sequence of $27$ steps from $432$ has exactly six. Six runs are not
+  covered here; on paper, Polik9000's unrefereed computation from Rhin's bound covers up to seven. Each further number of runs is more of the same, and no number of such
   cases adds up to a bound for all numbers of runs, which is the finiteness question itself
   (Theorem~\ref{thm:equiv}).
 \item \emph{Rozier and Terracol's Theorem~5.3.} A formal version needs the tables of record
@@ -24,6 +25,25 @@
   proof that either implies the other.
 \item \emph{Near-cycles.} Are there finitely many $n$ and $j$ with $T^j(n) = n + 1$?
 \end{enumerate}
+
+\paragraph{What is known not to work.} Two facts limit arguments of the kind used here. First,
+the inequalities between the sizes of the terms used in this text, such as the identity behind Lemma~\ref{lem:least}, the remainder bounds, the least-term
+inequality and the excursion lemma (used together with the gap bound, which concerns only $j$ and
+$q$), hold for every sequence of positive real
+numbers that applies $x \mapsto x/2$ and $x \mapsto (3x+1)/2$ in a prescribed order: their proofs
+use the parity of a term only to choose the map. Every such order with at least one odd term and $3^q < 2^j$
+is followed by the positive rational periodic point $x_0 = E_j/(1 - 3^q/2^j)$ (that each order has
+a unique periodic point in $\mathbb{Q}_{(2)}$ is Lagarias~\cite{Lagarias1990}, as stated in
+Lemma~2 of Halbeisen and Hungerbühler~\cite{HalbeisenHungerbuhler}). Its repetitions satisfy all these inequalities with
+a bounded least term and any number of runs, and the order $1^a 0^c$ gives one run and any length.
+So such inequalities alone bound neither the number of runs nor the length for one run; the bounds
+for a fixed number of runs of Section~\ref{sec:bursts} use in addition an integer fact, that a run of
+$a$ odd terms from $x$ needs $2^a$ to divide $x + 1$. Second, that fact holds as well for the map
+$x \mapsto (3x+5)/2$, $x \mapsto x/2$, with $x + 5$ in place of $x + 1$, whose cycle
+$19 \to 31 \to 49 \to 76 \to 38 \to 19$ has paradoxical windows (repetitions of the cycle, with
+$3^{3t} < 2^{5t}$) with any number $t$ of runs. So an argument for finiteness must use integrality
+together with something that is false for $3x + 5$. This records what is known not to work; it is
+not progress.
 
 Outside this chain, the same lists contain results on residue classes (the theorems of Yolcu,
 Aaronson and Heule~\cite{YAH} on trajectories that avoid classes modulo $4$ and $8$, in list~1),

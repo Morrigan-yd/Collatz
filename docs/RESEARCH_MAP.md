@@ -71,17 +71,18 @@ hypothesis (`finite_isParadoxical_of_lowerBoundHypothesis`, 3).
 ## What cannot work, and why
 
 **Inequalities between the sizes of the terms.** The identity 2^j·(T^j(n) + 1) = 3^q·(n + 1) + F
-with F ≥ 0, the gap bound `logGap_nine` (3), and what follows from them by order alone, such as
-the library lemmas `succ_mul_sub_le_of_shortBursts` and `exists_le_shortIter_of_min`, hold for
-every sequence of positive reals that applies x ↦ x/2 and x ↦ (3x + 1)/2 in a prescribed order:
-their proofs use the parity of a term only to choose the map. Every such order with 3^q < 2^j is
-followed by a positive rational periodic point (J. C. Lagarias, Acta Arith. 56, 1990, as stated
-in Lemma 2 of L. Halbeisen and N. Hungerbühler, Acta Arith. 78, 1997). Its repetitions satisfy
-all these inequalities with a bounded least term and any number of bursts, and the order
-1…10…0 gives one burst and any length (checked in exact arithmetic outside Lean). So no
-combination of them bounds the bursts, nor the length for one burst. The bounds for a fixed
-number of bursts (step 4) rest on an integer fact: a burst of a odd terms from x needs 2^a to
-divide x + 1.
+with F ≥ 0, and what follows from it and from the gap bound `logGap_nine` (3) by order alone,
+such as the library lemmas `succ_mul_sub_le_of_shortBursts` and `exists_le_shortIter_of_min`,
+hold for every sequence of positive reals that applies x ↦ x/2 and x ↦ (3x + 1)/2 in a
+prescribed order: their proofs use the parity of a term only to choose the map. Every such order
+has a unique periodic point among the rationals with odd denominator (J. C. Lagarias, Acta
+Arith. 56, 1990, as stated in Lemma 2 of L. Halbeisen and N. Hungerbühler, Acta Arith. 78,
+1997), and by its explicit formula that point is positive when the order has an odd step and
+3^q < 2^j. Its repetitions satisfy all these inequalities with a bounded least term and any
+number of bursts, and the order 1…10…0 gives one burst and any length (checked in exact
+arithmetic outside Lean). So no combination of them bounds the bursts, nor the length for one
+burst. The bounds for a fixed number of bursts (step 4) rest on an integer fact: a burst of a
+odd terms from x needs 2^a to divide x + 1.
 
 **Bounds burst by burst.** That fact, the congruence that fixes the next burst, and the bounds
 on the total length of consecutive runs that are kernel-checked at fixed sizes in

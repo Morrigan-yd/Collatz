@@ -273,57 +273,105 @@ assert 242 + 1 > 31 + 1
 assert bursts(27, 8) == 2 and T_iter(27, 8) == 242 and (242 + 1) ** 5 > (27 + 1) ** 8
 show("examples 31 and 27", "checked")
 
-# --- At most three bursts: the route of Heavy/FewBurstsCheck.lean ------------------------------
-# (1) The length bound with R = 3 allows j <= 3423 and not j = 3424 (checked above); the kernel
-#     proves (4 j^10)^3584 < 2^(125 j) from j = 3424 on.
-assert (4 * 3424 ** 10) ** 3584 < 2 ** (3424 * 125)
-assert not ((4 * 3423 ** 10) ** 3584 < 2 ** (3423 * 125))
-# (2) For each j <= 3423, with q* the largest q with 3^q < 2^j and d = 2^j - 3^q*:
-#     either 4 * 2^j < 2^floor(125 j / 3584) * d (length excluded) or 4 * 2^j < 551 * d (m <= 549).
-needs_m = []
-for j in range(1, 3424):
-    qs = kmax(j)
-    d = 2 ** j - 3 ** qs
-    first = 4 * 2 ** j < 2 ** (125 * j // 3584) * d
-    second = 4 * 2 ** j < 551 * d
-    assert first or second, j
-    if not first:
-        needs_m.append(j)
-assert max(needs_m) == 233 and len(needs_m) == 119
-show("lengths left with m <= 549 (largest)", (len(needs_m), max(needs_m)))
-# (3) The excursion of m before its first descent, for 3 <= m <= 550: at most 19,682, attained
-#     from m = 447; 2,588 terms looked at (as the generator script counts them).
-tail_max, tail_arg, tail_terms = 0, None, 0
-for m in range(3, 551):
-    y, k = m, 1
-    while y >= m:
-        if y > tail_max:
-            tail_max, tail_arg = y, m
-        y, k = T(y), k + 1
-    tail_terms += k
-assert tail_max == 19682 and tail_arg == 447 and tail_terms == 2588
-show("tail bound, attained from, terms", (tail_max, tail_arg, tail_terms))
-# (4) The census of the starts 3 to 19,682, as the kernel's `census` walks it, until the
-#     trajectory reaches 1 or 2 or a fourth burst begins.
+# --- At most five bursts: the route of Heavy/FewBurstsCheck.lean -------------------------------
+# W_R: W_0 = 0, W_(b+1) = 8^b + 5 W_b, so that 3 W_R = 8^R - 5^R; for R = 5, 5 W_5 = 49,405.
+W = [0]
+for b in range(30):
+    W.append(8 ** b + 5 * W[-1])
+assert all(3 * W[R] == 8 ** R - 5 ** R for R in range(31))
+assert all(W[a + b] == 8 ** b * W[a] + 5 ** a * W[b] for a in range(5) for b in range(5))
+assert 5 ** 5 == 3125 and 5 * W[5] == 49405 and (2 * 5 + 1) * 8 ** 5 == 360448
+assert Fraction(5 * W[5], 5 ** 5) > Fraction(158, 10) and Fraction(5 * W[5], 5 ** 5) < Fraction(159, 10)
+# The chain inequality on the census windows (a cross-check, not a proof), compared in logarithms
+# with 60-digit decimals: 5^b q log 2 <= 5 W_b log(m + 1), with b the number of bursts
+for (n, j, q, x), b in zip(census, burst_counts):
+    m = min(T_iter(n, i) for i in range(j))
+    assert 5 ** b * q * LN2 <= 5 * W[b] * Decimal(m + 1).ln()
+# (1) Lengths from 16,379 on: root-form base case and the Bernoulli step.
+assert 4 * 16379 ** 10 < 2 ** 142 and 142 * 360448 <= 16379 * 3125
+assert 10 * 360448 == 7040 * 512 and 512 <= 3125 and 2 * 7040 <= 16379
+# (2) Certificates for j <= 16,378 with R1 = 6, A = 3125, E = 49405, M1 = 827.
+def cert_lengths(M1):
+    p2, p3, q, second, ok = 1, 1, 0, [], True
+    for j in range(1, 16379):
+        p2 *= 2
+        while 3 * p3 < p2:
+            p3 *= 3
+            q += 1
+        d = p2 - p3
+        first = 6 * p2 < 2 ** ((3125 * q) // 49405) * d
+        if not first:
+            second.append(j)
+            if not 6 * p2 < M1 * d:
+                ok = False
+    return ok, second
+ok, second = cert_lengths(827)
+assert ok and len(second) == 122 and max(second) == 233
+assert not cert_lengths(826)[0]                     # 827 is the least bound that works
+assert 3 * 6 < 2 * 827
+show("R = 5 certificates: second disjunct at, largest", (len(second), max(second)))
+# (3) The tail: from each m in 3..825 until a term below m or a sixth burst begins; every term
+#     looked at (the first term of that burst included) is at most 38,546; 3,422 steps.
+tail_max, tail_steps = 0, 0
+for m in range(3, 826):
+    y, b, l, k = m, 0, 0, 0
+    while True:
+        k += 1
+        if y < m:
+            break
+        tail_max = max(tail_max, y)
+        b2 = b + (y % 2) * (1 - l)
+        if b2 > 5:
+            break
+        b, l, y = b2, y % 2, T(y)
+    tail_steps += k
+assert tail_max == 38546 and tail_steps == 3422
+show("R = 5 tail bound, steps", (tail_max, tail_steps))
+# (4) The census of the starts 3 to 38,546 until 1 or 2 or a sixth burst begins.
 LISTED = {(7, 8), (9, 8), (18, 8), (19, 8), (25, 8)}
 found, steps = set(), 0
-for n in range(3, 19683):
+for n in range(3, 38547):
     j, x, p3, p2, b, l = 0, n, 1, 1, 0, 0
     while True:
         steps += 1
         if n <= x and p3 < p2:
             found.add((n, j))
         b2 = b + (x % 2) * (1 - l)
-        if x <= 2 or b2 > 3:
+        if x <= 2 or b2 > 5:
             break
         p3 = p3 if x % 2 == 0 else 3 * p3
         p2, l, b, x, j = 2 * p2, x % 2, b2, T(x), j + 1
-assert found == LISTED and steps == 272475
+assert found == LISTED and steps == 830614
 assert all(bursts(n, j) == 3 for (n, j) in LISTED)
-show("census 3..19682: paradoxical with <= 3 bursts, steps", (sorted(found), steps))
+show("R = 5 census: paradoxical with <= 5 bursts, steps", (sorted(found), steps))
+# Six bursts: (432, 27) is paradoxical with exactly six
+assert sum(parities(432, 27)) < 27 and 3 ** sum(parities(432, 27)) < 2 ** 27
+assert T_iter(432, 27) >= 432 and bursts(432, 27) == 6
 # Among the 593 known sequences, the five are the only ones with fewer than six bursts
-assert sorted((n, j) for (n, j, q, x), b in zip(census, burst_counts) if b < 6) == \
-    sorted(LISTED, key=lambda p: p)
+assert sorted((n, j) for (n, j, q, x), b in zip(census, burst_counts) if b < 6) == sorted(LISTED)
+# --- What is known not to work (the obstacles section) -------------------------------------
+# The cycle 19 -> 31 -> 49 -> 76 -> 38 -> 19 of x -> (3x+5)/2, x -> x/2: three odd terms in five
+def T5(x):
+    return x // 2 if x % 2 == 0 else (3 * x + 5) // 2
+c = [19]
+for _ in range(5):
+    c.append(T5(c[-1]))
+assert c == [19, 31, 49, 76, 38, 19] and 3 ** 3 < 2 ** 5
+# along a run of odd terms, x + 5 is multiplied by 3/2 (so 2^a divides x + 5 for a run of length a)
+assert all(T5(x) + 5 == 3 * (x + 5) // 2 and 3 * (x + 5) % 2 == 0 for x in range(1, 10001, 2))
+# The rational periodic point of the order 1^a 0^c (one run, any length): x = (3^a - 2^a)/(2^(a+c) - 3^a)
+for a in range(1, 40):
+    cc = kmax_c = 0
+    while 3 ** a >= 2 ** (a + cc):
+        cc += 1
+    x0 = Fraction(3 ** a - 2 ** a, 2 ** (a + cc) - 3 ** a)
+    y = x0
+    for _ in range(a):
+        y = (3 * y + 1) / 2
+    for _ in range(cc):
+        y = y / 2
+    assert y == x0 and x0 > 0
+show("3x+5 cycle and rational periodic points", "checked")
 
 # --- Further numbers of the text ---------------------------------------------------------------
 # j < 1000 allows at most q = 630 odd terms with 3^q < 2^j
