@@ -1,0 +1,8 @@
+# The certificate in SieveFull/ is written by a generator (Sieve/PORTING.txt, S4); GitHub collapses
+# it in diffs and leaves it out of the language statistics. VerifiedRange.lean there is ported by
+# hand.
+/SieveFull/** linguist-generated=true
+/SieveFull/VerifiedRange.lean -linguist-generated
+# The two certificates in SieveExt/Certificate/ were generated upstream and are ported unchanged
+# apart from module and namespace names (Sieve/PORTING.txt, section "Second port", C4).
+/SieveExt/Certificate/** linguist-generated=true

@@ -8,7 +8,7 @@ Lean's functions are total. `a - b` on natural numbers is `0` when `b > a`; `x /
 infinite set is `0`. So a statement can be proved exactly as written and still not say what was
 meant. The comparator cannot see that. This check makes every such place visible and answered.
 
-1. `scripts/TrapScan.lean` walks the elaborated statements and definitions of the three lists
+1. `scripts/TrapScan.lean` walks the elaborated statements and definitions of the four lists
    and prints every construct with a default value. It sees types, so `-` on real numbers is
    not reported and `-` on natural numbers is.
 2. Every finding must be answered in `scripts/traps_reviewed.txt`: the finding as printed,
@@ -22,15 +22,17 @@ meant. The comparator cannot see that. This check makes every such place visible
    A proposition without arguments is listed with what it is for (`CLOSED|definition :: ...`).
 
 The scanner reads compiled files, so the check first brings them up to date
-(`lake build Challenge Challenge.Analytic Challenge.Heavy Collatz`): without that it would scan
-the statements as they were when they were last built.
+(`lake build Challenge Challenge.Analytic Challenge.Heavy Challenge.Range Collatz`): without that
+it would scan the statements as they were when they were last built. The fourth list compiles
+without its proofs, so this never builds the `Range` library and its certificate (more than an
+hour of processor time); none of the witnesses is a theorem of that library.
 
 A witness that is a theorem of the `Heavy` library is marked `|heavy` in the answers file. It is
 checked only with `--heavy`, which builds that library first (`lake build Heavy`); without the
 flag it is counted and left unchecked.
 
 Usage:
-    python3 scripts/check_traps.py              # check the three lists
+    python3 scripts/check_traps.py              # check the four lists
     python3 scripts/check_traps.py --heavy      # the same, with the witnesses in `Heavy` too
     python3 scripts/check_traps.py --self-test  # the scanner finds the traps planted in a fixture
 """
@@ -161,7 +163,8 @@ run_cmd do
 
 def build(with_heavy: bool) -> str | None:
     """Bring the compiled lists and libraries up to date. Returns the output if that fails."""
-    targets = ["Challenge", "Challenge.Analytic", "Challenge.Heavy", "Collatz"]
+    # Never `Range`: the fourth list compiles without it, and it takes more than an hour to build.
+    targets = ["Challenge", "Challenge.Analytic", "Challenge.Heavy", "Challenge.Range", "Collatz"]
     if with_heavy:
         targets.append("Heavy")
     done = subprocess.run(["lake", "build", *targets], cwd=ROOT,
@@ -234,9 +237,10 @@ def check(with_heavy: bool) -> list[str]:
 def self_test() -> list[str]:
     source = SCANNER.read_text(encoding="utf-8")
     replacements = [
-        ("import Challenge.Heavy\n",
+        ("import Challenge.Heavy\nimport Challenge.Range\n",
          "import Mathlib.Analysis.SpecialFunctions.Pow.Real\nimport Mathlib.Data.Set.Card\n"),
-        ("def scanned : List Name := [`Challenge, `Challenge.Analytic, `Challenge.Heavy]\n",
+        ("def scanned : List Name := "
+         "[`Challenge, `Challenge.Analytic, `Challenge.Heavy, `Challenge.Range]\n",
          "def scanned : List Name := []\n"),
         ("def extraNames : List Name := []\n",
          "def extraNames : List Name := ["

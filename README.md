@@ -27,13 +27,14 @@ theorem conjecture (n : Nat) (hn : 0 < n) : ReachesOne n
 
 ## The ladder
 
-The statements are kept apart from their proofs, in three lists. [`Challenge.lean`](Challenge.lean)
+The statements are kept apart from their proofs, in four lists. [`Challenge.lean`](Challenge.lean)
 is the first and the main one. It imports nothing, so it can be read and judged without knowing
 the rest of the repository, and every theorem in it ends in `sorry`: that file says what is
-claimed, and the library has to supply the proofs. The other two lists, for statements that need
-real numbers, densities or finite sets and for proofs that need a large dependency, are described
-further down. The statements of the first list are grouped by subject below; within a group they
-are in the order of `Challenge.lean`.
+claimed, and the library has to supply the proofs. The other three lists, for statements that
+need real numbers, densities or finite sets, for proofs that need a large dependency, and for
+results that rest on a verified range whose check takes hours, are described further down. The
+statements of the first list are grouped by subject below; within a group they are in the order
+of `Challenge.lean`.
 
 #### The conjecture, cycles and the range up to 100,000
 
@@ -84,7 +85,6 @@ are in the order of `Challenge.lean`.
 | `conjecture_of_coefficientStoppingTime` | **If** the coefficient stopping time conjecture holds and the coefficient of every number above 1 eventually drops below 1, every positive number reaches 1 | Proved here, with the hypotheses |
 | `coefficientStoppingTime_of_le` | The coefficient stopping time conjecture holds for every number from 2 to 100,000 | Proved here |
 | `coefficientStoppingTime_of_isParadoxical_le_4614` | **If** no paradoxical sequence starts above 4,614, the coefficient stopping time conjecture holds | Proved here, with the hypothesis |
-| `coefficientStoppingTime_of_length_lt` | The coefficient stopping time conjecture holds for every number above 1 whose coefficient drops below 1 within 1,538 steps, however large the number | Proved here |
 
 #### Residue classes
 
@@ -124,7 +124,7 @@ are in the order of `Challenge.lean`.
 "Proved here" means that `lake comparator` accepts the theorem: the library proves exactly the
 statement in its list, with no axiom beyond `propext`, `Quot.sound` and `Classical.choice`. Each
 list has its own file of settings for that check (`comparator.json`, `comparator-analytic.json`,
-`comparator-heavy.json`).
+`comparator-heavy.json`, `comparator-range.json`).
 "Open" means nobody has a proof. "Known, not yet proved here" is for results that are in the
 literature or follow from a published argument and whose formal proof is still to be written;
 the statement is fixed in the list first.
@@ -132,16 +132,22 @@ the statement is fixed in the list first.
 None of the proved results is new mathematics. They are the first rungs, and they exercise the
 machinery that later rungs will rely on. The range in `reachesOne_of_le` is small next to computer
 searches, which have reached 2^71 (Bařina, 2025), but those searches are not machine-checked
-proofs; this one is a computation carried out inside Lean's kernel. It is also small next to
-what has been machine-checked elsewhere:
-[visvirial/collatz-conjecture-lean](https://github.com/visvirial/collatz-conjecture-lean) proves
-in Lean, by kernel computation, that every number below 2^40 reaches 1
-(`CollatzBig.Big40.reachesOne_below`, compiled outside that repository's continuous integration;
-the range below 7,281,311,744 is re-checked there and is also in LeanPool). The bound in
+proofs; this one is a computation carried out inside Lean's kernel. The fourth list extends it
+to every number below 7,281,311,744 (`reachesOne_of_lt`), by a kernel computation that takes
+hours to check; that computation is LeanPool's packed form of the sieve of
+[visvirial/collatz-conjecture-lean](https://github.com/visvirial/collatz-conjecture-lean),
+ported here. visvirial's repository states the same range with a certificate of its own, which
+by its README a GitHub workflow re-verifies from source, so this range has been machine-checked
+before; it also states the range below 2^40 (`CollatzBig.Big40.reachesOne_below`, compiled
+outside that repository's continuous integration). Both were read in source, not built or
+checked here. The bound in
 `cycle_length_ge` is what a classical argument (Crandall, 1978; Eliahou, 1993) gives from that
-small range alone. The published bounds are far larger, because they start from the far larger
-searches; the same repository machine-checks the bound of 27,869,189 steps from its range
-(`CollatzBig.Big40.cycle_length_ge`). Both were read in source, not built or checked here.
+small range alone; from the range of the fourth list the same argument gives 492,531 steps
+(`cycle_length_ge_492531`, LeanPool's and visvirial's proof, ported here). The published bounds
+are far larger, because they start from the far larger searches; visvirial's repository
+machine-checks the bound of 27,869,189 steps from its range up to 2^40
+(`CollatzBig.Big40.cycle_length_ge`, compiled outside its continuous integration). Both results
+on 2^40 were read in source, not built or checked here.
 
 ### Paradoxical sequences
 
@@ -262,22 +268,29 @@ paradoxical sequence starts above 4,614, implies it
 (`coefficientStoppingTime_of_isParadoxical_le_4614`).
 
 It is also machine-checked for every number, however large, whose coefficient drops below 1
-within 1,538 steps (`coefficientStoppingTime_of_length_lt`): for a number above 100,000, a
-trajectory that stayed at or above it would stay above 100,000, and the computation behind
-`cycle_length_ge` excludes that; below, it is `coefficientStoppingTime_of_le`.
-Terras (1976, p. 252) states the same for coefficient stopping times up to 2,592, from his range
-of 250,000 and a sharper bound; Garner (1981) up to 105,000, as Lagarias's annotated
-bibliography reports.
+within 301,993 steps: that is `coefficientStoppingTime_of_length_lt_301994` in the fourth list
+(below), LeanPool's and visvirial's proof (`CollatzBig.Ext.stops_at_coeff_stop`), ported here
+with no statement and no proof step changed. It rests on the range of the fourth list, on the
+kernel check behind `cycle_length_ge_492531` and on one of every number below 131,072. It replaced a statement of the first list for
+coefficient stopping times up to 1,538, the case that the range 100,000 gives (for a number above
+100,000, a trajectory that stayed at or above it would stay above 100,000, and the computation
+behind `cycle_length_ge` excludes that); the library keeps that one as a lemma
+(`coefficientStoppingTime_of_length_lt` in `Collatz/ParadoxShort.lean`). Terras (1976,
+p. 252) states the same for coefficient stopping times up to 2,592, from his range of 250,000 and
+a sharper bound; Garner (1981) below 105,000, as Lagarias's annotated bibliography reports; and
+Rozier and Terracol's Theorem 5.3, that no paradoxical sequence has from 93 to 301,993 steps, has
+the same limit as the fourth list's statement. Those are computations outside any proof
+assistant.
 
-Both statements are much weaker than what has been machine-checked elsewhere.
+The statements here are still weaker than what has been machine-checked elsewhere.
 visvirial/collatz-conjecture-lean proves in Lean, by kernel computation, that every n ≥ 2 falls
 below itself by step j whenever 3^q < 2^j with j < 17,087,915
-(`CollatzBig.Big40.stops_at_coeff_stop`, compiled outside its continuous integration; the form
-with j < 301,994, `CollatzBig.Ext.stops_at_coeff_stop`, is re-checked there and is also in
-LeanPool). Either form contains both statements here, the first because the coefficient of every
-number up to 100,000 drops below 1 within 135 steps. R. Stephan's rwst/lean-code derives
-Corollary 5.4 of Rozier and Terracol, with the computations it rests on as cited axioms
-(`RT.cst_below`). Both were read in source, not built or checked here.
+(`CollatzBig.Big40.stops_at_coeff_stop`, from its range up to 2^40, which is compiled outside its
+continuous integration; read in source, not built or checked here). It contains both statements
+here, `coefficientStoppingTime_of_le` because the coefficient of every number up to 100,000 drops
+below 1 within 135 steps. R. Stephan's rwst/lean-code derives Corollary 5.4 of Rozier and
+Terracol, with the computations it rests on as cited axioms (`RT.cst_below`; read in source, not
+built or checked here).
 
 ### Residue classes that a trajectory must visit
 
@@ -494,9 +507,76 @@ and `cycle_min_le_poly`, which comes from a different method, is far better stil
 route is kept because it rests on a general theorem: the same library would serve for other
 pairs of numbers than 2 and 3.
 
+### The fourth list: a verified range that takes hours to check
+
+[`Challenge/Range.lean`](Challenge/Range.lean) is the fourth list. It imports only
+`Challenge.lean`, and its statements are in the terms of that file. Their proofs are in the
+`Range` library, which is not part of the default build and is not checked on every push,
+because the computation behind them takes hours to check.
+
+| Theorem | What it says | Rests on | Status |
+|---|---|---|---|
+| `reachesOne_of_lt` | Every positive number below 7,281,311,744 = 434·2^24 reaches 1 | LeanPool/lean-pool's packed form of the kernel-checked sieve of visvirial/collatz-conjecture-lean, vendored in `Sieve/` and `SieveFull/` | Proved here |
+| `cycle_length_ge_492531` | A cycle through a number above 4 has at least 492,531 steps, counting every halving and every 3n + 1 step (at least 190,537 of them 3n + 1 steps) | The range above and a kernel check of 190,537 cases, LeanPool's and visvirial's proof, vendored in `SieveExt/`; Mathlib's real logarithm | Proved here |
+| `coefficientStoppingTime_of_length_lt_301994` | The coefficient stopping time conjecture holds for every number above 1 whose coefficient drops below 1 within 301,993 steps, however large the number | The range above, the kernel check of the cycle bound and one of every number below 131,072, LeanPool's and visvirial's proof, vendored in `SieveExt/` | Proved here |
+
+It extends `reachesOne_of_le` of the first list about 72,800-fold, with the same kind of proof:
+a computation inside Lean's kernel (`decide +kernel`), so no compiler is trusted and no axiom is
+added. The sieve shows that every number from 2 to the bound falls below itself within 1,000
+steps of the shortcut map. It refines the residue classes modulo 2^10 down to classes modulo
+2^24, closes a class as soon as a test of the affine map along its orbit shows that all its
+members fall, and runs each of the 286,581 classes that remain for its 434 members below the
+bound at once, as the lanes of one large number. The soundness of the checker is proved, and the
+rest follows by induction on the number. [`Range/VerifiedRange.lean`](Range/VerifiedRange.lean)
+translates the result to the definitions of `Challenge.lean`.
+
+The other two statements are the rest of LeanPool's final file (`CollatzBig.Ext.cycle_length_ge` and
+`CollatzBig.Ext.stops_at_coeff_stop`, adapted from visvirial's repository, which states both),
+ported here, not proved anew; [`Range/Cycles.lean`](Range/Cycles.lean) translates them.
+`cycle_length_ge_492531` is the first list's `cycle_length_ge` with this range in place of 100,000:
+a cycle that avoids 1, 2, 4 stays at or above N = 7,281,311,744, so with K steps 3n + 1 and L
+halvings it needs 3^K < 2^L and 2^L·N^K ≤ (3N + 1)^K, and a kernel check of every K below 190,537
+shows that no L satisfies both. `coefficientStoppingTime_of_length_lt_301994` replaced the first
+list's statement for coefficient stopping times up to 1,538; it adds a kernel check that every
+number from 2 to 131,071 falls below itself at its coefficient stopping time. Both are weaker than
+what visvirial's repository states from its range up to 2^40, compiled outside its continuous
+integration: cycles of at least 27,869,189 steps (Eliahou's bound of 1993) and the coefficient
+stopping time conjecture for coefficient stopping times up to 17,087,914 (read in source, not built
+or checked here). Upstream's proof of the cycle bound compares the two sides with small numbers by
+Mathlib's bound log 2 > 0.6931471803, so the proofs of these two statements import Mathlib's real
+logarithm, about 2,000 Mathlib modules (the range alone uses 79); the list itself still imports only
+`Challenge.lean`. The new files compile in under a minute, but the larger import closure costs
+`lake comparator` about 2,000 seconds more with Lean's kernel.
+
+Compiling the certificate takes about 1.3 processor-hours, with up to 3.3 GB of memory per
+compile job. `lake comparator` then replays the list in about 1.75 hours with Lean's kernel
+(1.2 to 1.5 hours for the range alone). With every bundled checker the range alone took 5.2
+hours in one measured run on a machine with 32 threads: Lean's kernel in its strict mode 1.5
+hours, lean4lean 1.9, nanoda 0.3, con-leche and con-ron six minutes each (con-leche with up to
+4.9 GB of memory), and Lean's kernel again 1.3. The two added statements add to that; the
+checkers other than Lean's kernel were not timed on them separately. To check it yourself:
+
+```sh
+LEAN_NUM_THREADS=4 lake build Range     # four compile jobs at once, about 14 GB: 20 to 40 minutes
+lake comparator --config comparator-range.json              # Lean's kernel: about 1.75 hours
+lake comparator --paranoid --config comparator-range.json   # every bundled checker: see above
+```
+
+Lake runs as many compile jobs as Lean's thread pool has threads, which `LEAN_NUM_THREADS` sets.
+`scripts/verify.sh --range` runs every other check, then the build and the last of these
+commands. The GitHub workflow runs the build and the first comparator command only when it is
+started by hand with the box "range" ticked.
+
+It is not the largest range that has been checked in a proof assistant, nor the first check of
+this one: visvirial's own repository re-verifies this range in a GitHub workflow and states a
+kernel-checked range up to 2^40, and
+[jtauber/collatz](https://github.com/jtauber/collatz) one up to 2^38 for the shortcut map;
+neither was built or checked here. Computer searches outside proof assistants have reached 2^71
+(Bařina, 2025). The two other rows of this list are the only ones that use this range so far.
+
 ### Built on other people's work
 
-The aim is to build on what exists, not to redo it. So far five outside developments are used:
+The aim is to build on what exists, not to redo it. So far six outside developments are used:
 
 - [`Numlogic/`](Numlogic/) is a port of the Collatz core of
   [smangano/numlogic](https://github.com/smangano/numlogic), taken at the commit where that
@@ -538,6 +618,27 @@ The aim is to build on what exists, not to redo it. So far five outside developm
   passed through all the bundled kernels, and its whole library uses only the three standard
   axioms. [`Matveev/SHA256SUMS`](Matveev/SHA256SUMS) lists the checksum of every file, so the
   copy can be compared with the original. Only the `Heavy` library imports it.
+- [`Sieve/`](Sieve/) and [`SieveFull/`](SieveFull/) are a port of the verified-range sieve of
+  [LeanPool/lean-pool](https://github.com/LeanPool/lean-pool) (Apache-2.0), which adapted it from
+  [visvirial/collatz-conjecture-lean](https://github.com/visvirial/collatz-conjecture-lean) (MIT)
+  and redistributes it under Apache-2.0. The definitions and the arguments carry Vis Virial's
+  header; the packed checker, its soundness proof and the certificates carry that of the Lean Pool
+  contributors. `Sieve/` holds the 14 files of the checker and its soundness proof that the range
+  needs. Their namespace `Collatz` became `LeanPool.Collatz`, so that nothing of theirs lands in
+  this repository's namespace, and the Mathlib tactics in their proofs were replaced by core ones.
+  `SieveFull/` holds the certificate, regenerated with upstream's own planner and emitter into 397
+  files (332 replay files, 64 assembly files and their root) instead of upstream's 2,526, so that
+  each compile job stays under 3.3 GB. [`Sieve/PORTING.txt`](Sieve/PORTING.txt) lists every change,
+  and [`Sieve/NOTICES.txt`](Sieve/NOTICES.txt) carries the licenses and notices. No statement was
+  changed, except that the three range theorems of the ported `Certificate/VerifiedRange.lean` take
+  the certificate as a hypothesis; `SieveFull/VerifiedRange.lean` states them again as upstream has
+  them, so upstream's final theorem keeps its statement. [`SieveExt/`](SieveExt/) is a second port
+  from the same commit: the cycle-length bound and the coefficient stopping time result of
+  upstream's final file, the parts of eight upstream files they need, and upstream's own two small
+  generated certificates (98 files), with no statement and no proof step changed; the namespace was
+  renamed in the same way, the imports were narrowed, and the declarations outside the proofs were
+  left out (`Sieve/PORTING.txt`, section "Second port"). Only the `Range` library imports these
+  three folders, for the fourth list.
 
 The library also proves two things that are not on the ladder:
 
@@ -562,12 +663,14 @@ lake comparator                # every proved statement matches, uses only the s
 lake comparator --paranoid     # the same, also through the independent checkers bundled with Lean
 lake comparator --paranoid --config comparator-analytic.json   # the second list of statements
 lake comparator --paranoid --config comparator-heavy.json      # the third list (builds the large dependency)
+lake comparator --paranoid --config comparator-range.json      # the fourth list (hours: see above)
 lake check                     # the whole library: axioms and kernel
 python3 scripts/check_ladder.py  # the files around the proofs are consistent
 ```
 
-`scripts/verify.sh` runs all of these except the third list, and a warning-free build, in one
-command; `scripts/verify.sh --heavy` adds the third list.
+`scripts/verify.sh` runs all of these except the third and fourth lists, and a warning-free
+build, in one command; `scripts/verify.sh --heavy` adds the third list, and
+`scripts/verify.sh --range` the fourth (7 hours or more).
 
 ### What the comparator cannot check, and what is done about it
 
@@ -597,7 +700,7 @@ What remains is reading: `Challenge.lean` is short and self-contained so that it
 The proofs are written with Claude, Anthropic's AI model, directed by the maintainer. Nothing
 counts as proved because a model or a person says so: a row moves to "Proved here" only when the
 comparator accepts it, and `scripts/verify.sh` is run in full before a change to the ladder is
-published (with `--heavy` when the third list is touched).
+published (with `--heavy` when the third list is touched, and `--range` when the fourth is).
 
 ## Layout
 
@@ -610,16 +713,22 @@ published (with `--heavy` when the third list is touched).
 | `Challenge/Heavy.lean` | Statements whose proofs need a large outside development. Imports the first two lists. |
 | `comparator-heavy.json` | The same for the third list |
 | `Heavy/` | The proofs of the third list (`Heavy.lean` imports them all); not in the default build |
+| `Challenge/Range.lean` | The statements whose proofs rest on the verified range, whose check takes hours. Imports `Challenge.lean` only. |
+| `comparator-range.json` | The same for the fourth list |
+| `Range/` | The proofs of the fourth list (`Range.lean` imports them all); not in the default build |
 | `Collatz/` | The proofs (`Collatz.lean` imports them all) |
 | `Numlogic/` | Vendored: the Collatz core of smangano/numlogic (CC0), ported to this Lean version |
 | `RT/` | Vendored: one file of rwst/lean-code (CC0), the approximation lemma of Rozier and Terracol, ported to this Lean version |
 | `Terras/` | Vendored: 15 files of rwst/lean-code (CC0, four of them Apache-2.0), Terras's density theorem, ported to this Lean version |
 | `CollatzMCycles/` | Vendored: hamsade-google/collatz-mcycles-lean (Apache-2.0), ported to this Lean version; built only for the third list |
 | `Matveev/` | Vendored, unchanged: the library of jcobosmeta/lean-matveev-theorem (Apache-2.0); built only for the third list |
+| `Sieve/` | Vendored: the verified-range sieve of LeanPool/lean-pool (Apache-2.0; adapted from visvirial/collatz-conjecture-lean, MIT), ported to this Lean version; built only for the fourth list |
+| `SieveFull/` | Vendored: the certificate of that sieve below 434·2^24, 397 generated files and one ported file; built only for the fourth list |
+| `SieveExt/` | Vendored: the cycle-length bound and the coefficient stopping time result of the same port, 8 ported files and upstream's 98 generated certificate files; built only for the fourth list |
 | `scripts/check_ladder.py` | Consistency checks that need no Lean build |
 | `scripts/check_traps.py`, `scripts/TrapScan.lean`, `scripts/traps_reviewed.txt` | The scan for silent default values and for properties without a witness, and its answers |
 | `scripts/verify.sh` | Every check in one command |
-| `.github/workflows/ci.yml` | The checks of the first two lists as a GitHub workflow, run on every push and pull request |
+| `.github/workflows/ci.yml` | The checks of the first two lists as a GitHub workflow, run on every push and pull request; the fourth list when the workflow is started by hand |
 
 ## References
 

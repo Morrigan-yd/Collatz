@@ -57,5 +57,32 @@ Matveev/ and Matveev.lean
     NOTICE file. Its statement list, its documentation and its own build configuration are not
     included.
 
+Sieve/, Sieve.lean, SieveFull/, SieveFull.lean, SieveExt/ and SieveExt.lean
+    A port to Lean v4.37.1 of the verified-range sieve of the project LeanPool/Collatz of
+    LeanPool/lean-pool (https://github.com/LeanPool/lean-pool) at commit
+    9e920d20d226f1d22524ca7d2be1dd89416fb9cd (2026-12-31), licensed under the Apache License,
+    Version 2.0. LeanPool adapted that project from visvirial/collatz-conjecture-lean
+    (https://github.com/visvirial/collatz-conjecture-lean) at commit
+    3c1111c48a069f8b1278d4834d6a1bde261660b1, which is licensed under the MIT License, and
+    redistributes it under the Apache License, Version 2.0, as the MIT License permits. The per-file
+    headers name Vis Virial (the definitions and the arguments: residues, descent, cycles, stopping
+    times) and the Lean Pool contributors (the packed checker, its soundness proof, the interval
+    lemmas and all generated certificates); the three files with the final theorems name both as
+    authors. Sieve/NOTICES.txt reproduces LeanPool's license, the parts of its NOTICE file that
+    concern this project, and the MIT copyright line and permission notice of the original
+    repository; they apply to all six paths. Sieve/ holds 14 ported files. Each keeps its upstream
+    header and says in the line after it that it was modified; the changes are listed in
+    Sieve/PORTING.txt. No statement was changed, except that the three range theorems of
+    Sieve/Certificate/VerifiedRange.lean take the certificate as a hypothesis; the file
+    SieveFull/VerifiedRange.lean states them again as upstream has them. SieveFull/ holds the
+    certificate: 397 files that the port generated with upstream's own planner and emitter, as their
+    headers say, and that one ported file with the final theorems. SieveExt/ holds a second port
+    from the same commit: the parts of eight upstream files that the cycle-length bound and the
+    coefficient stopping time result need, and 98 certificate files that upstream generated and
+    checked in (Certificate/Coefficient and Certificate/Cycle). Each keeps its upstream header and
+    says in the line after it that it was modified; no statement and no proof step was changed
+    beyond the renamed namespace, and the changes are listed in Sieve/PORTING.txt, section "Second
+    port". Sieve.lean, SieveFull.lean and SieveExt.lean are root files written here.
+
 When code from another project is copied in, the copied file keeps its original notice and the
 project is listed above with its license.

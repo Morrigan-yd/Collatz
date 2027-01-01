@@ -43,8 +43,7 @@
     "Collatz.shortIter_le_of_le",
     "Collatz.iter_le_of_le",
     "Collatz.isParadoxical_exists_le_of_length_lt",
-    "Collatz.isParadoxical_le_of_length_lt",
-    "Collatz.coefficientStoppingTime_of_length_lt"
+    "Collatz.isParadoxical_le_of_length_lt"
   ],
   "definition_names": [],
   "permitted_axioms": [

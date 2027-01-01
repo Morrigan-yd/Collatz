@@ -1,0 +1,409 @@
+PORTING NOTES: LeanPool/lean-pool, project LeanPool/Collatz, commit 9e920d20d226 -> Lean v4.37.1
+=================================================================================================
+
+Source: https://github.com/LeanPool/lean-pool at 9e920d20d226, directory LeanPool/Collatz/.
+LeanPool took that project from visvirial/collatz-conjecture-lean at
+3c1111c48a069f8b1278d4834d6a1bde261660b1 (MIT) and redistributes it under Apache-2.0
+(NOTICES.txt). LeanPool's NOTICE says the project was imported; its record of the project
+(LeanPool/Collatz/formalization.yaml) calls the relationship `adapts`, and some of its files
+(PackedOrbit, BoundedSieve, their soundness proofs, Certificate/Interval and the generated
+certificates) carry the header of the Lean Pool contributors, the others that of Vis Virial
+(the final file VerifiedRange names both as authors). Original toolchain:
+leanprover/lean4:v4.37.0, Mathlib v4.37.0 (b19a33db). Target: leanprover/lean4:v4.37.1,
+Mathlib v4.37.1 (58f6e1ab).
+
+What this repository contains. These notes were written for the port, which was made and measured
+in a separate working copy, and they describe everything in it. This repository contains only
+the part that the verified range needs:
+  - Sieve/: the 14 ported files Defs, PackedOrbit, BoundedSieve, Basic, Descent, Residue,
+    Kernel, Terras, NatCycles, CoeffStop, PackedOrbitSound, BoundedSieveSound,
+    Certificate/Interval and Certificate/VerifiedRange (library `Sieve`), with a root file
+    Sieve.lean written here;
+  - SieveFull/: the generated certificate and SieveFull/VerifiedRange.lean (S4 below; library
+    `SieveFull`), with a root file SieveFull.lean written here.
+  - SieveExt/: the second port, the cycle bounds and the coefficient stopping time (section
+    "Second port" at the end; library `SieveExt`), with a root file SieveExt.lean written here.
+Not included: the planner and the emitter (Certificate/ReplayPlan.lean,
+Certificate/ReplayGenerator.lean), tools/SampleGen.lean and its input data/partition.tsv, the
+generated samples (S1), every measurement file (S2, S3, S5), and the port's scripts
+(tools/*, check_statements.py), which the notes below refer to: they are in the port's working
+copy only, not in this repository. None of them is needed to check the certificate: Lean's
+kernel checks every generated theorem, and the final statement is compared with the one in
+Challenge/Range.lean. The library options are set per library in lakefile.toml
+(N6: `relaxedAutoImplicit = false`, `maxSynthPendingDepth = 3`, and Lean's default
+`autoImplicit`), and SieveFull is compiled with `--threads=1`.
+
+Every ported file starts with the original header (copyright, license, authors) unchanged, then
+one added line "-- Ported to Lean v4.37.1 from LeanPool/lean-pool at 9e920d20 (file <path>);
+changes are listed in PORTING.txt." The first pass was mechanical (tools/port_mechanical.py);
+the hand edits below followed. check_statements.py verifies that no declaration header changed
+except as listed here (V1).
+
+Changes common to all files
+---------------------------
+N1. Namespace. The original root namespace `Collatz` is renamed `LeanPool.Collatz`
+    (`Collatz.Packed` -> `LeanPool.Collatz.Packed`, `Collatz.Certificate[.Replay|.Regenerate]` ->
+    `LeanPool.Collatz.Certificate[...]`), on `namespace`/`end`/`open` lines and in qualified names
+    in code (ReplayPlan: `Collatz.next`, `Collatz.kstepT`, `Collatz.orbitPrefix`), never in
+    comments. Why: this repository's library uses the namespace `Collatz` (its own
+    `Collatz.step`, `Collatz.ReachesOne`), and nothing of the port may land there.
+    `CollatzBig.Ext` (the namespace of VerifiedRange) is kept. Every declaration keeps its
+    original short name.
+N2. Module names. `LeanPool.Collatz.X` -> `Sieve.X` (library `Sieve`). Module system kept as in
+    the originals (`module`, `public import`, `@[expose] public section` or `public section`
+    exactly where the originals have them; `private` kept).
+N3. Mathlib. The originals import Mathlib in 9 of the ported files (Basic: GroupWithZero.Nat,
+    Data.Nat.Basic, Logic.Function.Iterate, Tactic.SplitIfs; Descent: BigOperators...Finset.Basic,
+    Mathlib.Tactic; Terras: Analysis.SpecialFunctions.Log.Basic, ...Pow.Real, Data.Nat.ModEq,
+    Topology.Algebra.Order.Field; PackedOrbitSound: Data.Nat.Bitwise; and, through imports, the
+    p-adics). The port keeps exactly one Mathlib import, `Mathlib.Logic.Function.Iterate`, in
+    Sieve/Basic.lean. It is needed because the statements themselves use `Nat.iterate` (notation
+    `f^[n]`) and the notation `ℕ`, both defined in Mathlib, not in core: `ReachesOne`, `Descends`,
+    `oddCount`, `iterate_affine`, `kstepT_descends_of_boundedSieve`, ... A core-only port would
+    have to define its own `Nat.iterate`, which (a) changes the statements and (b) makes any file
+    that imports both this port and Mathlib fail with "already declared". That import pulls in
+    79 Mathlib modules (mostly tactic infrastructure), 28 Batteries, 42 ImportGraph, 14 Qq.
+    Everything that the kernel evaluates (Defs, PackedOrbit, BoundedSieve, the generated shards)
+    and the planner/generator (ReplayPlan, ReplayGenerator) import nothing beyond core.
+N4. Import graph untangled. Kernel imported Cycle (and through it Mathlib-heavy files); it now
+    imports Residue, which is all it uses (`descends_of_cert`). Terras, NatCycles and CoeffStop
+    are ported partially (see below), so the chain is
+      Defs, PackedOrbit -> BoundedSieve                                   (core only)
+      Defs -> Basic -> Descent -> Residue -> Kernel -> Terras -> NatCycles -> CoeffStop
+      CoeffStop, PackedOrbit -> PackedOrbitSound
+      BoundedSieve, PackedOrbitSound -> BoundedSieveSound
+      BoundedSieve, Kernel -> Certificate/Interval; BoundedSieveSound, Descent -> VerifiedRange
+N5. Replacements of Mathlib tactics and lemmas, all inside proofs (no statement changes):
+      `ring` -> `grind` (core) for the polynomial identities; `omega` where the identity is linear
+        (NatCycles); `positivity` (for `0 < 2 ^ k`) -> `Nat.two_pow_pos _`, and for `2 ^ k ≠ 0`
+        -> `Nat.pos_iff_ne_zero.mp (Nat.two_pow_pos _)`;
+      `norm_num` -> `decide` (closed numeric goals) or `simp [laneBase]` (lane bounds);
+      `split_ifs` -> `split` (Basic, Residue, CoeffStop); where `split_ifs at h` also closed the
+        `false = true` branch silently, the port closes it with `absurd h Bool.false_ne_true`;
+      `set x := e with h` -> `obtain ⟨x, h⟩ : ∃ x, e = x := ⟨_, rfl⟩` (Kernel); as `x` is then
+        no longer definitionally `e`, `descends_of_cert hc rfl` became `descends_of_cert hc hr`
+        and two `rw`/`▸` steps use `hr`, `hm`;
+      `by_contra` -> `Nat.pos_of_ne_zero fun this => ?_` (BoundedSieveSound);
+      `Nat.find`/`Nat.find_spec`/`Nat.find_min` (Mathlib) in `kstepT_lt_of_step_lt` -> a local
+        `have hex : ∀ j', ∃ i0, i0 + oddCount i0 n ≤ j' ∧ j' < (i0 + 1) + oddCount (i0 + 1) n`
+        proved by induction on j'; it yields the same `i0`-bounds `hlo`, `hi0` that the original
+        derived from minimality; the rest of the proof is unchanged; `classical` dropped;
+      `Nat.strong_induction_on` -> `Nat.strongRecOn` (Descent);
+      `le_rfl` -> `Nat.le_refl _`; `le_trans` -> `Nat.le_trans`; `le_max_left/right` ->
+        `Nat.le_max_left/right`; `max_le_max_left _ h` -> `by omega`; `x.trans y` (LE/LT) ->
+        `Nat.le_trans`/`Nat.lt_trans`; `h.le` -> `Nat.le_of_lt h`; `two_pos` -> `Nat.two_pos`;
+        `mul_comm`, `mul_assoc`, `mul_zero`, `zero_add`, `add_zero`, `mul_one`, `one_mul`,
+        `pow_succ`, `pow_zero`, `pow_one`, `pow_add`, `mul_eq_zero` -> the `Nat.` lemmas of the
+        same statement; `simpa [mul_comm] using h` -> `by rw [Nat.mul_comm]; exact h`.
+N6. Options. LeanPool's lakefile sets `relaxedAutoImplicit = false`, `maxSynthPendingDepth = 3`,
+    `warningAsError = true`, `weak.linter.mathlibStandardSet = true`, `pp.unicode.fun = true`.
+    The port's lakefile sets the first two; `warningAsError` is replaced by building with
+    `lake build --wfail`; the Mathlib linter set is not loaded (it is not available without
+    importing Mathlib's linters and it does not affect what is proved); `pp.unicode.fun` only
+    affects printing.
+
+File by file
+------------
+Sieve/Defs.lean            <- LeanPool/Collatz/Defs.lean: N1, N2 only. Whole file.
+Sieve/PackedOrbit.lean     <- LeanPool/Collatz/PackedOrbit.lean: N1, N2 only. Whole file.
+Sieve/BoundedSieve.lean    <- LeanPool/Collatz/BoundedSieve.lean: N1, N2 only. Whole file
+    (`certifiesClass`, `orbitPrefix`, `checkAfterPrefix`, `boundedSieve`,
+    `boundedSieve_of_children`, `Replay.*` incl. `checkSieve` and `checkSieve_sound`, and the
+    scoped instance `instDecidableBoundedReplay`).
+Sieve/Basic.lean           <- LeanPool/Collatz/Basic.lean: N1-N3, N5 (`split_ifs` -> `split` in
+    `step_pos`). Whole file.
+Sieve/Descent.lean         <- LeanPool/Collatz/Descent.lean: N1, N2, N3 (its two Mathlib imports
+    dropped), N5 (`Nat.strongRecOn`, `le_rfl`, `norm_num` -> `decide`). Whole file.
+Sieve/Residue.lean         <- LeanPool/Collatz/Residue.lean: N1, N2, N5 (`step_affine`:
+    `split_ifs`, `ring`, `norm_num`; `certAux_spec`: `split_ifs`; `positivity` twice). Whole file.
+Sieve/Kernel.lean          <- LeanPool/Collatz/Kernel.lean: N1, N2, N4 (imports Residue instead
+    of Cycle), N5 (`norm_num`, `le_rfl`, `positivity`, `set`, `mul_comm`/`mul_zero`/`zero_add`).
+    Whole file.
+Sieve/Terras.lean          <- LeanPool/Collatz/Terras.lean: N1, N2, N3 (four Mathlib analysis
+    imports dropped; `open Finset` dropped since nothing ported uses it), N5 (`ring`, `two_pos`).
+    PARTIAL: kept `kstepT_of_even`, `kstepT_of_odd`, `oddCount`, `oddCount_succ`, `oddCount_le`,
+    `iterate_affine` (the original first 6 declarations, in order, text unchanged apart from N5).
+    Left out (19): `parity_affine` ... `almost_all_descend` (parity bijection, density 0 via real
+    analysis) - not used by the sieve chain.
+Sieve/NatCycles.lean       <- LeanPool/Collatz/NatCycles.lean: N1, N2, N4 (imports Terras instead
+    of Periodic), N5 (`ring` -> `omega`). PARTIAL: kept `kstepT_iterate_eq_step` only (the first
+    declaration). Left out (7): `card_odds_eq_sum`, `card_odds_kstepT`, `card_evens_kstepT`,
+    `isCycle_of_kstepT_periodic`, `kstepT_period_ge`, `natCast_periodic_ge_of`,
+    `natCast_periodic_ge` - cycle counting and 2-adic statements, which need Finset, `IsCycle`
+    (Cycle.lean) and ℤ_[2] (TwoAdic.lean).
+Sieve/CoeffStop.lean       <- LeanPool/Collatz/CoeffStop.lean: N1, N2, N4 (imports NatCycles only,
+    instead of CoeffStopDefs, StoppingTime, NatCycles, CycleBound; `open Finset` dropped), N5.
+    PARTIAL: kept the section "Bounded descent from the residue verification" whole:
+    `kdesc_spec_T`, `certAux_spec_bounded`, `kstepT_lt_of_step_lt`, `kstepT_descends_of_class`,
+    `kstepT_descends_of_checked_residue`, `kstepT_descends_of_resCheck`. Left out (6): the
+    sections "The kernel check" (`cstRun_spec`, `cstCheck_spec`), "No descent forces the cycle
+    inequality" (`pow_two_le_of_no_descent`, `pow_two_le_mono`, `no_descent_contra`) and
+    "Combining the three ranges" (`cst_of_tables`) - coefficient stopping time, not needed for
+    the range; they use `nlinarith` and the CycleBound/StoppingTime files.
+    One extra edit: in `kstepT_descends_of_resCheck` the argument `Nat.mod_lt _ (by positivity)`
+    became `Nat.mod_lt n (Nat.two_pow_pos _)`; with the placeholder `_` the unused-variable
+    linter flags `n` once the tactic block is gone, and `--wfail` makes that an error.
+Sieve/PackedOrbitSound.lean <- LeanPool/Collatz/PackedOrbitSound.lean: N1, N2, N3 (Data.Nat.Bitwise
+    dropped; the bitwise lemmas used, `Nat.and_two_pow_sub_one_eq_mod`, `Nat.and_mod_two_pow`,
+    `Nat.shiftRight_and_distrib`, `Nat.shiftRight_eq_div_pow`, `Nat.zero_shiftRight`, are core),
+    N5 (`ring` x2, `norm_num [laneBase]` x5, `positivity` x5, `mul_eq_zero`, `pow_add`, ...).
+    Whole file.
+Sieve/BoundedSieveSound.lean <- LeanPool/Collatz/BoundedSieveSound.lean: N1, N2, N5, plus one
+    elaboration fix: the call of `Packed.vectorCheck_sound` in `prefixCheck_sound` names the
+    implicit argument, `(g := start)`. In the original, `(start_bound q hq).trans (by decide)`
+    fixed `g := start` before `hvector` was unified; with `Nat.lt_trans` the unifier took
+    `g := fun i => 2 ^ level * i + residue` from `hvector` (definitionally the same), and the
+    later `rw [reconstruct]` (which rewrites `start q`) no longer matched. Whole file.
+Sieve/Certificate/Interval.lean <- LeanPool/Collatz/Certificate/Interval.lean: N1, N2 only.
+Sieve/Certificate/ReplayPlan.lean <- LeanPool/Collatz/Certificate/ReplayPlan.lean: N1, N2 only
+    (three qualified names, N1). Whole file. Running it (tools/SampleGen.lean `dump`) reproduces
+    upstream's partition exactly: the same 4,359 slices (level, residue) as the `theorem class_*`
+    declarations of the 2,461 checked-in Replay files (diff empty).
+Sieve/Certificate/ReplayGenerator.lean <- LeanPool/Collatz/Certificate/ReplayGenerator.lean:
+    N1, N2, and the emitted text: `modulePrefix` "LeanPool.Collatz.Certificate." ->
+    "Sieve.Certificate."; the emitted import "LeanPool.Collatz.BoundedSieve" ->
+    "Sieve.BoundedSieve"; the emitted namespace `Collatz.Certificate` ->
+    `LeanPool.Collatz.Certificate`; the emitted header gets one line, "-- Generated by the port of
+    LeanPool/lean-pool at 9e920d20 (generator ...ReplayGenerator.lean); changes are listed in
+    PORTING.txt." The module doc (usage instructions) is unchanged and still names upstream paths.
+    Not run in this port in that form (it emits the full set of 2,525 files; see S4 instead).
+Sieve/Certificate/VerifiedRange.lean <- LeanPool/Collatz/Certificate/VerifiedRange.lean: N1, N2.
+    V1 (the only statement change of the port): the full certificate
+    `Certificate.boundedDescentReplay : kallFrom (boundedSieve 434 1000 14 10) 0 1024 = true`
+    lives in `Certificate/Sieve.lean`, which imports all 2,525 generated files; they are not built
+    in the first pass. The three range theorems are therefore ported with that theorem as an
+    explicit hypothesis `(replay : kallFrom (boundedSieve 434 1000 14 10) 0 1024 = true)` and the
+    suffix `_of_replay` on their names: `bounded_descent_of_replay`, `descends_below_of_replay`,
+    `reachesOne_below_of_replay`. Undoing those two edits gives the original headers exactly
+    (check_statements.py checks this). Proofs: identical except `Certificate.boundedDescentReplay`
+    -> `replay`, the recursive uses of the renamed theorems, and `(by norm_num)` -> `(by decide)`.
+    With the full shard set, the originals are one line each, e.g.
+      theorem reachesOne_below := reachesOne_below_of_replay Certificate.boundedDescentReplay.
+    Imports: BoundedSieveSound and Descent instead of BoundedSieveSound, Certificate.Coefficient,
+    Certificate.Cycle, Certificate.Sieve. `open Finset` dropped. Left out (10): `pow_bound_small`,
+    `odds_card_ge`, `evens_card_ge`, `cycle_length_ge`, `kstepT_period_ge`,
+    `natCast_periodic_ge`, `pow_bound_large`, `oddExponent_lt_of_pow_bound`,
+    `stops_at_coeff_stop`, `stopsBy_iff_goodSet` (cycle bounds, coefficient stopping time,
+    2-adics: they need the Cycle/ and Coefficient/ certificates and Mathlib's Finset/p-adics).
+
+Not ported at all: PackedNatural.lean (the `decimalNat` macro, used only by the circuit
+certificates), Certificate/Sieve.lean and Certificate/Sieve/*.lean (replaced by the generated
+sample, below), and everything else under LeanPool/Collatz/.
+
+Generated files (the sample)
+----------------------------
+S1. tools/SampleGen.lean (header of ReplayGenerator.lean kept, plus a comment saying what was
+    adapted) is the emitter of ReplayGenerator.lean with two changes: (a) it emits only the slices
+    whose root `residue % 1024` is in a given list of sample roots, and (b) it groups either by
+    upstream's rule (at most 32 slices and 24,000 estimated operations per file; PERFILE = 0) or
+    exactly PERFILE slices per file. The replay declarations, the profiled level-17 subdivision
+    (`planReplay 4500`, `as_aux_lemma`), the join lemmas (`checkedSubtree`) and `singleton_*`
+    are emitted exactly as upstream's generator does (check_statements.py: every generated
+    declaration with an upstream name has the identical header; a text diff of a profiled file,
+    Replay0023, against upstream is empty after N1). The assembly of a sample differs from
+    upstream's `Assemble*`/`Sieve.lean`, because the sample roots are not one contiguous block:
+    adjacent sample roots are joined with `kallFrom_append` (`range_r_(r+2)`, upstream's name for
+    the same statement), and four new declarations state the sample result:
+      def sampleRoots : List ℕ
+      theorem sample_replay : sampleRoots.all (boundedSieve 434 1000 14 10) = true
+      theorem sample_bounded_descent (n : ℕ) (hn : 2 ≤ n) (hbound : n < 7281311744)
+          (hroot : n % 2 ^ 10 ∈ sampleRoots) : ∃ i, 1 ≤ i ∧ i ≤ 1000 ∧ kstepT^[i] n < n
+      theorem sample_descends (n : ℕ) (hn : 2 ≤ n) (hbound : n < 7281311744)
+          (hroot : n % 2 ^ 10 ∈ sampleRoots) : Descends n
+    They sit in the namespace `LeanPool.Collatz.Certificate.Sample.A` (resp. `.Sample.B`,
+    `SieveLayout.P20`, ...) so that several samples can be imported together.
+    The generated files carry the generator's header plus a "Generated by the port" line.
+S2. New files for measurement only (no upstream counterpart): tools/count_work.c (work counts of
+    `checkSieve` per slice), tools/measure.py, tools/analyze.py, tools/watch_run.sh,
+    tools/replay_batches.sh, SieveCheck/B.lean (imports the sample-B shards, for the external
+    checkers), and the layout copies SieveLayout/P2, P20, P100 (sample A regrouped by
+    `samplegen emit ... PERFILE`; library `SieveLayout`, built with `lean --threads=1`, not a
+    default target; P100 did not build on the measurement machine). tools/port_mechanical.py
+    is the mechanical first pass of the port.
+
+Comparator measurements and the full certificate (2026-12-31, second pass)
+---------------------------------------------------------------------------
+S3. Measurement files (no upstream counterpart; none is imported by the `Sieve` library):
+    lakefile.toml: three libraries added, none a default target: `SieveCmp` (globs SieveCmp.+,
+      `--threads=1`), `SieveFull` (globs SieveFull.+, `--threads=1`), `SieveFullCmp`.
+    tools/cmpgen.py writes comparator pairs over existing shards: SieveCmp/Challenge/<P>.lean
+      (statements `theorem SieveCmp.<P>.root_R : boundedSieve 434 1000 14 10 R = true := sorry`,
+      the challenge, which contains `sorry` by design), SieveCmp/Solution/<P>.lean (the same
+      theorems, proved by the join lemmas copied verbatim from the sample's Assemble file and the
+      sample's public shard theorems) and cmp/<P>.json. Pieces: R0, R47, R127, R447, R1023, G3
+      (447, 511, 871) over samples A/B; R127s over SieveCmp/S127.
+    SieveCmp/S127/*: root 127 re-emitted with `samplegen emit2 data/partition.tsv . SieveCmp.S127
+      0 4500 127` (every slice heavier than 4,500 subdivided, see S4).
+    SieveCmp/LaneProbe/L{8,32,128,434,1736,3472}.lean: a copy of Replay.checkSieve with the lane
+      count changed, for timing only; no soundness proof and no Collatz statement.
+    tools/cmp_watch.py (process-tree sampler with a memory cap), tools/cmp_table.py (per-phase
+      table), tools/cmp_export.sh (exports a solution exactly as `lake comparator` does),
+      tools/battery1.sh, tools/count_work2.c (count_work.c with leaf level and lane count as
+      parameters). Raw results: data/cmp/.
+S4. The full certificate SieveFull/ (398 files: 397 generated, one hand-written):
+    tools/SampleGen.lean gained `samplegen full SLICES OUTPUT PREFIX BUDGET SPLIT` (upstream's
+      `Regenerate.run`: `writeReplays`, `writeAssembly` (16 roots per file, 64 files),
+      `joinRanges`, `singleton`, the top `boundedDescentReplay`, copied with the module prefix as
+      a parameter) and `emit2`. Two upstream constants became parameters:
+      (a) the file budget: at most BUDGET estimated operations per replay file and no slice cap
+          (upstream: 24,000 and 32 slices). Chosen: 140,000, so a single-threaded `lean` process
+          stays under ~4 GB (0.4 GB + 21.5-24.4 KB per packed step, as measured for the port);
+      (b) the subdivision: every slice heavier than SPLIT is cut by upstream's own planner
+          (`planReplay SPLIT`) into private witnesses `class_A_B.subclass_L_R` joined under
+          `as_aux_lemma`, exactly the form upstream uses for its 83 profiled level-17 classes
+          (which keep budget 4,500). Chosen: 4,500 (upstream's own budget). Why: every checker
+          keeps a declaration's whole evaluation in memory until the declaration is done, and
+          con-leche checks 32 declarations at once (on a machine with 32 threads).
+      The planner calls run as parallel tasks (`Task.spawn`); the output does not depend on it.
+    Generated with `LEAN_NUM_THREADS=16 .lake/build/bin/samplegen full data/partition.tsv .
+      SieveFull 140000 4500` (153 s): 332 replay files (4,359 slices, 3,284 of them subdivided,
+      16,760 `decide +kernel` theorems), SieveFull/Assemble00..63.lean, SieveFull/Sieve.lean
+      (`LeanPool.Collatz.Certificate.boundedDescentReplay`, statement identical to upstream's),
+      SieveFull/manifest.tsv. Module names: `SieveFull.ReplayNNNN`, `SieveFull.AssembleNN`,
+      `SieveFull.Sieve` instead of `LeanPool.Collatz.Certificate.Sieve.*`; namespace and
+      declaration names as upstream.
+    SieveFull/VerifiedRange.lean (hand-written): upstream's `bounded_descent`, `descends_below`,
+      `reachesOne_below` (namespace CollatzBig.Ext) with their original headers, each proved in
+      one line from the `_of_replay` form and `Certificate.boundedDescentReplay`.
+    SieveFullCmp/Challenge.lean + cmp/Full.json: the comparator challenge, upstream's
+      `reachesOne_below` statement with `sorry`, importing only Sieve.Basic.
+    check_statements.py extended (not weakened): SieveFull/VerifiedRange.lean is compared with
+      upstream's VerifiedRange.lean like the hand-ported files; SieveFull/**, SieveCmp/S127,
+      SieveCmp/Solution are compared with upstream's generated files (now including
+      Certificate/Sieve.lean); a declaration without an upstream counterpart passes only if it
+      is a subdivision witness whose header is exactly `private theorem class_A_B.subclass_L_R :
+      boundedSieve 434 1000 (24-L) L R = true` with A < L <= 24, R < 2^L, R % 2^A = B, or a
+      measurement theorem `root_R : boundedSieve 434 1000 14 10 R = true`. Planted faults (a
+      witness with R % 2^A != B, a class header with the wrong depth) are reported.
+S5. More measurement/adoption files: tools/blockgen.py (comparator pairs over runs of SieveFull
+    assembly blocks: SieveCmp/{Challenge,Solution}/F2, F63, F48 with `theorem SieveCmp.P.blocks :
+    kallFrom (boundedSieve 434 1000 14 10) LO LEN = true`, joined with `kallFrom_append` as
+    upstream's `joinRanges`); SieveBridge/Check.lean (library `SieveBridge`, not default): a
+    verbatim copy of this repository's `Collatz.step`/`iter`/`ReachesOne` and the rung
+    `Collatz.reachesOne_of_lt_7281311744 : 0 < n → n < 7281311744 → ReachesOne n` from
+    `CollatzBig.Ext.reachesOne_below` (axioms: propext, Classical.choice, Quot.sound). In this
+    repository the same bridge is Range/VerifiedRange.lean, and the rung is
+    `Collatz.reachesOne_of_lt`.
+
+Second port: cycle bounds and the coefficient stopping time (2026-12-31)
+========================================================================
+The rest of upstream's Certificate/VerifiedRange.lean except the 2-adic `natCast_periodic_ge`:
+`pow_bound_small`, `odds_card_ge`, `evens_card_ge`, `cycle_length_ge`, `kstepT_period_ge`,
+`pow_bound_large`, `oddExponent_lt_of_pow_bound`, `stops_at_coeff_stop`, `stopsBy_iff_goodSet`,
+with the library declarations and the two generated certificates they use. New library `SieveExt`
+(folder SieveExt/, module prefix `SieveExt`); namespaces as in the first port (`LeanPool.Collatz`,
+`LeanPool.Collatz.Certificate`, `CollatzBig.Ext`). Nothing of the first port was edited: the
+files of Sieve/ and SieveFull/ are byte-identical to those of the first port, so the range
+certificate was not rebuilt (`lake build --no-build SieveFull.VerifiedRange`: "All targets
+up-to-date").
+
+What this repository contains of it: SieveExt/, the 8 hand-ported files and the 98 certificate
+files of C4 (library `SieveExt`, with the options of `Sieve`, N6), with a root file SieveExt.lean
+written here. The translation to this repository's definitions is Range/Cycles.lean, which is not
+part of the port. Not included: the test and measurement files of C5 and the tools of C1.
+
+C0. Work copy. The second port was made in a copy of the first port's working copy, without its
+    measurement data and experiment folders (not imported by SieveFull); the range certificate
+    was reused there without a rebuild. Its library `SieveExt` had the package options of that
+    copy, which are the ones of `Sieve` here.
+C1. Mechanical pass: tools/port_ext.py = tools/port_mechanical.py (notice line, N1, N2) plus one
+    module mapping: imports of the modules this port adds (CoeffStopDefs, Cycle, CycleBound,
+    StoppingTime, Certificate.Coefficient[.ReplayNNN], Certificate.Cycle[.ReplayNNN]) become
+    `SieveExt.X`; the others stay `Sieve.X`. Partial files were then cut with tools/slice_port.py
+    (keeps whole line ranges byte for byte). The notice line is the first port's:
+    "-- Ported to Lean v4.37.1 from LeanPool/lean-pool at 9e920d20 (file <path>); changes are
+    listed in PORTING.txt."
+C2. No proof step and no statement changed. check_statements.py rule 4a compares the whole text
+    (header and proof, comments removed) of all 44 hand-ported declarations with the original
+    after N1: all identical. The toolchain step v4.37.0 -> v4.37.1 forced no edit. The only
+    edits are imports (C3) and the omission of declarations outside the closure.
+C3. Imports (the upstream import graph is tangled: Kernel imports Cycle, Cycle imports Main,
+    Descent imports all of Mathlib.Tactic, NatCycles imports the 2-adic Periodic, CoeffStop imports
+    StoppingTime -> Korec -> Terras with real analysis). Untangled as in N4:
+      SieveExt/Cycle.lean: upstream's two imports (Algebra.BigOperators.Group.Finset.Basic,
+        Algebra.Order.BigOperators.Group.Finset) kept; `LeanPool.Collatz.Main` -> `Sieve.Basic`
+        (only `step`, `iterate_pos`, `ReachesOne.of_iterate` are used); added the Mathlib files
+        that upstream had through `Mathlib.Tactic` and Main's chain: Algebra.BigOperators.Group.
+        Finset.Piecewise (`prod_ite`), Algebra.Order.BigOperators.GroupWithZero.Finset (`prod_pos`,
+        `prod_le_prod₀`, `prod_lt_prod_of_nonempty₀`), Tactic.Linarith, Tactic.Positivity,
+        Tactic.Ring, Tactic.Set, Tactic.SplitIfs.
+      SieveExt/CycleBound.lean: upstream's imports (Analysis.Complex.ExponentialBounds, Kernel ->
+        Sieve.Kernel) plus SieveExt.Cycle (upstream had it through Kernel).
+      SieveExt/Terras.lean: Tactic.Ring and Sieve.Terras instead of the four analysis imports and
+        Kernel; `open Finset` dropped (unused by the kept part).
+      SieveExt/NatCycles.lean: Tactic.Ring, Sieve.NatCycles, SieveExt.Cycle instead of Periodic.
+      SieveExt/StoppingTime.lean: Order.Interval.Finset.Nat (`Icc`), Tactic.Positivity,
+        Tactic.Ring, SieveExt.Terras instead of Korec.
+      SieveExt/CoeffStop.lean: upstream's four imports, mapped (SieveExt.CoeffStopDefs,
+        SieveExt.StoppingTime, SieveExt.NatCycles, SieveExt.CycleBound).
+      SieveExt/VerifiedRange.lean: SieveFull.VerifiedRange (which has `bounded_descent` and
+        `reachesOne_below` with their upstream headers), SieveExt.Certificate.Coefficient,
+        SieveExt.Certificate.Cycle, SieveExt.CoeffStop, SieveExt.NatCycles, SieveExt.StoppingTime
+        instead of BoundedSieveSound, Certificate.Coefficient, Certificate.Cycle,
+        Certificate.Sieve (upstream reached CoeffStop, NatCycles, StoppingTime through
+        BoundedSieveSound -> PackedOrbitSound -> CoeffStop).
+C4. File by file (upstream path under LeanPool/Collatz/):
+    SieveExt/CoeffStopDefs.lean <- CoeffStopDefs.lean: N1, N2 only. Whole file (`cstRun`,
+      `cstCheck`; core only).
+    SieveExt/Terras.lean <- Terras.lean: PARTIAL, `parity_affine`, `oddCount_affine` (the 7th and
+      8th declarations; the first six are in Sieve/Terras.lean). Left out: the 17 density
+      declarations `three_pow_mod_two` ... `almost_all_descend`.
+    SieveExt/Cycle.lean <- Cycle.lean: PARTIAL, the first 11 declarations `IsCycle`, `evens`,
+      `odds`, `card_evens_add_card_odds`, `prod_shift`, `step_mul`, `cycle_identity`,
+      `odds_nonempty`, `three_pow_lt_two_pow`, `two_pow_le`, `not_reachesOne_iterate`. Left out
+      (7): `reachesOne_lt_1024`, `evens_le_two_mul`, `noCycleExponents`, `noCycleExponents_1024`,
+      and the weak bounds `odds_card_ge` (41), `evens_card_ge` (65), `cycle_length_ge` (106);
+      `reachesOne_lt_1024` needs Verify.lean, the others are not used by VerifiedRange.
+    SieveExt/CycleBound.lean <- CycleBound.lean: N1, N2, C3. Whole file (`lower_conv`,
+      `upper_conv`, `lower_exp`, `upper_exp`, `odds_card_ge_of_check2`).
+    SieveExt/NatCycles.lean <- NatCycles.lean: PARTIAL, declarations 2-6 (`card_odds_eq_sum`,
+      `card_odds_kstepT`, `card_evens_kstepT`, `isCycle_of_kstepT_periodic`, `kstepT_period_ge`;
+      the first, `kstepT_iterate_eq_step`, is in Sieve/NatCycles.lean). Left out:
+      `natCast_periodic_ge_of`, `natCast_periodic_ge` (2-adic).
+    SieveExt/StoppingTime.lean <- StoppingTime.lean: PARTIAL, `goodSet`, `iterate_lower`,
+      `oddCount_mod`, `stopsBy_imp`. Left out (7): `goodSet_card_one..four`, `imp_stopsBy` (needs
+      Korec.lean), `card_filter_mod_ge`, `density_stopsBy`.
+    SieveExt/CoeffStop.lean <- CoeffStop.lean: PARTIAL, the three sections the first port left out:
+      "The kernel check" (`cstRun_spec`, `cstCheck_spec`), "No descent forces the cycle
+      inequality" (`pow_two_le_of_no_descent`, `pow_two_le_mono`, `no_descent_contra`), "Combining
+      the three ranges" (`cst_of_tables`). The section "Bounded descent from the residue
+      verification" is in Sieve/CoeffStop.lean (with the first port's N5 edits); the two files
+      together hold all 12 declarations of the original.
+    SieveExt/VerifiedRange.lean <- Certificate/VerifiedRange.lean: PARTIAL, the 9 declarations
+      listed above, N1 (`Collatz.kstepT_period_ge` in the proof of `kstepT_period_ge` ->
+      `LeanPool.Collatz.kstepT_period_ge`), C3. The other three are SieveFull/VerifiedRange.lean's.
+      Left out: `natCast_periodic_ge` (`TwoAdic.T` on `ℤ_[2]`; it would pull in TwoAdic.lean,
+      Periodic.lean, Lagarias.lean and Mathlib's p-adic integers).
+    SieveExt/Certificate/Coefficient.lean, Coefficient/Replay000..063.lean,
+    SieveExt/Certificate/Cycle.lean, Cycle/Replay000..031.lean <- the same paths under
+      Certificate/: upstream's checked-in generated files (98), N1, N2 only; not regenerated (all
+      98 build in 35 s CPU, largest 0.5 s). check_statements.py rule 4b: each file equals the
+      original after the mechanical pass, and the file lists are upstream's.
+    Not ported: Verify.lean, Main.lean, Korec.lean, Lagarias.lean, TwoAdic.lean, Periodic.lean
+      (none is in the closure of the nine theorems once untangled).
+C5. Test and measurement files of the working copy (no upstream counterpart; not imported by
+    SieveExt, and not included here):
+    - a verbatim copy of this repository's Collatz/Defs.lean at commit 2d4d9535, and the bridge
+      of the two statements to it, `Collatz.cycle_length_ge_492531` and
+      `Collatz.coefficientStoppingTime_of_length_lt_301994` (the second with the core power
+      instance spelled out, as in Collatz/ParadoxShort.lean). In this repository the same bridge
+      is Range/Cycles.lean;
+    - the comparator pair for the two statements (challenge = the Defs copy plus the two
+      statements with `sorry`, importing nothing), accepted with Lean's kernel in 6,415 s;
+    - a power-instance test: one statement `3 ^ shortOdd j n < 2 ^ j -> ...` with a challenge
+      importing nothing and a solution under SieveExt.CycleBound (Mathlib). Written plainly it
+      was rejected ("statement does not match"); with the core instance spelled out it was
+      accepted;
+    - an axiom audit: [propext, Classical.choice, Quot.sound] for the nine theorems, the two
+      certificates, `upper_exp` and the two bridged statements;
+    - tools/ImportCount.lean (Mathlib modules in the import closure: 79 for the range,
+      about 700 for the Finset parts, 2,007 with CycleBound), tools/port_ext.py,
+      tools/slice_port.py;
+    - check_statements.py rule 4 (4a whole-text comparison of the 44 hand-ported declarations
+      with the originals after N1, 4b the 98 certificate files against upstream after the
+      mechanical pass, 4c coverage of the split upstream files with a reason for every left-out
+      declaration): 0 differences; four planted faults all reported;
+    - an adoption-layout test: this repository's Challenge.lean, Collatz/Defs.lean,
+      Range.lean, Range/VerifiedRange.lean, SieveFull.lean and Challenge/Range.lean with the two
+      statements added and Range/Cycles.lean; `lake comparator` on the three statements of the
+      fourth list accepted them with Lean's kernel in 6,322 s.

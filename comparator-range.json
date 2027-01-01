@@ -1,0 +1,15 @@
+{
+  "challenge_module": "Challenge.Range",
+  "solution_module": "Range",
+  "theorem_names": [
+    "Collatz.reachesOne_of_lt",
+    "Collatz.cycle_length_ge_492531",
+    "Collatz.coefficientStoppingTime_of_length_lt_301994"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

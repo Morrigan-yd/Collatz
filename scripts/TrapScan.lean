@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Lean
 import Challenge.Heavy
+import Challenge.Range
 
 /-!
 # A scan of the statement lists for values that Lean fills in silently
@@ -15,8 +16,9 @@ and so on. A statement can be proved exactly as written and still not say what i
 because one of these default values did the work.
 
 This file is a tool, not part of any library. It walks the elaborated statements and definitions
-of the three lists (`Challenge`, `Challenge.Analytic`, `Challenge.Heavy`), so it sees types: `-`
-on real numbers is not reported, `-` on natural numbers is. It prints one line per finding.
+of the four lists (`Challenge`, `Challenge.Analytic`, `Challenge.Heavy`, `Challenge.Range`), so
+it sees types: `-` on real numbers is not reported, `-` on natural numbers is. It prints one line
+per finding.
 `scripts/check_traps.py` runs it and requires that every finding is answered in
 `scripts/traps_reviewed.txt`.
 
@@ -32,7 +34,7 @@ open Lean Meta
 namespace TrapScan
 
 /-- The modules whose declarations are scanned. -/
-def scanned : List Name := [`Challenge, `Challenge.Analytic, `Challenge.Heavy]
+def scanned : List Name := [`Challenge, `Challenge.Analytic, `Challenge.Heavy, `Challenge.Range]
 
 /-- Further declarations to scan, by name (the self-test of `check_traps.py` fills this in). -/
 def extraNames : List Name := []

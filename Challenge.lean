@@ -550,31 +550,6 @@ theorem isParadoxical_le_of_length_lt (n j : Nat) (hj : j < 1539) (h : IsParadox
     n ≤ 785412368 := by
   sorry
 
-/-- The coefficient stopping time conjecture holds for every number `n > 1` whose coefficient
-drops below 1 within 1538 steps: wherever `3 ^ q < 2 ^ j` with `j < 1539`, the trajectory has
-fallen below `n` by step `j`. There is no bound on `n`. Up to `10 ^ 5` this is
-`coefficientStoppingTime_of_le`; above, a trajectory that stayed at or above `n` for `j` steps
-would stay above `10 ^ 5`, and the argument of `isParadoxical_exists_le_of_length_lt` needs
-`j ≥ 1539`.
-
-Terras (1976, p. 252) states this for coefficient stopping times up to 2592, from an exact bound
-on the remainder (his Corollary 2.8 and the jump values of his Table C) and the conjecture up to
-250,000, which he derived from a direct check up to 868 and the same table. From the range
-`10 ^ 5` his bound gives the same 1538 as the cruder one used here; from his range the one used
-here would still give 1538, and it needs a range up to 330,749 to reach 2592. Garner (1981)
-extends it to coefficient stopping times below 105,000, as Lagarias's annotated bibliography
-(2003) reports. Those are computations outside any proof assistant.
-
-The same statement for every coefficient stopping time below 301,994, not only below 1539, is
-proved in Lean by kernel computation in visvirial/collatz-conjecture-lean and in LeanPool
-(`CollatzBig.Ext.stops_at_coeff_stop`, with `j < 301994`; re-checked by visvirial's continuous
-integration). visvirial also proves it for every `j < 17087915` from a verification up to
-`2 ^ 40` compiled outside its continuous integration (`CollatzBig.Big40.stops_at_coeff_stop`).
-Both were read in source, not built or checked here. -/
-theorem coefficientStoppingTime_of_length_lt (n j : Nat) (hn : 1 < n) (hj : j < 1539)
-    (h : 3 ^ shortOdd j n < 2 ^ j) : ∃ i, i ≤ j ∧ shortIter i n < n := by
-  sorry
-
 /-! ## Known, not yet proved here -/
 
 -- Nothing is registered in this part at present.

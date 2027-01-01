@@ -10,6 +10,14 @@
 #   scripts/verify.sh --heavy   everything, and then the `Heavy` library: its build (the first
 #                               one compiles the vendored Matveev library, a quarter of an hour
 #                               on a large machine) and its comparator check
+#   scripts/verify.sh --range   everything, and then the fourth list: the `Range` library's build
+#                               (the first one compiles the vendored certificate, about 1.3
+#                               processor-hours: 20 to 40 minutes with four jobs) and its
+#                               comparator check with every bundled checker (the range alone took
+#                               5.2 hours in one measured run; the whole list takes longer). Run
+#                               it overnight. The build
+#                               runs at most four jobs at once, fewer if memory is short (each
+#                               job takes up to 3.3 GB); RANGE_JOBS=n sets the number.
 #
 # The two lake checkers build inside a bubblewrap sandbox, so the full run needs Linux with
 # `bwrap` installed and unprivileged user namespaces allowed.
@@ -22,11 +30,13 @@ cd "$(dirname "$0")/.."
 
 quick=0
 heavy=0
+range=0
 case "${1:-}" in
   "") ;;
   --quick) quick=1 ;;
   --heavy) heavy=1 ;;
-  *) echo "usage: scripts/verify.sh [--quick | --heavy]" >&2; exit 2 ;;
+  --range) range=1 ;;
+  *) echo "usage: scripts/verify.sh [--quick | --heavy | --range]" >&2; exit 2 ;;
 esac
 
 step() { printf '\n== %s\n' "$1"; }
@@ -41,7 +51,7 @@ step "lake build (fails on any warning, so on any sorry)"
 lake build --wfail
 
 step "The challenge files compile (every theorem in them ends in sorry by design)"
-lake build Challenge Challenge.Analytic Challenge.Heavy > /dev/null
+lake build Challenge Challenge.Analytic Challenge.Heavy Challenge.Range > /dev/null
 echo "ok"
 
 step "Trap check: the scanner finds the traps planted in its fixture"
@@ -90,6 +100,27 @@ if [ "$heavy" -eq 1 ]; then
   step "lake comparator --paranoid, the third list of statements (Challenge/Heavy.lean)"
   lake comparator --paranoid --config comparator-heavy.json
   what="verified, heavy included"
+fi
+
+if [ "$range" -eq 1 ]; then
+  # Lake runs as many jobs as Lean's thread pool has threads. Each job of the certificate takes
+  # up to 3.3 GB, so the number is at most 4 and at most one per 4 GB of available memory.
+  jobs="${RANGE_JOBS:-}"
+  if [ -z "$jobs" ]; then
+    available_kb=$(awk '/^MemAvailable:/ { print $2 }' /proc/meminfo)
+    jobs=$(( available_kb / (4 * 1024 * 1024) ))
+    cpus=$(nproc)
+    [ "$jobs" -gt 4 ] && jobs=4
+    [ "$jobs" -gt "$cpus" ] && jobs=$cpus
+    [ "$jobs" -lt 1 ] && jobs=1
+  fi
+  step "lake build Range, $jobs jobs at once (the first build compiles the certificate: about 1.3 processor-hours)"
+  LEAN_NUM_THREADS="$jobs" lake build --wfail Range
+  echo "ok"
+
+  step "lake comparator --paranoid, the fourth list of statements (Challenge/Range.lean; several hours)"
+  lake comparator --paranoid --config comparator-range.json
+  what="verified, range included"
 fi
 
 commit=$(git rev-parse --short HEAD 2> /dev/null || echo "no-git")

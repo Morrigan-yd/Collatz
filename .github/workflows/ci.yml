@@ -6,7 +6,7 @@ name: ci
 # be started by hand ("Run workflow"). scripts/verify.sh on the maintainer's machine remains the
 # check made before anything is pushed.
 #
-# Three jobs.
+# Three jobs run every time, and a fourth only when asked for.
 #   ladder  The repository checks that need no build (scripts/check_ladder.py), after a self-test
 #           that plants faults and requires the checks to catch them.
 #   build   Compiles the library and fails on any warning; compiles the challenge file.
@@ -15,12 +15,24 @@ name: ci
 #           statement in Challenge.lean, uses only the permitted axioms, and is accepted by Lean's
 #           kernel and by the independent checkers bundled with Lean) and `lake check` (the whole
 #           library uses only the standard axioms and replays through the kernel).
+#   range   Only when the workflow is started by hand with the box "range" ticked: the fourth list
+#           (Challenge/Range.lean). It compiles the vendored certificate in SieveFull/ (about 1.3
+#           processor-hours) and runs `lake comparator --config comparator-range.json` with
+#           Lean's own kernel (about 1.75 hours on a fast machine; expect three to four hours here).
+#           The bundled checkers of `--paranoid` took 5.2 hours for the range alone on a fast
+#           machine; with the build that is past the 6-hour limit of a hosted runner, so they are
+#           run with `scripts/verify.sh --range` instead.
 
 on:
   push:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      range:
+        description: "Also check the fourth list (Challenge/Range.lean): four to five hours"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -84,7 +96,7 @@ jobs:
 
       # Not part of the default build: every theorem in them ends in `sorry` by design.
       - name: The challenge files compile
-        run: lake build Challenge Challenge.Analytic Challenge.Heavy
+        run: lake build Challenge Challenge.Analytic Challenge.Heavy Challenge.Range
 
       # Values that Lean fills in silently (0 for a negative difference of natural numbers, 0 for
       # a division by zero, and so on) must each be answered, and every property the lists define
@@ -137,3 +149,46 @@ jobs:
 
       - name: lake check
         run: lake check
+
+  range:
+    if: github.event_name == 'workflow_dispatch' && inputs.range
+    runs-on: ubuntu-24.04
+    # A hosted runner has 4 cores, 16 GB of memory and 6 hours per job.
+    timeout-minutes: 340
+    env:
+      MATHLIB_CACHE_DIR: ${{ github.workspace }}/.mathlib-cache
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Cache Mathlib build archives
+        uses: actions/cache@v6
+        with:
+          path: .mathlib-cache
+          key: mathlib-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
+
+      - name: Install Lean
+        uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          use-mathlib-cache: false
+          use-github-cache: false
+          build: false
+          test: false
+          lint: false
+
+      - name: Install bubblewrap
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
+      - name: Fetch the Mathlib build cache
+        run: lake exe cache get
+
+      # Lake runs as many jobs as Lean's thread pool has threads; each job of the certificate takes
+      # up to 3.3 GB, so three fit in the runner's 16 GB.
+      - name: lake build Range (compiles the certificate; fails on any warning)
+        run: LEAN_NUM_THREADS=3 lake build --wfail Range
+
+      - name: lake comparator, the fourth list of statements (Lean's kernel)
+        run: lake comparator --config comparator-range.json

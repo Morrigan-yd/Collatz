@@ -25,11 +25,14 @@ same two numbers 1539 and 971 come out. Here the floor is the verified range. Co
 * `isParadoxical_le_of_length_lt`: so it starts at or below 785,412,368, the highest point of the
   trajectories from the range (`Collatz/Excursion.lean`);
 * `coefficientStoppingTime_of_length_lt`: the coefficient stopping time conjecture holds for
-  every `n` whose coefficient drops below 1 within 1538 steps.
+  every `n` whose coefficient drops below 1 within 1538 steps. This is a library lemma, no longer
+  a statement of the first list: the fourth list (`Challenge/Range.lean`) has the statement for
+  coefficient stopping times below 301,994, `coefficientStoppingTime_of_length_lt_301994`, which
+  replaced it.
 
 This file imports Mathlib through `Collatz/CycleLength.lean`, so the powers at the top level of
 `coefficientStoppingTime_of_length_lt` are written with the instance of Lean's core library
-spelled out, as `Challenge.lean` reads them.
+spelled out, as `Challenge.lean` reads them; the statement is the one the first list had.
 -/
 
 @[expose] public section
@@ -93,7 +96,12 @@ theorem isParadoxical_le_of_length_lt (n j : Nat) (hj : j < 1539) (h : IsParadox
 
 /-- The coefficient stopping time conjecture holds for every number `n > 1` whose coefficient
 drops below 1 within 1538 steps. Up to `10 ^ 5` this is `coefficientStoppingTime_of_le`; above,
-a trajectory that did not fall below `n` would stay above `10 ^ 5` and need `j ≥ 1539`. -/
+a trajectory that did not fall below `n` would stay above `10 ^ 5` and need `j ≥ 1539`.
+
+This is the case that the small range `10 ^ 5` of the first list gives. It was a statement of
+the first list until the fourth list's `coefficientStoppingTime_of_length_lt_301994`, the same
+statement for `j < 301994` proved from the range below `7281311744` (`Range/Cycles.lean`),
+replaced it; it is kept here as a lemma. -/
 theorem coefficientStoppingTime_of_length_lt (n j : Nat) (hn : 1 < n) (hj : j < 1539)
     (h : @HPow.hPow Nat Nat Nat (@instHPow Nat Nat (@instPowNat Nat instNatPowNat)) 3
         (shortOdd j n) <
