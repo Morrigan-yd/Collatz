@@ -1,7 +1,7 @@
 name: ci
 
 # The checks of scripts/verify.sh for the first two lists of statements, as a GitHub workflow
-# (the third list builds two large vendored libraries and is checked with
+# (the third list builds three large vendored libraries and is checked with
 # `scripts/verify.sh --heavy`). It runs on every push to main and on every pull request, and can
 # be started by hand ("Run workflow"). A run of scripts/verify.sh remains the check of record:
 # the README's verification record says which commit was checked how.

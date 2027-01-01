@@ -1,0 +1,36 @@
+name: Formalization review
+description: A statement that does not say what it claims, a proof problem, or a fault in the checks.
+title: "[Review] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The comparator proves that a statement is proved as written, not that it means what its description says. Reviews of that gap are among the most useful contributions.
+  - type: input
+    id: location
+    attributes:
+      label: File and declaration
+      description: For example Challenge.lean, theorem shortIter_growth_of_shortBursts_le; add the commit if it is not the latest.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong
+      description: What the statement, definition, proof, comment or check says, and what it should say.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: A counterexample, a Lean snippet, command output, or the passage of the source it contradicts.
+    validations:
+      required: true
+  - type: textarea
+    id: ai
+    attributes:
+      label: AI assistance
+      description: If AI tools were used, which ones and for what. AI-assisted work is welcome and is checked like everything else.
+    validations:
+      required: false

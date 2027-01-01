@@ -1,77 +1,109 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Morrigan-yd. All rights reserved.
 # Released under Apache 2.0 license as described in the file LICENSE.
-"""Generate `Heavy/FewBurstsRuns.lean`: the kernel runs of the search and of the length
-certificates behind `not_isParadoxical_of_shortBursts_le_two`.
+"""Generate `Heavy/FewBurstsRuns.lean`: the kernel runs behind
+`isParadoxical_and_shortBursts_le_three_iff` (the paradoxical sequences with at most three
+bursts).
 
-The functions below mirror the definitions of `Heavy/FewBurstsCheck.lean` (`nodeOk`, `child`,
-`survives`, `push`, `run`, `lowM`, `certOk`, `certRun`). The script only writes down the stacks
-between the runs; Lean's kernel checks every run, so a mistake here makes the build fail and
-cannot make it pass.
+The functions below mirror the definitions of `Heavy/FewBurstsCheck.lean` (`certOk`, `certRun`,
+`tailOk`, `tailRange`, `census`, `censusRange`). The script only chooses where the census is
+split into runs and checks, in exact integers, that every run will succeed; Lean's kernel checks
+every run itself, so a mistake here makes the build fail and cannot make it pass. The output
+does not depend on anything but this file.
 
 Usage: python3 scripts/gen_few_bursts.py Heavy/FewBurstsRuns.lean
 """
 import sys
-N = 1051451208
-DEPTH = 149
-# Sizes of the kernel runs. One of the independent checkers that `lake comparator --paranoid`
-# runs (lean4lean) gives up on a single declaration after a fixed amount of work: it rejected
-# search runs of 10,000 nodes and accepted one of 1,932, so the search runs are kept well below
-# that. The certificate runs are lighter per step.
-CHUNK = 2000        # nodes per search run
-CERT_CHUNK = 5000   # lengths per certificate run
-def sub(a, b): return a - b if a > b else 0
-def node_ok(nd):
-    k, p2, r, c, q, p3, b, l = nd
-    return p2 <= p3 or c < r or (r <= 2 and sub(c, r) < sub(p2, p3))
-def child(nd, bit):
-    k, p2, r, c, q, p3, b, l = nd
-    rr = r + bit * p2; cc = c + bit * p3; p = cc % 2
-    return (k + 1, 2 * p2, rr, (cc + p * (2 * cc + 1)) // 2, q + p, p3 + 2 * p * p3, b + p * sub(1, l), p)
-def survives(nd):
-    k, p2, r, c, q, p3, b, l = nd
-    return r < N and b <= 2 and c < N
-def push(nd, s): return [nd] + s if survives(nd) else s
-def run(f, s):
-    s = list(s); steps = 0
-    while f > 0:
-        if not s: return [], steps
-        nd = s[0]; s = s[1:]
-        if not node_ok(nd): return None, steps
-        if nd[0] < DEPTH:
-            s = push(child(nd, 0), push(child(nd, 1), s))
-        f -= 1; steps += 1
-    return s, steps
-root = (0, 1, 0, 0, 0, 1, 0, 0)
-S = [root]; stacks = [S]; total = 0
-while S:
-    S2, st = run(CHUNK, S)
-    assert S2 is not None, "a node failed"
-    total += st; stacks.append(S2); S = S2
-nchunks = len(stacks) - 1
-sys.stderr.write("search: %d nodes, %d chunks, max stack %d\n" % (total, nchunks, max(map(len, stacks))))
-# certificates
-def lowM(j): return sub(2 ** (25 * j // 320), 1)
-def cert_ok(j, q, p2, p3):
-    M = lowM(j)
-    if 1 <= q and 1 <= M and 2 * q <= 3 * M + 2 and 2 * q * p3 < 3 * M * sub(p2, p3): return True
-    if 1 <= M and j <= 400 and (3 * M + 1) ** q < p2 * M ** q: return True
-    if j <= 149 and (3 * 3343 + 1) ** q < p2 * 3343 ** q: return True
-    return False
-# The longest length that `isParadoxical_length_of_shortBursts_le` allows for R = 2; longer
+
+# The longest length that `isParadoxical_length_of_shortBursts_le` allows for R = 3; longer
 # sequences are excluded by `poly_lt` in `Heavy/FewBursts.lean`.
-JMAX = 1357
-starts = []
-p2 = 1; p3 = 1; q = 0
+JMAX = 3423
+# `certOk`: the second disjunct gives m + 1 < M1, so m <= M1 - 2.
+M1 = 551
+MMAX = 550          # the tail is checked for 3 <= m <= MMAX (at least M1 - 2)
+TAIL_BOUND = 19682  # `tailBound`
+TAIL_FUEL = 64
+CENSUS_FUEL = 40
+# One of the independent checkers that `lake comparator --paranoid` runs (lean4lean) gives up on
+# a single declaration after a fixed amount of work. A census run of about 25,000 steps passed
+# it in 3 seconds; the runs are kept at about half of that, as Lean's kernel costs about 90 µs per
+# step.
+CENSUS_STEPS = 12500
+
+
+def T(x):
+    return x // 2 if x % 2 == 0 else (3 * x + 1) // 2
+
+
+def sub(a, b):
+    return a - b if a > b else 0
+
+
+# The certificates, as `certRun` walks them.
+p2, p3, q = 1, 1, 0
 for j in range(1, JMAX + 1):
     p2 *= 2
-    while 3 * p3 < p2: p3 *= 3; q += 1
-    if (j - 1) % CERT_CHUNK == 0: starts.append((j, q))
-    assert p3 < p2 <= 3 * p3 and cert_ok(j, q, p2, p3), j
-sys.stderr.write("certificates: %d lengths ok, %d chunks\n" % (JMAX, len(starts)))
-def lit(s): return "[" + ", ".join("⟨%d, %d, %d, %d, %d, %d, %d, %d⟩" % nd for nd in s) + "]"
-out = []
-out.append('''/-
+    while 3 * p3 < p2:
+        p3 *= 3
+        q += 1
+    assert p3 < p2 <= 3 * p3
+    d = sub(p2, p3)
+    assert 4 * p2 < 2 ** (125 * j // 3584) * d or 4 * p2 < M1 * d, j
+assert M1 - 2 <= MMAX
+
+
+# The tail, as `tailOk m fuel m` walks it: one unit of fuel per term looked at.
+def tail_ok(m, fuel, y):
+    while fuel > 0:
+        if y < m:
+            return True
+        if y > TAIL_BOUND:
+            return False
+        fuel -= 1
+        y = T(y)
+    return False
+
+
+tail_terms = 0
+for m in range(3, MMAX + 1):
+    assert tail_ok(m, TAIL_FUEL, m), m
+    y, k = m, 1
+    while y >= m:
+        y, k = T(y), k + 1
+    tail_terms += k
+
+LISTED = {(7, 8), (9, 8), (18, 8), (19, 8), (25, 8)}
+
+
+# The census, as `census n fuel 0 n 1 1 0 0` walks it: the number of steps, or None if it fails.
+def census_steps(n, fuel):
+    j, x, p3, p2, b, l, k = 0, n, 1, 1, 0, 0, 0
+    while fuel > 0:
+        k += 1
+        if n <= x and p3 < p2 and (n, j) not in LISTED:
+            return None
+        b2 = b + (x % 2) * (1 - l)
+        if x <= 2 or b2 > 3:
+            return k
+        fuel -= 1
+        p3 = p3 if x % 2 == 0 else 3 * p3
+        p2, l, b, x, j = 2 * p2, x % 2, b2, T(x), j + 1
+    return None
+
+
+runs, lo, acc, total = [], 3, 0, 0
+for n in range(3, TAIL_BOUND + 1):
+    k = census_steps(n, CENSUS_FUEL)
+    assert k is not None, n
+    acc += k
+    if acc >= CENSUS_STEPS or n == TAIL_BOUND:
+        runs.append((lo, n - lo + 1, acc))
+        total += acc
+        lo, acc = n + 1, 0
+sys.stderr.write("certificates: %d lengths; tail: %d terms; census: %d steps in %d runs\n"
+                 % (JMAX, tail_terms, total, len(runs)))
+
+out = ['''/-
 Copyright (c) 2026 Morrigan-yd. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
@@ -80,13 +112,15 @@ module
 public import Heavy.FewBurstsCheck
 
 /-!
-# No paradoxical sequence has at most two bursts: the computations
+# Paradoxical sequences with at most three bursts: the computations
 
-The kernel runs of `Heavy/FewBurstsCheck.lean`, each of at most %s steps:
+The kernel runs of `Heavy/FewBurstsCheck.lean`:
 
-* %s: the certificates of the lengths 1 to %s;
-* `run_0` … `run_%d`: the depth-first search, %s nodes in all, in runs of %s nodes; each
-  run starts from the stack that the one before it left, and the last one empties it.
+* `certRun_0`: the certificates of the lengths 1 to %s;
+* `tailRange_0`: the trajectories of the least terms 3 to %d until they first fall below
+  themselves, %s terms;
+* `censusRange_0` … `censusRange_%d`: the census of the starts 3 to %s, %s steps in
+  all, in runs of about %s steps.
 
 This file is generated by `scripts/gen_few_bursts.py`, which mirrors the definitions of
 `Heavy/FewBurstsCheck.lean`; the kernel checks every run, so the script need not be trusted.
@@ -97,37 +131,29 @@ This file is generated by `scripts/gen_few_bursts.py`, which mirrors the definit
 namespace Collatz
 
 namespace FewBursts
-''' % ('{:,}'.format(max(CHUNK, CERT_CHUNK)),
-       '`certRun_0`' if len(starts) == 1 else '`certRun_0` … `certRun_%d`' % (len(starts) - 1),
-       '{:,}'.format(JMAX), nchunks - 1, '{:,}'.format(total),
-       '{:,}'.format(CHUNK)))
-for i, (j, q) in enumerate(starts):
-    f = min(CERT_CHUNK, JMAX - j + 1)
-    out.append("theorem certRun_%d : certRun %d %d %d (2 ^ %d) (3 ^ %d) = true := by\n  decide +kernel\n" % (i, f, j, q, j, q))
-for i in range(nchunks):
-    out.append("theorem run_%d :\n    run %d %s =\n      some %s := by\n  decide +kernel\n" % (i, CHUNK, lit(stacks[i]) if i > 0 else "[root]", lit(stacks[i + 1])))
-# combination
-chain = "fun _ => allCovered_nil"
-for i in reversed(range(nchunks)):
-    chain = "run_chain run_%d (%s)" % (i, chain) if i > 0 else "run_chain run_0 (%s) allValid_root" % chain
-out.append('''/-- The search covers the root: no paradoxical sequence of at most 149 steps with at most two
-bursts has all its terms below `searchBound`. -/
-theorem allCovered_root : AllCovered [root] :=
+
+theorem certRun_0 : certRun %d 1 0 (2 ^ 1) (3 ^ 0) = true := by
+  decide +kernel
+
+theorem tailRange_0 : tailRange %d 3 %d = true := by
+  decide +kernel
+''' % ('{:,}'.format(JMAX), MMAX, '{:,}'.format(tail_terms), len(runs) - 1,
+       '{:,}'.format(TAIL_BOUND), '{:,}'.format(total), '{:,}'.format(CENSUS_STEPS),
+       JMAX, TAIL_FUEL, MMAX - 2)]
+for i, (lo, c, steps) in enumerate(runs):
+    out.append("theorem censusRange_%d : censusRange %d %d %d = true := by\n  decide +kernel\n"
+               % (i, CENSUS_FUEL, lo, c))
+chain = "census_nil %d" % (TAIL_BOUND + 1)
+for i in reversed(range(len(runs))):
+    chain = "census_cons censusRange_%d (%s)" % (i, chain)
+out.append('''/-- The census covers every start from 3 to %s. -/
+theorem census_all : Census 3 %d :=
   %s
-''' % chain)
-cases = []
-for i, (j, q) in enumerate(starts):
-    f = min(CERT_CHUNK, JMAX - j + 1)
-    cases.append((i, j, j + f))
-body = ""
-for i, (ci, a, b) in enumerate(cases):
-    if i < len(cases) - 1:
-        body += "  rcases Nat.lt_or_ge j %d with h | h\n  · exact certRun_sound _ _ _ certRun_%d j (by omega) (by omega)\n" % (b, ci)
-    else:
-        body += "  exact certRun_sound _ _ _ certRun_%d j (by omega) (by omega)\n" % ci
+''' % ('{:,}'.format(TAIL_BOUND), TAIL_BOUND + 1, chain))
 out.append('''/-- Every length from 1 to %s has its certificate. -/
 theorem cert_all (j : ℕ) (h1 : 1 ≤ j) (h2 : j ≤ %d) :
-    ∃ qs, 3 ^ qs < 2 ^ j ∧ 2 ^ j ≤ 3 ^ (qs + 1) ∧ certOk j qs (2 ^ j) (3 ^ qs) = true := by
-%s''' % ('{:,}'.format(JMAX), JMAX, body))
+    ∃ qs, 3 ^ qs < 2 ^ j ∧ 2 ^ j ≤ 3 ^ (qs + 1) ∧ certOk j (2 ^ j) (3 ^ qs) = true :=
+  certRun_sound _ _ _ certRun_0 j h1 (by omega)
+''' % ('{:,}'.format(JMAX), JMAX))
 out.append("end FewBursts\n\nend Collatz\n")
 open(sys.argv[1], "w").write("\n".join(out))

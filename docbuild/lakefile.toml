@@ -1,0 +1,30 @@
+# The nested project that builds the HTML documentation of the four lists of statements with
+# doc-gen4, as doc-gen4's README recommends. It is used only by .github/workflows/docs.yml.
+# Build from this folder: `lake build CollatzDocs:docs`; the pages land in `.lake/build/doc/`.
+# doc-gen4 documents the roots and every module they import, so Mathlib's pages for the imported
+# part of Mathlib are generated as well; it cannot link to the public Mathlib documentation
+# instead.
+name = "docbuild"
+reservoir = false
+version = "0.1.0"
+# Shares the parent's downloaded packages, so Mathlib's build cache fetched there is used here.
+packagesDir = "../.lake/packages"
+
+# doc-gen4 at the tag of the parent's toolchain (v4.37.1), pinned by commit. When the toolchain
+# moves, set this to the commit of doc-gen4's tag of the same name; docs.yml checks that it is.
+# doc-gen4 comes first so that the parent's versions win for any dependency both have.
+[[require]]
+name = "doc-gen4"
+git = "https://github.com/leanprover/doc-gen4"
+rev = "86f2462bb9e6c2033861adecd18314e8e7ecd485"
+
+[[require]]
+name = "Collatz"
+path = "../"
+
+# One root that imports the four list files (Challenge.Heavy imports Challenge.Analytic, which
+# imports Challenge), so that doc-gen4 writes the whole site, its navigation and its search index
+# in one pass. The library `Collatz` is left out: it declares the same names as the lists, and
+# both cannot be loaded into one environment.
+[[lean_lib]]
+name = "CollatzDocs"

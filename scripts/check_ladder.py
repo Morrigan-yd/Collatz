@@ -19,7 +19,11 @@ files around them honest and runs in a second:
    carries the license header and is imported by its library's root file.
 5. Every theorem of "Proved here" is declared exactly once in the library, and no other
    challenge theorem is declared there.
-6. `README.md` mentions every challenge theorem, and it is the only tracked `.md` file.
+6. `README.md` mentions every challenge theorem. The tracked Markdown files are exactly those of
+   `TRACKED_MD` (`README.md`, `CONTRIBUTING.md`, `.github/pull_request_template.md`,
+   `docs/RESEARCH_MAP.md`): another `.md` file is refused, and so is a missing one of the list.
+   A file that Git would add (untracked and not ignored) counts as tracked, so a stray document
+   is caught before it is committed; `.gitignore` ignores every other `.md` file.
 7. Every file of the vendored libraries (`Numlogic/`, `RT/`, `Terras/`, `CollatzMCycles/`,
    `EvanOman/`, `Sieve/`, `SieveFull/`, `SieveExt/`) carries its provenance header, is a module
    and contains none of the words refused in 4. The root files of `Numlogic/`, `RT/`, `Terras/`,
@@ -267,6 +271,10 @@ ON_DEMAND = ["Heavy", "Range", "Sieve", "SieveFull", "SieveExt", "CollatzMCycles
 # A library that is vendored without any change: its files are checked against a checksum list
 # made from the upstream commit.
 UNMODIFIED = {"Matveev": "Matveev/SHA256SUMS"}
+# The only Markdown files the repository tracks. Notes, plans and reports stay out of it;
+# `.gitignore` ignores every other `.md` file, and check 6 refuses one that is tracked anyway.
+TRACKED_MD = ["README.md", "CONTRIBUTING.md", ".github/pull_request_template.md",
+              "docs/RESEARCH_MAP.md"]
 
 
 @lru_cache(maxsize=None)
@@ -536,9 +544,13 @@ def check(files: dict[str, str], tracked_md: list[str] | None) -> list[str]:
     for name in names:
         if f"`{name}`" not in readme:
             problems.append(f"README.md does not mention the theorem `{name}`")
-    extra = sorted(set(tracked_md or []) - {"README.md"})
-    if extra:
-        problems.append(f"README.md must be the only tracked .md file; also tracked: {extra}")
+    if tracked_md is not None:
+        extra = sorted(set(tracked_md) - set(TRACKED_MD))
+        if extra:
+            problems.append(f"tracked .md files outside the list TRACKED_MD: {extra}")
+        missing = [path for path in TRACKED_MD if path not in tracked_md]
+        if missing:
+            problems.append(f"files of the list TRACKED_MD that are not tracked: {missing}")
 
     # 7. The vendored libraries.
     for name, rule in VENDORED.items():
@@ -648,11 +660,13 @@ def read_repository() -> tuple[dict[str, str], list[str] | None]:
         with open(ROOT / path, encoding="utf-8", newline="") as handle:  # bytes as they are
             files[path] = handle.read()
     try:
+        # Tracked, or untracked and not ignored: what `git add` would take.
         out = subprocess.run(
-            ["git", "-C", str(ROOT), "ls-files", "*.md"],
+            ["git", "-C", str(ROOT), "ls-files", "-z", "--cached", "--others",
+             "--exclude-standard", "--", "*.md"],
             check=True, capture_output=True, text=True,
         ).stdout
-        tracked_md: list[str] | None = out.split()
+        tracked_md: list[str] | None = sorted(set(out.split("\0")) - {""})
     except (OSError, subprocess.CalledProcessError):
         tracked_md = None  # not a Git checkout (a source archive, say)
     return files, tracked_md
@@ -875,19 +889,28 @@ def self_test(files: dict[str, str]) -> tuple[list[str], int]:
             mutate("Challenge/Range.lean", "public import Challenge\n",
                    "public import Challenge\npublic import SieveExt\n"), "it may import only"),
     }
+    # Faults in the tracked Markdown files: each is the list of tracked files given to `check`.
+    md_faults = {
+        "a tracked .md file outside the list": (
+            TRACKED_MD + ["docs/PLAN.md"], "outside the list TRACKED_MD"),
+        "a file of the list that is not tracked": (
+            [path for path in TRACKED_MD if path != "docs/RESEARCH_MAP.md"],
+            "not tracked: ['docs/RESEARCH_MAP.md']"),
+    }
     failures = []
-    if check(files, ["README.md"]):
+    if check(files, TRACKED_MD):
         failures.append("self-test: the unmodified repository does not pass")
     for label, (mutant, expected) in faults.items():
-        report = check(mutant, ["README.md"])
+        report = check(mutant, TRACKED_MD)
         if not any(expected in problem for problem in report):
             failures.append(f"self-test: not caught: {label}")
-    if not any("only tracked .md" in p for p in check(files, ["README.md", "notes/PLAN.md"])):
-        failures.append("self-test: not caught: a second tracked .md file")
+    for label, (tracked, expected) in md_faults.items():
+        if not any(expected in problem for problem in check(files, tracked)):
+            failures.append(f"self-test: not caught: {label}")
     word_in_comment = mutate("Collatz/Basic.lean", "Core Lean only.", "Core Lean only, no sorry.")
-    if check(word_in_comment, ["README.md"]):
+    if check(word_in_comment, TRACKED_MD):
         failures.append("self-test: a forbidden word inside a comment was reported")
-    return failures, len(faults) + 1
+    return failures, len(faults) + len(md_faults)
 
 
 def main() -> int:

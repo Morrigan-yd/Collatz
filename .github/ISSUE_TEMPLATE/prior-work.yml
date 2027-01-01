@@ -1,0 +1,36 @@
+name: Prior work
+description: An earlier or stronger result, on paper or formalized, that the repository misses or under-credits.
+title: "[Prior work] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Credits in the doc comments and the README are corrected when earlier or stronger work turns up. Please give enough to find and check the source.
+  - type: textarea
+    id: source
+    attributes:
+      label: Source
+      description: Author, title, venue or repository, year; a link, and for code the commit and the license.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: The exact result
+      description: The theorem or declaration as it is stated there (number or name, and its hypotheses).
+    validations:
+      required: true
+  - type: textarea
+    id: affects
+    attributes:
+      label: Statement here that it affects
+      description: The theorem name(s) in the lists, and whether the result is earlier, stronger, equivalent or a counterexample.
+    validations:
+      required: true
+  - type: textarea
+    id: ai
+    attributes:
+      label: AI assistance
+      description: If AI tools were used, which ones and for what. AI-assisted work is welcome and is checked like everything else.
+    validations:
+      required: false

@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this repository, please cite it as below."
+title: "Collatz: a machine-checked ladder of results around the Collatz conjecture"
+abstract: "Statements around the Collatz conjecture in Lean 4 and Mathlib, with proofs checked by lake comparator --paranoid; the repository does not contain a proof of the Collatz conjecture."
+type: software
+authors:
+  - name: "Morrigan"
+repository-code: "https://github.com/Morrigan-yd/Collatz"
+license: Apache-2.0
+keywords:
+  - Collatz conjecture
+  - 3x + 1 problem
+  - Lean 4
+  - Mathlib
+  - formal verification
+  - paradoxical sequences

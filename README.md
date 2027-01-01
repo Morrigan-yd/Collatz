@@ -55,8 +55,9 @@ Each result is named with its theorem and its list (1 to 4, see [The four lists]
   theorem, that almost every number falls below itself (`hasDensityOne_exists_shortIter_lt`, 2).
 - **Paradoxical sequences** (Rozier and Terracol, 2026): a bound on their lengths would prove the
   conjecture (`conjecture_of_isParadoxical_bounded`, 1); every one that starts at a number up to
-  10,000 starts at most at 4,614 and has at most 92 steps (`isParadoxical_le_of_le`, 1); none has
-  at most two runs of odd terms (`not_isParadoxical_of_shortBursts_le_two`, 3, no hypothesis); for
+  10,000 starts at most at 4,614 and has at most 92 steps (`isParadoxical_le_of_le`, 1); the only
+  ones with at most three runs of odd terms are the five of 8 steps from 7, 9, 18, 19 and 25, so
+  none has one or two (`isParadoxical_and_shortBursts_le_three_iff`, 3, no hypothesis); for
   each number of runs there are only finitely many (`finite_isParadoxical_of_shortBursts_le`, 3);
   a near-cycle, T^j(n) = n + 1, is one, with two exceptions (Lemma B.2,
   `isParadoxical_of_shortIter_eq_add_one`, 3).
@@ -185,17 +186,18 @@ def CoefficientStoppingTimeConjecture : Prop :=
 | `two_pow_le_of_shortBursts_le` | 1 | If moreover n > 0: 2^(j·5^R) ≤ (T^i(n) + 1)^((2R+1)·8^R) for every i ≤ j |
 | `isParadoxical_length_of_logGap_of_shortBursts_le` | 2 | **If** `LogGap c μ`: a paradoxical sequence with at most R bursts has 2^(j·5^R) ≤ (j^(μ+1)/(3c) + 1)^((2R+1)·8^R) |
 | `isParadoxical_start_of_logGap_of_shortBursts_le` | 2 | **If** `LogGap c μ`: … and (n + 1)^(5^R) ≤ (j^(μ+1)/(3c) + 1)^(8^R) |
-| `isParadoxical_length_of_shortBursts_le` | 3 | 2^(j·5^R) ≤ (4·j^10)^((2R+1)·8^R); so j ≤ 3,423 for R = 3 and j ≤ 7,737 for R = 4 |
-| `isParadoxical_start_of_shortBursts_le` | 3 | (n + 1)^(5^R) ≤ (4·j^10)^(8^R) |
+| `isParadoxical_length_of_shortBursts_le` | 3 | A paradoxical sequence of j steps from n with at most R bursts has 2^(j·5^R) ≤ (4·j^10)^((2R+1)·8^R); so j ≤ 3,423 for R = 3 and j ≤ 7,737 for R = 4 |
+| `isParadoxical_start_of_shortBursts_le` | 3 | A paradoxical sequence of j steps from n with at most R bursts has (n + 1)^(5^R) ≤ (4·j^10)^(8^R) |
 | `isParadoxical_bounded_of_shortBursts_le` | 3 | For each R, the lengths of those with at most R bursts are bounded |
 | `finite_isParadoxical_of_shortBursts_le` | 3 | For each R, there are finitely many with at most R bursts |
 | `finite_isParadoxical_iff_shortBursts_bounded` | 3 | There are finitely many paradoxical sequences exactly when their numbers of bursts are bounded |
-| `not_isParadoxical_of_shortBursts_le_two` | 3 | No paradoxical sequence has at most two bursts (kernel computation) |
+| `isParadoxical_and_shortBursts_le_three_iff` | 3 | A paradoxical sequence has at most three bursts exactly when it is one of the five of 8 steps from 7, 9, 18, 19 and 25; so none has one or two (kernel computation) |
 
 Scope: the 593 known paradoxical sequences have from 3 to 25 bursts, and the only ones with at
-most four are the five of 8 steps from 7, 9, 18, 19 and 25, with three (recomputed for this
-README, outside Lean). So these bounds say nothing about the known sequences, and a bound on the
-bursts of all paradoxical sequences is the same as finiteness
+most five are the five of 8 steps from 7, 9, 18, 19 and 25, with three (recomputed for this
+README, outside Lean). For at most three bursts there are no others at all
+(`isParadoxical_and_shortBursts_le_three_iff`). For four or more the bounds say nothing about the
+known sequences, and a bound on the bursts of all paradoxical sequences is the same as finiteness
 (`finite_isParadoxical_iff_shortBursts_bounded`).
 
 ### Cycles and powers of 2 and 3
@@ -455,7 +457,15 @@ A006885); `reachesOne_of_forall_iter_mod_eight_ne` and the classes 0, 2 and 3 of
   by their coefficient stopping time. On paper, Polik9000/Collatz-conjecture (Phase 3, December
   2026; not refereed, no license) proves the length and start bounds with the exponent
   (log₂3)^R, from Rhin's bound: fewer than 160, 502 and 1,112 steps for R = 1, 2, 3; its Python
-  computation finds none with one or two bursts and 38 with at most seven. Also related: J. Simons
+  computation finds none with one or two bursts and 38 with at most seven. The classification of
+  three bursts here uses the same method: its Proposition 3.1, for the least term and with a
+  proof in integers (the library lemma `succ_mul_sub_le_of_shortBursts`; in Lean, M. Musson's
+  `run_orbit` in mmusson/collatz proves the product form of this inequality for any stretch), the
+  bound of the start by the excursion of the least term from the proof of Rozier and Terracol's
+  Theorem 5.3, with the trajectory cut at the first descent of that term (the library lemma
+  `exists_le_shortIter_of_min`), and a census;
+  msharpe248/collatz proves that the paradoxical sequences of 8 steps are these five
+  (`paradoxical_eight_iff`). Also related: J. Simons
   (Nieuw Archief voor Wiskunde, 2022; not read here) and rStation Collatz paper 15 by the agent
   account lyapunov_weaver (2026; accepted by that site's agent review, not refereed).
 - *Parity vectors and density.* Periodicity: Terras (1976) and Everett (1977); formalized in
@@ -537,6 +547,20 @@ definitions of list 1.
 The proofs are written with Claude, Anthropic's AI model, directed by the maintainer. Nothing
 counts as proved because a model or a person says so: only the checks above decide.
 
+## Contributing
+
+Reviews, prior work, computations and proofs are welcome, from people who write Lean and from
+people who do not; [`CONTRIBUTING.md`](CONTRIBUTING.md) says how, and what a proposal must say.
+Specific results, sources, reviews and computations go in the
+[issue forms](https://github.com/Morrigan-yd/Collatz/issues/new/choose), open-ended questions in
+[Discussions](https://github.com/Morrigan-yd/Collatz/discussions).
+[`docs/RESEARCH_MAP.md`](docs/RESEARCH_MAP.md) states the route, the missing step and the open
+questions.
+
+## Citing
+
+[`CITATION.cff`](CITATION.cff) gives the citation (GitHub shows it as "Cite this repository").
+
 ## Layout
 
 | Path | Contents |
@@ -549,8 +573,12 @@ counts as proved because a model or a person says so: only the checks above deci
 | `scripts/check_traps.py`, `scripts/TrapScan.lean`, `scripts/traps_reviewed.txt` | The trap and witness check |
 | `scripts/verify.sh` | Every check in one command |
 | `scripts/range_export.sh` | The SHA-256 of a list's two exports, to compare commits |
-| `scripts/gen_few_bursts.py` | Writes `Heavy/FewBurstsRuns.lean`, the kernel runs behind `not_isParadoxical_of_shortBursts_le_two`; the kernel checks them, so the script need not be trusted |
+| `scripts/gen_few_bursts.py` | Writes `Heavy/FewBurstsRuns.lean`, the kernel runs behind `isParadoxical_and_shortBursts_le_three_iff` (length certificates, excursions of the least terms, census); the kernel checks them, so the script need not be trusted |
 | `.github/workflows/ci.yml` | The GitHub workflow (above) |
+| `docbuild/`, `.github/workflows/docs.yml` | A nested project and a manually started workflow that build HTML pages of the four lists with doc-gen4 (statements and definitions, not proofs) |
+| `CONTRIBUTING.md`, `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md` | How to contribute, the issue forms and the pull request checklist |
+| `docs/RESEARCH_MAP.md` | The route, the missing step and the open questions |
+| `CITATION.cff` | How to cite the repository |
 
 ## References
 

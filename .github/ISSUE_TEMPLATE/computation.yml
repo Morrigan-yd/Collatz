@@ -1,0 +1,43 @@
+name: Computation
+description: A search, a rerun of the long checks, or any other computation with a result.
+title: "[Computation] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For a rerun of the checks, give the commit, the command (for example `scripts/verify.sh --range`) and the result. A computation outside Lean is evidence for a statement, not a proof of it.
+  - type: textarea
+    id: what
+    attributes:
+      label: What was computed
+      description: The quantity or property, with the definitions used (shortcut map or 3n + 1 map, how steps are counted).
+    validations:
+      required: true
+  - type: textarea
+    id: method
+    attributes:
+      label: Script or method
+      description: A link to the code or the code itself, the language, and exact or floating-point arithmetic. For a rerun, the commit and the command.
+    validations:
+      required: true
+  - type: input
+    id: range
+    attributes:
+      label: Range
+      description: For example "all n below 10^9" or "all patterns of at most 100 steps".
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Result
+      description: The result, the running time and the machine, and how it can be checked.
+    validations:
+      required: true
+  - type: textarea
+    id: ai
+    attributes:
+      label: AI assistance
+      description: If AI tools were used, which ones and for what. AI-assisted work is welcome and is checked like everything else.
+    validations:
+      required: false

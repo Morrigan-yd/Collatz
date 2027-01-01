@@ -1,10 +1,15 @@
-# Tracked: Lean sources, the challenge file and its comparator settings, scripts, CI and README.md.
+# Tracked: Lean sources, the challenge file and its comparator settings, scripts, CI, the
+# citation file and four Markdown files.
 # Not tracked: build output, downloads and working documents.
 
-# Working documents stay local: notes, plans, ledgers, idea cards, reports. README.md is the only
-# tracked Markdown file (scripts/check_ladder.py fails if another one is added).
+# Working documents stay local: notes, plans, ledgers, idea cards, reports. Markdown is ignored
+# except for the four files below, the list TRACKED_MD of scripts/check_ladder.py, which fails if
+# another .md file is tracked or one of these is missing.
 *.md
 !/README.md
+!/CONTRIBUTING.md
+!/.github/pull_request_template.md
+!/docs/RESEARCH_MAP.md
 /notes/
 
 # Other people's repositories, cloned and built here to audit them before anything is adopted
@@ -12,6 +17,8 @@
 
 # Lean and Lake: build output and downloaded dependencies
 /.lake/
+/docbuild/.lake/
+/docbuild/lake-manifest.json
 /.mathlib-cache/
 *.olean
 *.ilean

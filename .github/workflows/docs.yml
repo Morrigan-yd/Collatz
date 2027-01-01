@@ -1,0 +1,158 @@
+name: docs
+
+# Searchable HTML documentation of the four lists of statements (Challenge.lean and
+# Challenge/{Analytic,Heavy,Range}.lean), built with doc-gen4 in the nested project docbuild/ and
+# published on GitHub Pages. Started by hand only ("Run workflow").
+#
+#   build   Fetches Mathlib's build cache, builds doc-gen4 and the pages, and uploads them as the
+#           artifact `github-pages` (a tar file inside a zip), which can be downloaded from the
+#           run's page and served locally to look at them.
+#   deploy  Only when the box "deploy" is ticked and the run is on main: publishes that artifact
+#           on GitHub Pages. Needs Settings > Pages > Build and deployment > Source set to
+#           "GitHub Actions".
+#
+# doc-gen4 documents every module the lists import, so about 1,800 modules of Mathlib and about
+# 300 of its dependencies are analyzed and get pages too (estimate: 20 to 45 minutes on a hosted
+# runner; nothing is cached between runs).
+
+on:
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: "Also publish the pages on GitHub Pages (otherwise only upload them as an artifact)"
+        type: boolean
+        default: false
+
+# No permissions unless a job asks for them.
+permissions: {}
+
+defaults:
+  run:
+    # `-eo pipefail`, as in ci.yml.
+    shell: bash
+
+# One run at a time; a deployment in progress is not canceled.
+concurrency:
+  group: docs
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    # A hosted runner has 4 cores, 16 GB of memory and 14 GB of disk (GitHub's documentation).
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    env:
+      # Where `lake exe cache get` keeps the downloaded archives; deleted once they are unpacked.
+      MATHLIB_CACHE_DIR: ${{ runner.temp }}/mathlib-cache
+      # Mathlib's update hook would fetch the cache again from inside docbuild/; it is fetched
+      # once, in the parent project.
+      MATHLIB_NO_CACHE_ON_UPDATE: "1"
+    steps:
+      # The token is not kept in the checkout: the build below runs code from the dependencies
+      # (Lake configuration files, doc-gen4), and none of it needs to write anything.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Only installs elan and the toolchain named in lean-toolchain, as in ci.yml.
+      - name: Install Lean
+        uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1.8.0
+        with:
+          auto-config: false
+          use-mathlib-cache: false
+          use-github-cache: false
+          build: false
+          test: false
+          lint: false
+
+      # docbuild/lean-toolchain is a link to ../lean-toolchain, and the doc-gen4 commit pinned in
+      # docbuild/lakefile.toml must be the one of doc-gen4's tag for this toolchain. Both are
+      # checked before anything is built, so that a toolchain change without a doc-gen4 change
+      # fails here and not after an hour.
+      - name: The nested project matches the toolchain
+        run: |
+          cmp lean-toolchain docbuild/lean-toolchain
+          version="$(cut -d: -f2 lean-toolchain)"
+          pinned="$(sed -n 's/^rev = "\([0-9a-f]\{40\}\)"$/\1/p' docbuild/lakefile.toml)"
+          tagged="$(git ls-remote https://github.com/leanprover/doc-gen4 "refs/tags/$version" | cut -f1)"
+          echo "toolchain $version; doc-gen4 pinned $pinned; doc-gen4 tag $version is ${tagged:-missing}"
+          test -n "$pinned" && test "$pinned" = "$tagged"
+
+      - name: Fetch the Mathlib build cache
+        run: |
+          lean --version
+          lake exe cache get
+          rm -rf "$MATHLIB_CACHE_DIR"
+          df -h .
+
+      # Not part of the default build: every theorem in them ends in `sorry` by design. Built
+      # here on their own so that the log shows their time apart from doc-gen4's.
+      - name: The list files compile
+        run: lake build Challenge.Heavy Challenge.Range
+
+      # docbuild/ has no committed manifest: this resolves doc-gen4 at the pinned commit (its own
+      # dependencies at the commits of its manifest) and takes the parent's packages as they are.
+      - name: Resolve the nested project
+        working-directory: docbuild
+        run: |
+          lake update doc-gen4
+          cat lake-manifest.json
+
+      # If docbuild/ resolved any package of the parent at another commit, Lake would rebuild
+      # Mathlib from source (hours). Stop instead.
+      - name: The nested project uses the parent's packages
+        run: |
+          python3 - <<'EOF'
+          import json
+          parent = {p["name"]: p["rev"] for p in json.load(open("lake-manifest.json"))["packages"]}
+          nested = {p["name"]: p["rev"] for p in json.load(open("docbuild/lake-manifest.json"))["packages"]}
+          bad = [f"{n}: parent {r}, docbuild {nested.get(n)}" for n, r in parent.items() if nested.get(n) != r]
+          print("\n".join(bad) or f"all {len(parent)} packages of the parent at the same commit")
+          raise SystemExit(1 if bad else 0)
+          EOF
+
+      - name: Build doc-gen4
+        working-directory: docbuild
+        run: lake build doc-gen4
+
+      # Analyzes every imported module into a database, then writes the HTML of the whole site in
+      # one pass. Source links point to this commit on GitHub.
+      - name: Generate the documentation
+        working-directory: docbuild
+        run: lake build CollatzDocs:docs
+
+      # Numbers for judging the cost of a run, and a look for local paths in the pages.
+      - name: Size of the site
+        working-directory: docbuild/.lake/build
+        run: |
+          du -sh doc api-docs.db 2>/dev/null || true
+          echo "HTML files: $(find doc -name '*.html' | wc -l)"
+          for d in doc/*/; do echo "$(du -s "$d" | cut -f1) $d"; done | sort -rn
+          echo "files mentioning the runner's home: $(grep -rl "$HOME" doc | wc -l)"
+          df -h .
+
+      - name: Upload the pages
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: docbuild/.lake/build/doc
+          retention-days: 7
+
+  deploy:
+    if: inputs.deploy && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    # The two permissions deploy-pages needs: to create the deployment, and to prove with an
+    # OIDC token that it comes from this workflow.
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

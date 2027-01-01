@@ -1,0 +1,64 @@
+name: Mathematical result
+description: Propose a statement for one of the lists, or a better bound for one that is there.
+title: "[Result] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A statement counts as proved here only when `lake comparator --paranoid` accepts it. Proposals that address none of the open questions of [docs/RESEARCH_MAP.md](https://github.com/Morrigan-yd/Collatz/blob/main/docs/RESEARCH_MAP.md) are not taken up for now; adoptions of stronger results from elsewhere and corrections always are. See [CONTRIBUTING.md](https://github.com/Morrigan-yd/Collatz/blob/main/CONTRIBUTING.md).
+  - type: textarea
+    id: statement
+    attributes:
+      label: Exact statement
+      description: In Lean, or in mathematics precise enough to be written in Lean without guessing.
+    validations:
+      required: true
+  - type: textarea
+    id: definitions
+    attributes:
+      label: Definitions
+      description: Every definition the statement uses, and whether the lists already have it (name it).
+    validations:
+      required: true
+  - type: textarea
+    id: hypotheses
+    attributes:
+      label: Hypotheses
+      description: "Every hypothesis. For a conditional statement: is the hypothesis known to be true, open, or stronger than the Collatz conjecture?"
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: Sources and prior formalizations
+      description: Where the result and its proof come from, and every formalization of it you know of (repository, commit, license).
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of work
+      options:
+        - A mechanism uniform in the number of bursts
+        - A classification for a larger fixed number of bursts
+        - A larger verified range
+        - A conditional statement
+        - An adoption of a stronger result from elsewhere
+        - A correction
+        - None of these
+    validations:
+      required: true
+  - type: textarea
+    id: route
+    attributes:
+      label: What it gives toward the research map
+      description: Which missing step or open question of docs/RESEARCH_MAP.md it addresses, and what would follow from it.
+    validations:
+      required: true
+  - type: textarea
+    id: ai
+    attributes:
+      label: AI assistance
+      description: If AI tools were used, which ones and for what. AI-assisted work is welcome and is checked like everything else.
+    validations:
+      required: false
