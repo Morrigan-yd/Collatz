@@ -3,8 +3,8 @@ name: ci
 # The checks of scripts/verify.sh for the first two lists of statements, as a GitHub workflow
 # (the third list builds two large vendored libraries and is checked with
 # `scripts/verify.sh --heavy`). It runs on every push to main and on every pull request, and can
-# be started by hand ("Run workflow"). scripts/verify.sh on the maintainer's machine remains the
-# check made before anything is pushed.
+# be started by hand ("Run workflow"). A run of scripts/verify.sh remains the check of record:
+# the README's verification record says which commit was checked how.
 #
 # Three jobs run every time, and a fourth only when asked for.
 #   ladder  The repository checks that need no build (scripts/check_ladder.py), after a self-test
@@ -18,9 +18,9 @@ name: ci
 #   range   Only when the workflow is started by hand with the box "range" ticked: the fourth list
 #           (Challenge/Range.lean). It compiles the vendored certificate in SieveFull/ (about 1.3
 #           processor-hours) and runs `lake comparator --config comparator-range.json` with
-#           Lean's own kernel (about 1.75 hours on a fast machine; expect three to four hours here).
-#           The bundled checkers of `--paranoid` took 5.2 hours for the range alone on a fast
-#           machine; with the build that is past the 6-hour limit of a hosted runner, so they are
+#           Lean's own kernel (87.5 minutes in one run on a fast machine; expect three to four
+#           hours here). The bundled checkers of `--paranoid` took 5.2 hours for the range alone on
+#           a fast machine; with the build that is past the 6-hour limit of a hosted runner, so they are
 #           run with `scripts/verify.sh --range` instead.
 
 on:

@@ -11,7 +11,7 @@ public import Heavy.FewBurstsCheck
 
 The kernel runs of `Heavy/FewBurstsCheck.lean`, each of at most 5,000 steps:
 
-* `certRun_0` … `certRun_11`: the certificates of the lengths 1 to 55,751;
+* `certRun_0`: the certificates of the lengths 1 to 1,357;
 * `run_0` … `run_110`: the depth-first search, 221,932 nodes in all, in runs of 2,000 nodes; each
   run starts from the stack that the one before it left, and the last one empties it.
 
@@ -25,40 +25,7 @@ namespace Collatz
 
 namespace FewBursts
 
-theorem certRun_0 : certRun 5000 1 0 (2 ^ 1) (3 ^ 0) = true := by
-  decide +kernel
-
-theorem certRun_1 : certRun 5000 5001 3155 (2 ^ 5001) (3 ^ 3155) = true := by
-  decide +kernel
-
-theorem certRun_2 : certRun 5000 10001 6309 (2 ^ 10001) (3 ^ 6309) = true := by
-  decide +kernel
-
-theorem certRun_3 : certRun 5000 15001 9464 (2 ^ 15001) (3 ^ 9464) = true := by
-  decide +kernel
-
-theorem certRun_4 : certRun 5000 20001 12619 (2 ^ 20001) (3 ^ 12619) = true := by
-  decide +kernel
-
-theorem certRun_5 : certRun 5000 25001 15773 (2 ^ 25001) (3 ^ 15773) = true := by
-  decide +kernel
-
-theorem certRun_6 : certRun 5000 30001 18928 (2 ^ 30001) (3 ^ 18928) = true := by
-  decide +kernel
-
-theorem certRun_7 : certRun 5000 35001 22083 (2 ^ 35001) (3 ^ 22083) = true := by
-  decide +kernel
-
-theorem certRun_8 : certRun 5000 40001 25237 (2 ^ 40001) (3 ^ 25237) = true := by
-  decide +kernel
-
-theorem certRun_9 : certRun 5000 45001 28392 (2 ^ 45001) (3 ^ 28392) = true := by
-  decide +kernel
-
-theorem certRun_10 : certRun 5000 50001 31547 (2 ^ 50001) (3 ^ 31547) = true := by
-  decide +kernel
-
-theorem certRun_11 : certRun 751 55001 34701 (2 ^ 55001) (3 ^ 34701) = true := by
+theorem certRun_0 : certRun 1357 1 0 (2 ^ 1) (3 ^ 0) = true := by
   decide +kernel
 
 theorem run_0 :
@@ -621,32 +588,10 @@ bursts has all its terms below `searchBound`. -/
 theorem allCovered_root : AllCovered [root] :=
   run_chain run_0 (run_chain run_1 (run_chain run_2 (run_chain run_3 (run_chain run_4 (run_chain run_5 (run_chain run_6 (run_chain run_7 (run_chain run_8 (run_chain run_9 (run_chain run_10 (run_chain run_11 (run_chain run_12 (run_chain run_13 (run_chain run_14 (run_chain run_15 (run_chain run_16 (run_chain run_17 (run_chain run_18 (run_chain run_19 (run_chain run_20 (run_chain run_21 (run_chain run_22 (run_chain run_23 (run_chain run_24 (run_chain run_25 (run_chain run_26 (run_chain run_27 (run_chain run_28 (run_chain run_29 (run_chain run_30 (run_chain run_31 (run_chain run_32 (run_chain run_33 (run_chain run_34 (run_chain run_35 (run_chain run_36 (run_chain run_37 (run_chain run_38 (run_chain run_39 (run_chain run_40 (run_chain run_41 (run_chain run_42 (run_chain run_43 (run_chain run_44 (run_chain run_45 (run_chain run_46 (run_chain run_47 (run_chain run_48 (run_chain run_49 (run_chain run_50 (run_chain run_51 (run_chain run_52 (run_chain run_53 (run_chain run_54 (run_chain run_55 (run_chain run_56 (run_chain run_57 (run_chain run_58 (run_chain run_59 (run_chain run_60 (run_chain run_61 (run_chain run_62 (run_chain run_63 (run_chain run_64 (run_chain run_65 (run_chain run_66 (run_chain run_67 (run_chain run_68 (run_chain run_69 (run_chain run_70 (run_chain run_71 (run_chain run_72 (run_chain run_73 (run_chain run_74 (run_chain run_75 (run_chain run_76 (run_chain run_77 (run_chain run_78 (run_chain run_79 (run_chain run_80 (run_chain run_81 (run_chain run_82 (run_chain run_83 (run_chain run_84 (run_chain run_85 (run_chain run_86 (run_chain run_87 (run_chain run_88 (run_chain run_89 (run_chain run_90 (run_chain run_91 (run_chain run_92 (run_chain run_93 (run_chain run_94 (run_chain run_95 (run_chain run_96 (run_chain run_97 (run_chain run_98 (run_chain run_99 (run_chain run_100 (run_chain run_101 (run_chain run_102 (run_chain run_103 (run_chain run_104 (run_chain run_105 (run_chain run_106 (run_chain run_107 (run_chain run_108 (run_chain run_109 (run_chain run_110 (fun _ => allCovered_nil))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) allValid_root
 
-/-- Every length from 1 to 55,751 has its certificate. -/
-theorem cert_all (j : ℕ) (h1 : 1 ≤ j) (h2 : j ≤ 55751) :
+/-- Every length from 1 to 1,357 has its certificate. -/
+theorem cert_all (j : ℕ) (h1 : 1 ≤ j) (h2 : j ≤ 1357) :
     ∃ qs, 3 ^ qs < 2 ^ j ∧ 2 ^ j ≤ 3 ^ (qs + 1) ∧ certOk j qs (2 ^ j) (3 ^ qs) = true := by
-  rcases Nat.lt_or_ge j 5001 with h | h
-  · exact certRun_sound _ _ _ certRun_0 j (by omega) (by omega)
-  rcases Nat.lt_or_ge j 10001 with h | h
-  · exact certRun_sound _ _ _ certRun_1 j (by omega) (by omega)
-  rcases Nat.lt_or_ge j 15001 with h | h
-  · exact certRun_sound _ _ _ certRun_2 j (by omega) (by omega)
-  rcases Nat.lt_or_ge j 20001 with h | h
-  · exact certRun_sound _ _ _ certRun_3 j (by omega) (by omega)
-  rcases Nat.lt_or_ge j 25001 with h | h
-  · exact certRun_sound _ _ _ certRun_4 j (by omega) (by omega)
-  rcases Nat.lt_or_ge j 30001 with h | h
-  · exact certRun_sound _ _ _ certRun_5 j (by omega) (by omega)
-  rcases Nat.lt_or_ge j 35001 with h | h
-  · exact certRun_sound _ _ _ certRun_6 j (by omega) (by omega)
-  rcases Nat.lt_or_ge j 40001 with h | h
-  · exact certRun_sound _ _ _ certRun_7 j (by omega) (by omega)
-  rcases Nat.lt_or_ge j 45001 with h | h
-  · exact certRun_sound _ _ _ certRun_8 j (by omega) (by omega)
-  rcases Nat.lt_or_ge j 50001 with h | h
-  · exact certRun_sound _ _ _ certRun_9 j (by omega) (by omega)
-  rcases Nat.lt_or_ge j 55001 with h | h
-  · exact certRun_sound _ _ _ certRun_10 j (by omega) (by omega)
-  exact certRun_sound _ _ _ certRun_11 j (by omega) (by omega)
+  exact certRun_sound _ _ _ certRun_0 j (by omega) (by omega)
 
 end FewBursts
 

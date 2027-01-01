@@ -20,7 +20,7 @@ does not. `scripts/check_traps.py` requires the first kind for every property an
 Each property, with what satisfies it and what does not:
 
 * `ReachesOne`: `reachesOne_one` (in `Basic`); not `not_reachesOne_zero`.
-* `LogGap`: `logGap_pade` (in `Heavy/MCycles.lean`); not `not_logGap_one_zero`.
+* `LogGap`: `logGap_nine` (in `Heavy/LogGapNine.lean`); not `not_logGap_one_zero`.
 * `HasPositiveLowerDensity`: `hasPositiveLowerDensity_univ`; not
   `not_hasPositiveLowerDensity_empty`.
 * `HasDensityOne`: `hasDensityOne_univ`; not `not_hasDensityOne_even` (both in `TerrasDensity`).

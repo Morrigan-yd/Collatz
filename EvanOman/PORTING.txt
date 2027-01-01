@@ -1,0 +1,167 @@
+NOTE FOR READERS OF THIS REPOSITORY
+===================================
+The notes below were written in the workspace where the port was made, and are kept as written
+there, except that references to that workspace's folders were removed or reworded. That
+workspace is not part of this repository, so some files the notes mention do not exist here: the
+generator and the statement-comparison scripts, the axiom audit, the build logs, the lean4lean
+exports, the workspace's own lakefile and its `GapBridge` library, and every other workspace
+file the notes name. What is included here, and
+how it is built, is in the last section, "In this repository". The first line of each of the six
+Lean files says `PORTING.txt`; it means this file.
+
+PORTING NOTES: the exponent-9 gap bound of EvanOman/collatz-lean -> Lean v4.37.1 / Mathlib v4.37.1
+=====================================================================================================
+
+Source:  https://github.com/EvanOman/collatz-lean (MIT License, "Copyright (c) 2026 EvanOman")
+Commit:  7817f37928dd53fe4628e32257f5c347eff6f903 (7817f37, "Wave 298 (Peer Pilot): ..."; read
+         from a shallow clone of that commit)
+Was:     leanprover/lean4:v4.36.0, Mathlib v4.36.0 (rev fc4f59e577feb1a4956671bc04ac18aaaf8cd842)
+Now:     leanprover/lean4:v4.37.1, Mathlib v4.37.1 (rev 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf)
+
+What is ported: the dependency closure of
+  Collatz.Theory.EffectiveLinearFormsAndPade.two_log_power_bound_nine      (the target) and
+  Collatz.Theory.EffectiveLinearFormsAndPade.two_log_power_bound_sub_nine  (same closure, +1 decl)
+that is, 186 declarations (184 named + 2 anonymous `Decidable` instances) from 6 upstream files:
+  Collatz/Theory/EffectiveIrrationality.lean       4973 upstream lines ->  779 port lines
+  Collatz/Theory/SmoothPartsAndSUnits.lean         1599               ->  356
+  Collatz/Theory/ChebyshevAndSharpPade.lean        1333               ->   85
+  Collatz/Theory/HigherOrderPadeAndMeasures.lean   3109               ->  392
+  Collatz/Theory/RhinWuTwoLogAndHermitePade.lean   1851               -> 1270
+  Collatz/Theory/EffectiveLinearFormsAndPade.lean  1738               -> 1021
+  total                                           14603               -> 3903 (+ root EvanOman.lean, 9)
+The closure was computed by Lean (tools/DeclClosure.lean on the first build; every constant of an
+EvanOman.* module reachable from the two theorems' types and values), mapped back to source
+declarations by tools/keep_from_closure.py; KEEP.txt is the result. The first build used the
+text-level over-approximation of tools/decldeps2.py (three more declarations: ChebyshevAndSharpPade
+`den`, RhinWuTwoLogAndHermitePade `FrobeniusSplit`, `FrobeniusSplit.mul`, false positives of field
+notation). The other 19 files of the upstream file-level import closure (25 files, 37,342 lines)
+contribute no declaration and are not ported.
+
+How the port is produced: `python3 -I gen.py <clone> .` regenerates EvanOman/ and EvanOman.lean
+from the clone, KEEP.txt and patches.py; gen.out lists, per file, the import rewriting, every
+`open` change and every item left out, with its upstream line number.
+
+No statement, declaration name (up to the `EvanOman.` prefix), namespace (up to the prefix) or
+proof step was changed beyond the items below. check_statements.py compares the 186 kept
+declaration headers with upstream: 0 differences (check_statements.out). tools/subseq_check.py
+checks that every port line outside the added header lines occurs in upstream in the same order,
+except the 10 lines changed by P1-P4 below (tools/subseq_check.out).
+
+Changes common to every .lean file (6 files)
+--------------------------------------------
+C1. A new first line:
+      -- Ported to Lean v4.37.1 from EvanOman/collatz-lean at 7817f37 (file <path>); changes are listed in PORTING.txt.
+    The upstream files have no copyright or license header (the repository's LICENSE covers
+    them); the module doc comment `/-! ... -/` is kept unchanged.
+C2. Module system: `module`; each import of a ported file becomes
+    `public import EvanOman.<module>`; Mathlib imports stay, as `public import Mathlib...`;
+    `@[expose] public section` before the first declaration.
+C3. Namespace wrapper: everything after the imports (and the module doc) is inside
+    `namespace EvanOman ... end EvanOman`, and the module names get the prefix `EvanOman.`
+    (files under EvanOman/Collatz/Theory/). Reason: upstream's declarations are in namespaces
+    `Collatz.Theory.*` and its other files use `Collatz.step`, `Collatz.iter`, ...; this
+    repository has its own namespace `Collatz` and modules `Collatz.*`. References inside the files
+    resolve unchanged (Lean tries the enclosing namespaces), so no identifier was edited.
+C4. Imports of unported modules are replaced by that module's own imports, recursively, and the
+    replacements already implied by another import are dropped:
+      EffectiveIrrationality: [Mathlib, Collatz.Wave3.TwoSidedCycles] -> [Mathlib]
+      SmoothPartsAndSUnits: [..EffectiveIrrationality, ..ValuationsAndOrders,
+                             Collatz.Wave4.CycleArcStability] -> [..EffectiveIrrationality]
+      ChebyshevAndSharpPade: [..PadeSmoothSeparation, ..SmoothPartsAndSUnits,
+                              Mathlib.NumberTheory.LSeries.WeakPNT]
+                             -> [..SmoothPartsAndSUnits, Mathlib.NumberTheory.LSeries.WeakPNT]
+      HigherOrderPadeAndMeasures, RhinWuTwoLogAndHermitePade: unchanged (up to the prefix)
+      EffectiveLinearFormsAndPade: [..RhinWuTwoLogAndHermitePade,
+                                    ..InterpolationDeterminantTwoLogs] -> [..RhinWuTwoLogAndHermitePade]
+    So every file still sees all of Mathlib, as upstream (EffectiveIrrationality imports it).
+C5. Declarations outside KEEP.txt are left out, with their doc comments, attributes and
+    `set_option ... in` / `open ... in` prefixes; so are the `#print axioms` lines that name them
+    (362 lines) and every `namespace`/`section` block left without a declaration (45 blocks,
+    including all five `Collatz.Theory.EffectiveIrrationality.Gelfond` blocks, the part upstream
+    adapted from LeeMarshall1113/collatz-m-cycles, Apache-2.0; nothing of it is in the port).
+    The `#print axioms` lines of kept declarations stay (they print at build time).
+    check_statements.py counts 575 upstream declarations of these six files left out.
+C6. `open` lines: a name that denotes an upstream namespace with no declaration in the port is
+    removed (Lean rejects `open` of an unknown namespace); a line left empty goes. The only such
+    line in a kept block: SmoothPartsAndSUnits upstream line 1365 `open Collatz.Wave3.TwoSidedCycles`
+    (removed; no kept declaration follows it). All other removals were in blocks left out whole.
+    `open private` lines keep only kept names; one such line, in a block left out, went.
+
+Build configuration
+-------------------
+* lean-toolchain: `leanprover/lean4:v4.36.0` -> `leanprover/lean4:v4.37.1`.
+* lakefile.toml: package `evanoman_gap`; mathlib required as
+  `git = "https://github.com/leanprover-community/mathlib4"`, `rev = "v4.37.1"` (this
+  repository's form). Upstream's lakefile sets no Lean options; none are set here (so Lean's defaults, as
+  upstream). Libraries: `EvanOman` (the port) and `GapBridge` (port-local, see below), both
+  default targets.
+* lake-manifest.json: this repository's manifest without Matveev, name set to `evanoman_gap`.
+  .lake/packages: a copy of this repository's prebuilt packages; nothing was downloaded.
+* LICENSE: copied byte-identical from upstream (MIT, "Copyright (c) 2026 EvanOman").
+* Not copied: README.md, AGENTS.md, CONTRIBUTING.md, docs/, research/, scripts/, Collatz.lean,
+  Collatz/Statement.lean and the other 511 .lean files. They remain in the clone.
+
+Proof repairs and module-system changes (patches.py; each replacement must match exactly)
+-----------------------------------------------------------------------------------------
+P1. EffectiveLinearFormsAndPade: added `import all EvanOman.Collatz.Theory.RhinWuTwoLogAndHermitePade`
+    after the `public import` of the same module.
+    Why: the file uses upstream's `open private sylv_minorant ... from ...RhinWuTwoLogAndHermitePade`
+    and `open private log_ratio_le rwWeight_cast from ...`. In the module system the private
+    declarations of another module are visible only through `import all` (without it: "'sylv_minorant'
+    not found in the provided declarations"; `public import all` is refused by Lean).
+P2. `Finsupp.add_apply` -> `add_apply`: SmoothPartsAndSUnits, 2 places in `sixBlock_dvd`
+    (upstream lines 375, 382) and RhinWuTwoLogAndHermitePade, 4 places in
+    `lcmProd_factorization`, `facProd_factorization` and twice in `sylvester_profile_dvd`
+    (upstream lines 114, 128, 146, 147). Why: deprecated in Mathlib (2026-12-11) in favor of the generic
+    `add_apply`; the deprecation warning fails `--wfail`. Same repair as the mmusson and
+    mcycles ports.
+P3. `Real.exp_nat_mul` -> `Real.exp_natCast_mul`: EffectiveLinearFormsAndPade, 2 places in
+    `lcmUpto_unit_coupled` (upstream lines 781, 784). Why: deprecated (2026-11-12) as an alias of `Real.exp_natCast_mul`;
+    same reason.
+P4. The two kept `open private ... from Collatz.Theory.RhinWuTwoLogAndHermitePade` lines name
+    the module `EvanOman.Collatz.Theory.RhinWuTwoLogAndHermitePade` (the module prefix of C3); the
+    first one is rewrapped at 100 characters.
+Nothing else was needed: no `exponentiation.threshold`, no option, no statement, no tactic change.
+
+Port-local additions, not upstream
+----------------------------------
+* GapBridge/LogGapDef.lean: the definition `Collatz.LogGap` with its doc comment, copied
+  verbatim from this repository's Collatz/LogGap.lean (check_statements.py compares the text).
+* GapBridge/Conversion.lean, GapBridge.lean: the conversion theorems (REPORT.txt section 7).
+* AxiomAudit.lean (in no library), check_statements.py (from an earlier port made for this repository,
+  `main` adapted), tools/ (closure.py, decldeps.py, decldeps2.py, DeclClosure.lean,
+  keep_from_closure.py, subseq_check.py, MathlibUse.lean, rss_tree.sh), lean4lean/ (exports and
+  logs), profile/ (kernel timings), narrow/ (a test copy with narrowed imports, not the port),
+  logs/, this file, REPORT.txt.
+
+In this repository
+------------------
+* Upstream's own continuous integration: the six upstream files are byte-identical at upstream
+  commit e18a0c79a9565add645531d670baba885f0ac023 (2026-12-23) and at the ported commit 7817f37,
+  and at e18a0c7 upstream's two checks ("Build & Verify Lean 4 Library" and "Audit, Python
+  Compile, Ruff & Doc Links") ended in success, on leanprover/lean4:v4.36.0 (checked against
+  GitHub on 2027-01-01). At the ported commit 7817f37 the first of the two ended in failure, as
+  it did at other later commits, although the six files did not change. (The notes below say
+  that only one of the six files could be compared with e18a0c7; all six were compared later.)
+  The evidence this repository relies on is its own build and checks.
+* The comment at EffectiveIrrationality.lean lines 628 to 635 is upstream's and refers to five
+  upstream sections, adapted there from LeeMarshall1113/collatz-m-cycles (Apache-2.0), that were
+  left out of the port; no code of that repository is included here.
+* EvanOman/Collatz/Theory/*.lean (the six files), EvanOman.lean and EvanOman/LICENSE are the
+  workspace's files, copied byte for byte; this file is the workspace's PORTING.txt with the
+  note above and this section added and the references to the workspace's folders removed.
+* The library is declared in the repository's lakefile.toml as `EvanOman`, not a default target;
+  only the `Heavy` library imports it. Upstream's lakefile sets no Lean options, and none is set
+  for this library: it builds with the repository's package option `autoImplicit = false` (with
+  `lake build --wfail EvanOman`, no warning).
+* The imports are the port's: EffectiveIrrationality.lean imports all of Mathlib, as upstream.
+  A test copy in the workspace built with 14 specific Mathlib modules in its place (and
+  `Batteries.Tactic.OpenPrivate` in EffectiveLinearFormsAndPade.lean), but that narrowing is a
+  change beyond what the toolchain forces and gains nothing here, since `Heavy` imports all of
+  Mathlib through CollatzMCycles anyway; it was not taken over.
+* `GapBridge/` is not copied. Its conversion theorems (`logGap_nine`, `logGap_sub_nine`,
+  `logGap_quarter_nine`, `le_log_four_thirds_of_logGap`, `linearForm_lower_bound_neg_nine`,
+  `logGap_pade_of_nine`, `linearForm_lower_bound_neg_of_nine`, with the lemmas `LogGap.mono` and
+  `linearForm_pos`) are in Heavy/LogGapNine.lean with the same statements and proofs (two doc
+  comments and the module doc reworded), stated with the repository's own `Collatz.LogGap` from
+  Collatz/LogGap.lean instead of the workspace's copy of it.

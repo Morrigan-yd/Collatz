@@ -10,8 +10,8 @@ public import Heavy.FewBurstsRuns
 /-!
 # No paradoxical sequence has at most two bursts
 
-`not_isParadoxical_of_shortBursts_le_two`: a sequence of more than 55,751 steps with at most two
-bursts is not paradoxical by `isParadoxical_length_of_shortBursts_le`; up to 55,751 steps the
+`not_isParadoxical_of_shortBursts_le_two`: a sequence of more than 1,357 steps with at most two
+bursts is not paradoxical by `isParadoxical_length_of_shortBursts_le`; up to 1,357 steps the
 certificates of `Heavy/FewBurstsRuns.lean` leave only sequences of at most 149 steps whose least
 term is at most 3342, so that every term is below `searchBound`, and the search of the same file
 finds none of them.
@@ -26,33 +26,38 @@ namespace FewBursts
 open CollatzDescent (iterate oddCount)
 
 set_option exponentiation.threshold 4000 in
-/-- `(2 ^ 3583 * j ^ 49) ^ 320 < 2 ^ (j * 25)` from `j = 55752` on. -/
-theorem poly_lt : ∀ d : ℕ, (2 ^ 3583 * (55752 + d) ^ 49) ^ 320 < 2 ^ ((55752 + d) * 25)
+/-- `(4 * j ^ 10) ^ 320 < 2 ^ (j * 25)` from `j = 1358` on. -/
+theorem poly_lt : ∀ d : ℕ, (4 * (1358 + d) ^ 10) ^ 320 < 2 ^ ((1358 + d) * 25)
   | 0 => by decide +kernel
   | d + 1 => by
     have ih := poly_lt d
-    generalize hx : 55752 + d = x at ih
-    have hx' : 55752 + (d + 1) = x + 1 := by omega
+    generalize hx : 1358 + d = x at ih
+    have hx' : 1358 + (d + 1) = x + 1 := by omega
     rw [hx']
-    -- `(x + 1) ^ 15680 ≤ 2 * x ^ 15680`
-    have hb := bernoulli 15680 x (by omega)
+    -- `(x + 1) ^ 400 ≤ 2 * x ^ 400`, so `(x + 1) ^ 3200 ≤ 2 ^ 8 * x ^ 3200`
+    have hb := bernoulli 400 x (by omega)
     have hxp : 0 < x := by omega
-    have h2 : (x + 1) ^ 15680 * x ≤ 2 * x ^ 15680 * x := by
-      calc (x + 1) ^ 15680 * x ≤ x ^ 15680 * (x + 2 * 15680) := hb
-        _ ≤ x ^ 15680 * (2 * x) := Nat.mul_le_mul_left _ (by omega)
-        _ = 2 * x ^ 15680 * x := by ring
-    have h3 : (x + 1) ^ 15680 ≤ 2 * x ^ 15680 := Nat.le_of_mul_le_mul_right h2 hxp
-    have e1 : (2 ^ 3583 * (x + 1) ^ 49) ^ 320 = 2 ^ (3583 * 320) * (x + 1) ^ 15680 := by
-      rw [mul_pow, ← pow_mul, ← pow_mul]
-    have e2 : (2 ^ 3583 * x ^ 49) ^ 320 = 2 ^ (3583 * 320) * x ^ 15680 := by
-      rw [mul_pow, ← pow_mul, ← pow_mul]
+    have h2 : (x + 1) ^ 400 * x ≤ 2 * x ^ 400 * x := by
+      calc (x + 1) ^ 400 * x ≤ x ^ 400 * (x + 2 * 400) := hb
+        _ ≤ x ^ 400 * (2 * x) := Nat.mul_le_mul_left _ (by omega)
+        _ = 2 * x ^ 400 * x := by ring
+    have h3 : (x + 1) ^ 400 ≤ 2 * x ^ 400 := Nat.le_of_mul_le_mul_right h2 hxp
+    have h4 : (x + 1) ^ 3200 ≤ 2 ^ 8 * x ^ 3200 := by
+      calc (x + 1) ^ 3200 = ((x + 1) ^ 400) ^ 8 := by rw [← pow_mul]
+        _ ≤ (2 * x ^ 400) ^ 8 := Nat.pow_le_pow_left h3 8
+        _ = 2 ^ 8 * x ^ 3200 := by rw [mul_pow, ← pow_mul]
+    have e1 : (4 * (x + 1) ^ 10) ^ 320 = 4 ^ 320 * (x + 1) ^ 3200 := by
+      rw [mul_pow, ← pow_mul]
+    have e2 : (4 * x ^ 10) ^ 320 = 4 ^ 320 * x ^ 3200 := by
+      rw [mul_pow, ← pow_mul]
     rw [e2] at ih
     rw [e1, show (x + 1) * 25 = x * 25 + 25 by ring, pow_add]
-    generalize 2 ^ (3583 * 320) = A at ih ⊢
-    calc A * (x + 1) ^ 15680 ≤ A * (2 * x ^ 15680) := Nat.mul_le_mul_left _ h3
-      _ = 2 * (A * x ^ 15680) := by ring
-      _ < 2 * 2 ^ (x * 25) := by omega
-      _ ≤ 2 ^ (x * 25) * 2 ^ 25 := by rw [mul_comm]; exact Nat.mul_le_mul_left _ (by norm_num)
+    generalize 4 ^ 320 = A at ih ⊢
+    calc A * (x + 1) ^ 3200 ≤ A * (2 ^ 8 * x ^ 3200) := Nat.mul_le_mul_left _ h4
+      _ = 2 ^ 8 * (A * x ^ 3200) := by ring
+      _ < 2 ^ 8 * 2 ^ (x * 25) := by gcongr
+      _ ≤ 2 ^ (x * 25) * 2 ^ 25 := by
+        rw [mul_comm]; exact Nat.mul_le_mul_left _ (by norm_num)
 
 end FewBursts
 
@@ -63,11 +68,11 @@ theorem not_isParadoxical_of_shortBursts_le_two {n j : ℕ} (h : shortBursts j n
   have hp' := hp
   obtain ⟨hn2, hlt, hle⟩ := hp'
   have hj1 : 1 ≤ j := StoppingTime.pos_of_three_pow_lt hlt
-  rcases Nat.lt_or_ge 55751 j with hJ | hJ
+  rcases Nat.lt_or_ge 1357 j with hJ | hJ
   · -- Too long for two bursts.
     have hlen := isParadoxical_length_of_shortBursts_le (R := 2) hp h
     rw [show (5 : ℕ) ^ 2 = 25 by norm_num, show (2 * 2 + 1) * (8 : ℕ) ^ 2 = 320 by norm_num] at hlen
-    obtain ⟨d, rfl⟩ : ∃ d, j = 55752 + d := ⟨j - 55752, by omega⟩
+    obtain ⟨d, rfl⟩ : ∃ d, j = 1358 + d := ⟨j - 1358, by omega⟩
     have := FewBursts.poly_lt d
     omega
   · obtain ⟨qs, hqs1, hqs2, hcert⟩ := FewBursts.cert_all j hj1 hJ

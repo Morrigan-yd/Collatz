@@ -32,7 +32,7 @@ Build configuration
 * lakefile.toml:
   - mathlib is required as `git = "https://github.com/leanprover-community/mathlib4"`,
     `rev = "v4.37.1"`. Upstream used `scope = "leanprover-community"`, `rev = "v4.35.0"`. The git
-    form matches the owner's project and its manifest, so the build needs no network.
+    form matches this repository and its manifest, so the build needs no network.
   - `defaultTargets`: upstream had ["CollatzMCycles", "Challenge", "Solution"]; now
     ["CollatzMCycles", "Solution"]. `Challenge` (its statements end in `sorry`) is still declared
     as a library, but it is not a default target. Build it with `lake build Challenge`.
@@ -40,16 +40,15 @@ Build configuration
     maxSynthPendingDepth = 3. Nothing was added, and no linter was turned on or off.
   - Added a non-default library `Extras` (roots = ["Extras.MeasureCorollary"]). It is a port-local
     addition (see below), not upstream code.
-* lake-manifest.json: copied from the owner's project. The "Matveev" entry is removed and the
+* lake-manifest.json: copied from this repository. The "Matveev" entry is removed and the
   top-level name is set to "collatz_mcycles" (the upstream package name).
-* .lake/packages: a reflink copy of the owner's prebuilt packages, without Matveev.
+* .lake/packages: a copy of this repository's prebuilt packages, without Matveev.
 * Challenge.lean, Solution.lean, comparator.json: unchanged, apart from Challenge.lean's and
   Solution.lean's first-line comment. comparator.json is byte-identical.
 * LICENSE: copied byte-identical from upstream.
 * Not copied: README.md, formalization.yaml, .github/workflows/palomar-preflight.yml, scripts/
   (verify-comparator.sh, check-lean-sources.py, validate-formalization.rb). They are not Lean
-  sources, and none of them is needed to build. They remain available in the clone at
-  audits/src/hamsade.
+  sources, and none of them is needed to build. They remain available upstream.
 
 Per-file proof repairs (proof bodies only)
 ------------------------------------------
@@ -102,7 +101,7 @@ Port-local additions (not upstream; not in the default build)
   `CollatzMCyclesPort.linearForm_lower_bound` and `..._rpow`. They restate
   `CollatzMCycles.Diophantine.measure_bound` as
   `∀ K L, 0 < K → 3 ^ K < 2 ^ L → (1/2)^3583 / K^48 ≤ L log 2 − K log 3`, where L is the exponent
-  of 2. Headed with the owner's copyright line, because it is new code.
+  of 2. Headed with this repository's copyright line, because it is new code.
 * AxiomAudit.lean (in no library): `#print axioms` for the main results. Output in axiom-audit.out.
 * check_statements.py (+ check_statements.out): the statement check.
 * REPORT.txt, NOTICES.txt, this file, and build-final.log / build-final.time (the clean build).

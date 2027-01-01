@@ -34,8 +34,8 @@ This file holds the first part and the finite part of the second, in the form ne
 
 The remaining step, that `2 ^ j < 3 ^ q` and `4 * 3 ^ q ≤ 4 * 2 ^ j + 2 ^ q` force
 `3 ^ (q + 1) ≤ 2 ^ (3583 + q) * q ^ 48`, needs a lower bound on `q log 3 - j log 2`; it is in
-`Heavy/NearCycles.lean`, which takes it from the Padé estimate of the vendored `CollatzMCycles`
-library.
+`Heavy/NearCycles.lean`, which takes it from the gap bound of the vendored `EvanOman` library
+(`logGap_nine`), in the weaker form `2 ^ (-3583) / q ^ 48` for which `near_pow_eq_of_lt` is sized.
 -/
 
 @[expose] public section

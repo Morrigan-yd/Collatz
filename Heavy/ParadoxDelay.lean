@@ -12,7 +12,7 @@ public import Collatz.ParadoxFiniteSet
 # A logarithmic bound on the delay leaves finitely many paradoxical sequences
 
 `isParadoxical_bounded_of_logGap_of_delay` (`Collatz/ParadoxDelay.lean`) with the gap hypothesis
-supplied by `logGap_pade`: under Rozier and Terracol's Conjecture 6.2 alone, the lengths of the
+supplied by `logGap_nine`: under Rozier and Terracol's Conjecture 6.2 alone, the lengths of the
 paradoxical sequences are bounded (`isParadoxical_bounded_of_delay`), so there are only finitely
 many of them (`finite_isParadoxical_of_delay`).
 -/
@@ -26,7 +26,8 @@ sequences are bounded. -/
 theorem isParadoxical_bounded_of_delay {α : ℝ}
     (hd : ∀ n : ℕ, 1 < n → ∃ k : ℕ, (k : ℝ) ≤ α * Real.log n ∧ shortIter k n = 1) :
     ∃ B, ∀ n j, IsParadoxical n j → j ≤ B :=
-  isParadoxical_bounded_of_logGap_of_delay (by positivity) (by norm_num) logGap_pade hd
+  isParadoxical_bounded_of_logGap_of_delay (Real.log_pos (by norm_num)) (by norm_num)
+    logGap_nine hd
 
 /-- If every `n ≥ 2` reaches 1 within `α * log n` shortcut steps, there are only finitely many
 paradoxical sequences. -/

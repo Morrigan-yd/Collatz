@@ -26,8 +26,8 @@ Changes common to every file
        `import <File>` -> `public import Numlogic.<File>`; same modules, same order);
      the original module doc comment `/-! ... -/`, unchanged (CollatzMersenneOddBudget has none);
      `@[expose] public section`.
-   Reason: the task asked for Lean module-system files, so that module-system libraries
-   (such as the Collatz project) can import them. `@[expose]` keeps every definition body visible
+   Reason: a module-system library (such as this repository's) can import only modules, so
+   the files are ported to the module system. `@[expose]` keeps every definition body visible
    to importers, as it was before the module system; `private` declarations stay private.
    Nothing after this preamble is changed except item 2.
 2. Deprecated core lemma names (38 occurrences, all inside proofs). Lean v4.37.1 deprecates
@@ -130,7 +130,7 @@ Numlogic/CollatzWidthGrowth.lean  (from lean/CollatzWidthGrowth.lean)
 
 Not ported
 ----------
-Nothing from the requested list. The import closure of the requested files at 3cbc766 is exactly
+Nothing of the import closure. The import closure of the ported files at 3cbc766 is exactly
 these 18 files (Std is the only outside import). None of them contains `native_decide`,
 `decide +kernel`, `sorry`, `admit`, `axiom`, `unsafe`, `implemented_by`, `#eval`, `run_cmd`, macros
 or elaborators. Not part of this port by design: Lattice*, SmallMachine*, generated certificate

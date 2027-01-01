@@ -60,7 +60,7 @@ TRAP|ncard_infinite|Collatz.HasPositiveLowerDensity|(S ∩ Set.Iio N).ncard :: t
 TRAP|real_log|Collatz.isParadoxical_bounded_of_logGap_of_delay|Real.log ↑n :: the logarithm is taken only under the hypothesis `1 < n` of the same quantifier, so `n ≥ 2` and `Real.log n > 0`; the values `Real.log 0 = Real.log 1 = 0` are never used, and `n` is cast to ℝ exactly
 TRAP|ncard_infinite|Collatz.HasDensityOne|(S ∩ Set.Iio N).ncard :: the set lies inside `{0, …, N - 1}`, so it is finite and `ncard` is its true size
 
-WITNESS|Collatz.LogGap|Collatz.logGap_pade|heavy
+WITNESS|Collatz.LogGap|Collatz.logGap_nine|heavy
 COUNTER|Collatz.LogGap|Collatz.not_logGap_one_zero
 WITNESS|Collatz.HasPositiveLowerDensity|Collatz.hasPositiveLowerDensity_univ
 COUNTER|Collatz.HasPositiveLowerDensity|Collatz.not_hasPositiveLowerDensity_empty
@@ -88,12 +88,13 @@ COUNTER|Collatz.IsMuHit|Collatz.not_isMuHit_one_one
 TRAP|nat_div|Collatz.shortcut|n / 2 :: reached only in the branch where `n` is even, so the division is exact
 TRAP|nat_div|Collatz.shortcut|(3 * n + 1) / 2 :: reached only for odd `n`, where `3 * n + 1` is even, so the division is exact
 WITNESS|Collatz.IsMCycle|Collatz.isMCycle_one_one|heavy
+TRAP|real_log|Collatz.logGap_nine|Real.log (4 / 3) :: the argument is the positive constant `4 / 3` (division of real numbers, not of natural numbers), so this is the true logarithm, about 0.2877, and positive
 
 TRAP|div_zero|Collatz.matveevConstant|Real.exp (-(Collatz.matveevExponent + 1)) / 4 ^ Collatz.matveevExponent :: a real power of 4 is positive
 TRAP|div_zero|Collatz.cycle_min_le|↑k ^ (Collatz.matveevExponent + 1) / (3 * Collatz.matveevConstant) :: `matveevConstant` is positive (`matveevConstant_pos` in `Heavy/Matveev.lean`), so the denominator is
 TRAP|real_power|Collatz.cycle_min_le|↑k ^ (Collatz.matveevExponent + 1) :: the hypothesis `0 < k` makes the base positive
 TRAP|real_log|Collatz.isParadoxical_bounded_of_delay|Real.log ↑n :: the logarithm is taken only under the hypothesis `1 < n` of the same quantifier, so `n ≥ 2` and `Real.log n > 0`; the values `Real.log 0 = Real.log 1 = 0` are never used, and `n` is cast to ℝ exactly
 TRAP|real_log|Collatz.finite_isParadoxical_of_delay|Real.log ↑n :: the logarithm is taken only under the hypothesis `1 < n` of the same quantifier, so `n ≥ 2` and `Real.log n > 0`; the values `Real.log 0 = Real.log 1 = 0` are never used, and `n` is cast to ℝ exactly
-TRAP|zero_pow_zero|Collatz.isParadoxical_length_of_shortBursts_le|(2 ^ 3583 * j ^ 49) ^ ((2 * R + 1) * 8 ^ R) :: the base is positive, since `IsParadoxical n j` forces `j ≥ 1`, and the exponent `(2 * R + 1) * 8 ^ R` is at least 1 for every `R`, so `0 ^ 0` never occurs
+TRAP|zero_pow_zero|Collatz.isParadoxical_length_of_shortBursts_le|(4 * j ^ 10) ^ ((2 * R + 1) * 8 ^ R) :: the base is positive, since `IsParadoxical n j` forces `j ≥ 1`, and the exponent `(2 * R + 1) * 8 ^ R` is at least 1 for every `R`, so `0 ^ 0` never occurs
 TRAP|zero_pow_zero|Collatz.isParadoxical_start_of_shortBursts_le|(n + 1) ^ 5 ^ R :: the base is above 3 (`IsParadoxical` needs `n > 2`) and the exponent `5 ^ R` is at least 1
-TRAP|zero_pow_zero|Collatz.isParadoxical_start_of_shortBursts_le|(2 ^ 3583 * j ^ 49) ^ 8 ^ R :: the base is positive, since `IsParadoxical n j` forces `j ≥ 1`, and the exponent `8 ^ R` is at least 1
+TRAP|zero_pow_zero|Collatz.isParadoxical_start_of_shortBursts_le|(4 * j ^ 10) ^ 8 ^ R :: the base is positive, since `IsParadoxical n j` forces `j ≥ 1`, and the exponent `8 ^ R` is at least 1

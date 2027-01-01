@@ -27,7 +27,9 @@ be replaced by a stronger one that implies it.
 
 Statements that need real numbers, densities or finite sets are in `Challenge/Analytic.lean`,
 which imports this file and Mathlib and is checked against `comparator-analytic.json` in the same
-way. Statements whose proofs need a large outside development are in `Challenge/Heavy.lean`.
+way. Statements whose proofs need a large outside development are in `Challenge/Heavy.lean`,
+and those whose proofs rest on the verified range, which takes hours to check, in
+`Challenge/Range.lean`.
 -/
 
 @[expose] public section

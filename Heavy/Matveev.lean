@@ -18,8 +18,8 @@ jcobosmeta/lean-matveev-theorem (`Matveev.StatementCheck.two_three`, the case of
 and 3). The result is a bound on cycles with no hypothesis.
 
 The constants are explicit and enormous: the exponent is about `5.9 * 10 ^ 8`. The bound is far
-weaker than what the classical measure of Rhin gives on paper, and than the Padé bound
-`logGap_pade` in `Heavy/MCycles.lean`, which is machine-checked here too. It is kept because it
+weaker than what the classical measure of Rhin gives on paper, and than the exponent-9 bound
+`logGap_nine` in `Heavy/LogGapNine.lean`, which is machine-checked here too. It is kept because it
 rests on a general theorem: the same library would serve for pairs of numbers other than 2 and 3.
 
 This library is not part of the default build, because it compiles the Matveev development.

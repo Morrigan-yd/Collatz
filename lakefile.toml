@@ -40,12 +40,21 @@ name = "Terras"
 # Vendored: hamsade-google/collatz-mcycles-lean (Apache-2.0) at commit 7938ce2, ported to this
 # toolchain with no statement changed (CollatzMCycles/PORTING.txt). `Heavy/MCycles.lean` builds
 # on it. Not a default target: several of its files import all of Mathlib, which the default
-# libraries avoid so that `lake check` stays small. The options are the ones its own lakefile sets (without the one that only changes
-# pretty-printing); `autoImplicit` is restored to Lean's default for this library only, because
-# its files rely on it.
+# libraries avoid so that `lake check` stays small. The options are the ones its own lakefile
+# sets (without the one that only changes pretty-printing); `autoImplicit` is restored to
+# Lean's default for this library only, because its files rely on it.
 [[lean_lib]]
 name = "CollatzMCycles"
 leanOptions = { autoImplicit = true, relaxedAutoImplicit = false, maxSynthPendingDepth = 3 }
+
+# Vendored: six files of EvanOman/collatz-lean (MIT) at commit 7817f37, pruned to the dependency
+# closure of its gap bounds `two_log_power_bound_nine` and `two_log_power_bound_sub_nine`, ported
+# to this toolchain with no statement changed (EvanOman/PORTING.txt). `Heavy/LogGapNine.lean`
+# builds on it. Not a default target: one of its files imports all of Mathlib; only `Heavy`
+# imports it. Upstream's lakefile sets no Lean options; the files build with this package's
+# `autoImplicit = false`, so no option is set here.
+[[lean_lib]]
+name = "EvanOman"
 
 # Vendored, unmodified: the library of jcobosmeta/lean-matveev-theorem (Apache-2.0) at commit
 # 75e0bc9, the commit that was built and checked here on 2026-12-31. `Matveev/SHA256SUMS` lists
@@ -57,8 +66,8 @@ leanOptions = { autoImplicit = true, relaxedAutoImplicit = false, maxSynthPendin
 name = "Matveev"
 leanOptions = { autoImplicit = true, relaxedAutoImplicit = false, maxSynthPendingDepth = 3 }
 
-# Results that need a large outside development or a long computation. Not a default target: built and
-# checked on demand (`scripts/verify.sh --heavy`), against `comparator-heavy.json`.
+# Results that need a large outside development or a long computation. Not a default target:
+# built and checked on demand (`scripts/verify.sh --heavy`), against `comparator-heavy.json`.
 [[lean_lib]]
 name = "Heavy"
 

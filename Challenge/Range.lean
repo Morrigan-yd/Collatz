@@ -14,7 +14,7 @@ definitions there and nothing else. It does not import the library its proofs de
 vendored certificate in `Sieve/` and `SieveFull/`, the vendored files in `SieveExt/`, and through
 them Mathlib). The proofs are in the `Range` library, which is not part of the default build,
 because compiling it takes more than an hour of processor time and checking it with
-`lake comparator --config comparator-range.json` close to two hours with Lean's kernel. As in
+`lake comparator --config comparator-range.json` an hour and a half with Lean's kernel. As in
 the other lists, every theorem ends in `sorry` on purpose.
 -/
 

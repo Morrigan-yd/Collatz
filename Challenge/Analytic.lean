@@ -17,7 +17,8 @@ the real numbers, logarithms and real powers, and for finite sets. Everything el
 library, and `lake comparator --config comparator-analytic.json` checks the theorems of the part
 "Proved here" against the statements written here.
 
-Statements whose proofs need a large dependency are in `Challenge/Heavy.lean`.
+Statements whose proofs need a large dependency are in `Challenge/Heavy.lean`, and those whose
+proofs rest on the verified range in `Challenge/Range.lean`.
 
 Several statements here are **conditional**: they have a named hypothesis, and they are proved
 with that hypothesis as written, not without it. The hypothesis is the point: it isolates what a
@@ -75,20 +76,19 @@ def IsMuHit (a b c : ℕ) : Prop :=
 What the hypothesis is. With `μ = 13.3` it is a theorem: Rhin (1987) proved
 `|u * log 2 + v * log 3| ≥ max |u| |v| ^ (-13.3)`, which gives `LogGap c 13.3` for an explicit
 `c`. That theorem is not proved in this repository, which is why it stands here as a
-hypothesis; it is proved in the third list, `Challenge/Heavy.lean`, with exponent 48
-(`logGap_pade`) and with a far larger one (`logGap_matveev`). The cycle inequality behind it is
-in mmusson/collatz in integer form (`Collatz.three_min_le_of_cycle`), with a gap bound of
+hypothesis; it is proved in the third list, `Challenge/Heavy.lean`, with exponent 9 and
+constant `log (4 / 3)` (`logGap_nine`, from EvanOman/collatz-lean's `two_log_power_bound_nine`,
+`log (4 / 3) / K ^ 9 ≤ |S * log 2 - K * log 3|` for all `S` and `K ≥ 1`, MIT License, vendored
+and checked here) and with a far larger exponent (`logGap_matveev`). The cycle inequality behind
+it is in mmusson/collatz in integer form (`Collatz.three_min_le_of_cycle`), with a gap bound of
 exponent 58 (`Collatz.gap_all59`) giving the bound `2 ^ 171 * ℓ ^ 59`
 (`Collatz.C_cycle_min_le_poly59`), and IgnatiusPang/collatz-lean4-verified proves a gap bound
-of exponent 14 (`CollatzAnalytic.linear_form_kappa14_tight_small`). EvanOman/collatz-lean (MIT)
-proves `log (4 / 3) / K ^ 9 ≤ |S * log 2 - K * log 3|` for all `S` and `K ≥ 1`
-(`Collatz.Theory.EffectiveLinearFormsAndPade.two_log_power_bound_nine`), which by our reading
-gives `LogGap (log (4 / 3)) 9`. All three were read in source, not built or checked here. As a
-bound on the length of a cycle
-the conclusion says less than `cycle_length_ge`, so this theorem is a link and not a new bound:
-it turns any better lower bound on the gap into a better bound on cycles. A proof that
-`log 3 / log 2` has irrationality exponent 2 would give the hypothesis for every `μ > 1`, with a
-constant `c` that such a proof need not make explicit. -/
+of exponent 14 (`CollatzAnalytic.linear_form_kappa14_tight_small`); these two were read in
+source, not built or checked here. As a bound on the length of a cycle the conclusion says less
+than `cycle_length_ge`, so this theorem is a link and not a new bound: it turns any better lower
+bound on the gap into a better bound on cycles. A proof that `log 3 / log 2` has irrationality
+exponent 2 would give the hypothesis for every `μ > 1`, with a constant `c` that such a proof
+need not make explicit. -/
 theorem cycle_min_le_of_logGap {c μ : ℝ} (hc : 0 < c) (hμ : 0 ≤ μ) (h : LogGap c μ)
     {n k : ℕ} (hn : 0 < n) (hk : 0 < k) (hcyc : iter k n = n) :
     ∃ j, (iter j n : ℝ) ≤ (k : ℝ) ^ (μ + 1) / (3 * c) := by
@@ -213,8 +213,7 @@ Rozier and Terracol argue this at the end of their Section 6 with Rhin's lower b
 `|j * log 2 - q * log 3| ≥ j ^ (-13.3)` (their Proposition 6.3), and obtain `j < 17,397` for
 `α = 42` and the exponent `β = 3` of the corresponding bound on the largest term. Here the gap
 bound is the hypothesis `LogGap c μ`, which the third list supplies without hypothesis
-(`logGap_pade`, `c = 2 ^ (-3583)`, `μ = 48`). The bound `B` is only claimed to exist; with those
-constants the one the proof gives is astronomically larger than theirs.
+(`logGap_nine`, `c = log (4 / 3)`, `μ = 9`). The bound `B` is only claimed to exist.
 
 R. Stephan's rwst/lean-code has this implication for its own definitions
 (`RT.paradoxical_length_bounded_of_conjecture_62`), with Rhin's bound as a cited axiom and with
@@ -273,7 +272,7 @@ The lower bound hypothesis is open, and stronger than the Collatz conjecture (it
 `conjecture_of_lowerBoundHypothesis`), so this theorem does not reduce the conjecture to anything
 weaker. What it shows is that the hypothesis gives more than the conjecture: finitely many
 paradoxical sequences, which we know of no way to derive from the conjecture alone. The gap
-bound is supplied without hypothesis in the third list (`logGap_pade`; there the theorem is
+bound is supplied without hypothesis in the third list (`logGap_nine`; there the theorem is
 `isParadoxical_bounded_of_lowerBoundHypothesis`). The bound `B` is only claimed to exist. -/
 theorem isParadoxical_bounded_of_logGap_of_lowerBoundHypothesis {c μ : ℝ} (hc : 0 < c)
     (hμ : 0 ≤ μ) (h : LogGap c μ) (hL : LowerBoundHypothesis) :
@@ -318,7 +317,7 @@ on the largest term by a power of the least, and an exponential against a polyno
 Rhin's bound is a cited axiom, and the bound on the largest term is a hypothesis (`hexc`) that the
 repository does not discharge. What is added here is `shortIter_growth_of_shortBursts_le`, which
 gives a bound of that kind for every stretch with at most `R` bursts, and the gap hypothesis in
-place of Rhin's axiom (in the third list `logGap_pade`, proved here). By our reading the growth
+place of Rhin's axiom (in the third list `logGap_nine`, proved here). By our reading the growth
 bound gives `hexc` on his slice `R` with `β = 2 * (8 / 5) ^ R`, since every term of a
 paradoxical sequence is at least 3; that is not proved here, as it would need a bridge between
 his definitions and these (read in source, not built or checked here).

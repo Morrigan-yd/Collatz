@@ -20,7 +20,7 @@ terms and `q` odd steps satisfies
 * `(y + 1) ^ 25 ≤ (m + 1) ^ 64` for each of its terms `y` (`Bursts.growth_of_shortBursts_le`).
 
 **Lengths.** The first two leave only lengths up to 149 and least terms up to 3342, for every
-length up to 55,751 (`cert_sound`, checked length by length by `certRun`; a length is excluded
+length up to 1,357 (`cert_sound`, checked length by length by `certRun`; a length is excluded
 by `(3 * M + 1) ^ q* < 2 ^ j * M ^ q*` at the lower bound `M = 2 ^ ⌊25 j / 320⌋ - 1` on `m`, or,
 for large `M`, by the linearized form `2 * q* * 3 ^ q* < 3 * M * (2 ^ j - 3 ^ q*)`, where `q*` is
 the largest `q` with `3 ^ q < 2 ^ j`). Longer sequences are excluded by

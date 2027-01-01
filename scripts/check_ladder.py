@@ -21,9 +21,9 @@ files around them honest and runs in a second:
    challenge theorem is declared there.
 6. `README.md` mentions every challenge theorem, and it is the only tracked `.md` file.
 7. Every file of the vendored libraries (`Numlogic/`, `RT/`, `Terras/`, `CollatzMCycles/`,
-   `Sieve/`, `SieveFull/`, `SieveExt/`) carries its provenance header, is a module and contains
-   none of the words refused in 4. The root files of `Numlogic/`, `RT/`, `Terras/` and `Sieve/`
-   import every file of their library, and every file of `SieveFull/` and `SieveExt/` is reached
+   `EvanOman/`, `Sieve/`, `SieveFull/`, `SieveExt/`) carries its provenance header, is a module
+   and contains none of the words refused in 4. The root files of `Numlogic/`, `RT/`, `Terras/`,
+   `EvanOman/` and `Sieve/` import every file of their library, and every file of `SieveFull/` and `SieveExt/` is reached
    from its root. The files that the port of LeanPool's sieve generated (`SieveFull/`) contain
    nothing but the few kinds of lines its generator writes, and so do the two certificates that
    upstream generated and the second port took over (`SieveExt/Certificate/`), with their own
@@ -183,6 +183,12 @@ VENDORED = {
         "root_header": "-- Ported to Lean v4.37.1 from hamsade-google/collatz-mcycles-lean at 7938ce2 (file CollatzMCycles.lean)",
         "flat": False,
     },
+    # Six files of EvanOman/collatz-lean (MIT), pruned to the closure of its exponent-9 gap bound.
+    "EvanOman": {
+        "header": "-- Ported to Lean v4.37.1 from EvanOman/collatz-lean at 7817f37 (file Collatz/Theory/",
+        "root_header": "-- Root of the port of EvanOman/collatz-lean at 7817f37 (see PORTING.txt).",
+        "flat": True,
+    },
     # The soundness part of the verified-range sieve of LeanPool/lean-pool (Apache-2.0; MIT
     # origin: visvirial/collatz-conjecture-lean). Each file keeps the upstream header, and the
     # port line follows it.
@@ -256,7 +262,8 @@ LIST_FORBIDDEN = [
     "include", "omit", "universe", "private", "protected", "instance", "deriving",
 ]
 # Libraries that are built only on demand, never by the default build.
-ON_DEMAND = ["Heavy", "Range", "Sieve", "SieveFull", "SieveExt", "CollatzMCycles", "Matveev"]
+ON_DEMAND = ["Heavy", "Range", "Sieve", "SieveFull", "SieveExt", "CollatzMCycles", "EvanOman",
+             "Matveev"]
 # A library that is vendored without any change: its files are checked against a checksum list
 # made from the upstream commit.
 UNMODIFIED = {"Matveev": "Matveev/SHA256SUMS"}
@@ -605,8 +612,7 @@ def check(files: dict[str, str], tracked_md: list[str] | None) -> list[str]:
         for path in sorted(present & set(recorded)):
             if hashlib.sha256(files[path].encode("utf-8")).hexdigest() != recorded[path]:
                 problems.append(f"{path}: differs from the upstream file ({sums_path})")
-            stripped = blank_comments(files[path])
-            for line, word in forbidden_words(text):
+            for line, word in forbidden_words(files[path]):
                 problems.append(f"{path}:{line}: '{word}' is not allowed in the vendored library")
 
     # 8, continued. Auto-bound implicit variables stay off for the package.
@@ -660,6 +666,16 @@ def self_test(files: dict[str, str]) -> tuple[list[str], int]:
         assert files[path].count(old) == 1, f"self-test: '{old}' must occur once in {path}"
         copy = dict(files)
         copy[path] = files[path].replace(old, new)
+        return copy
+
+    def mutate_with_checksum(path: str, old: str, new: str, sums_path: str) -> dict[str, str]:
+        """`mutate`, with the checksum recorded for `path` in `sums_path` updated to match, so
+        that only a check of the file's content can notice the change."""
+        copy = mutate(path, old, new)
+        before = hashlib.sha256(files[path].encode("utf-8")).hexdigest()
+        after = hashlib.sha256(copy[path].encode("utf-8")).hexdigest()
+        assert files[sums_path].count(before) == 1, f"self-test: {path} must be in {sums_path}"
+        copy[sums_path] = files[sums_path].replace(before, after)
         return copy
 
     def drop_first(path: str) -> dict[str, str]:
@@ -744,9 +760,30 @@ def self_test(files: dict[str, str]) -> tuple[list[str], int]:
         "a vendored file of the second library without its provenance line": (
             mutate("CollatzMCycles/SpecDefs.lean", "-- Ported to Lean v4.37.1 from", "-- From"),
             "provenance header"),
+        "a file of the gap-bound port without its provenance line": (
+            mutate("EvanOman/Collatz/Theory/ChebyshevAndSharpPade.lean",
+                   "-- Ported to Lean v4.37.1 from", "-- From"), "provenance header"),
+        "a file of the gap-bound port left out of EvanOman.lean": (
+            mutate("EvanOman.lean",
+                   "public import EvanOman.Collatz.Theory.ChebyshevAndSharpPade\n", ""),
+            "not imported by EvanOman.lean"),
+        "native_decide in the gap-bound port": (
+            mutate("EvanOman/Collatz/Theory/ChebyshevAndSharpPade.lean", "\nend EvanOman",
+                   "\ntheorem planted : 1 = 1 := by native_decide\n\nend EvanOman"),
+            "'native_decide' is not allowed in the vendored library"),
+        "the gap-bound port made a default target": (
+            mutate("lakefile.toml", 'defaultTargets = ["Collatz", "Numlogic"]',
+                   'defaultTargets = ["Collatz", "Numlogic", "EvanOman"]'),
+            "EvanOman must not be a default target"),
         "a changed file in the library that is vendored unmodified": (
             mutate("Matveev/StatementCheck.lean", "theorem two_three", "theorem two_three'"),
             "differs from the upstream file"),
+        "native_decide in that library, with its checksum updated to match": (
+            mutate_with_checksum("Matveev/StatementCheck.lean", "theorem two_three",
+                                 "example : True := by native_decide\n\ntheorem two_three",
+                                 "Matveev/SHA256SUMS"),
+            "Matveev/StatementCheck.lean:164: 'native_decide' is not allowed in the vendored "
+            "library"),
         "a variable command in a list of statements": (
             mutate("Challenge.lean", "namespace Collatz\n", "namespace Collatz\n\nvariable (n : Nat)\n"),
             "'variable' is not allowed in a list of statements"),

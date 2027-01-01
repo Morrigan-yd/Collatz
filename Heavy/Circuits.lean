@@ -14,9 +14,10 @@ A circuit is a stretch of the shortcut trajectory with parity pattern `1 ^ a 0 ^
 terms, then `b` even terms. `Collatz/Circuit.lean` reduces a circuit that returns to its start
 `n` to the inequalities `3 ^ a < 2 ^ (a + b) < 3 ^ a + 2 ^ b` with `n + 1 = 2 ^ a * m` and
 `(2 ^ (a + b) - 3 ^ a) * m + 1 = 2 ^ b`, and checks by a kernel computation that for `a < 4208`
-only `a = b = 1` satisfies them. Here the Padé estimate of the vendored `CollatzMCycles` library
-(`linearForm_lower_bound`, the gap `(a + b) log 2 - a log 3` is at least `2 ^ (-3583) / a ^ 48`)
-shows that they force `a < 4208` (`circuit_gap`). Together, for the third list:
+only `a = b = 1` satisfies them. Here the gap bound `linearForm_lower_bound` (the gap
+`(a + b) log 2 - a log 3` is at least `2 ^ (-3583) / a ^ 48`, the weaker form of `logGap_nine`
+that the kernel computation of `Collatz/Circuit.lean` was sized for) shows that they force
+`a < 4208` (`circuit_gap`). Together, for the third list:
 
 * `circuit_eq_one`: Steiner (1978), the only circuit that is a cycle is `1 → 2 → 1`.
 * `not_isParadoxical_of_circuit`: Rozier and Terracol, Lemma A.1, no paradoxical sequence is a
@@ -42,7 +43,7 @@ namespace Collatz
 
 /-- If `0 < a` and `3 ^ a < 2 ^ (a + b) < 3 ^ a + 2 ^ b`, then `2 ^ a < 2 ^ 3584 * a ^ 48`. The
 gap `(a + b) log 2 - a log 3` is at most `2 / 2 ^ a` under these inequalities and at least
-`2 ^ (-3583) / a ^ 48` by the Padé estimate. -/
+`2 ^ (-3583) / a ^ 48` by `linearForm_lower_bound`. -/
 theorem circuit_gap {a b : ℕ} (ha : 0 < a) (h1 : 3 ^ a < 2 ^ (a + b))
     (h2 : 2 ^ (a + b) < 3 ^ a + 2 ^ b) : 2 ^ a < 2 ^ 3584 * a ^ 48 := by
   have hlb := linearForm_lower_bound a (a + b) ha h1

@@ -10,8 +10,8 @@ public import Challenge.Analytic
 # The Collatz challenge: statements whose proofs need a large development or a long computation
 
 The third list of statements. It imports the first two lists and, through them, Mathlib; it does
-not import the libraries its proofs depend on (the vendored `Matveev/` and `CollatzMCycles/`
-folders). The proofs are in the `Heavy` library, which is
+not import the libraries its proofs depend on (the vendored `Matveev/`, `CollatzMCycles/` and
+`EvanOman/` folders). The proofs are in the `Heavy` library, which is
 not part of the default build, and `lake comparator --config comparator-heavy.json` checks them
 against the statements written here. As in the other lists, every theorem ends in `sorry` on
 purpose.
@@ -52,8 +52,9 @@ def IsMCycle (m n : ℕ) : Prop :=
 
 /-- The gap hypothesis holds, with explicit constants: whenever `K > 0` and `3 ^ K < 2 ^ L`, the gap
 `L * log 2 - K * log 3` is at least `matveevConstant / K ^ matveevExponent`. The proof applies
-Matveev's theorem on linear forms in logarithms (E. M. Matveev, 2000), as formalized in
-jcobosmeta/lean-matveev-theorem. The exponent is about `5.9 * 10 ^ 8`. -/
+Matveev's theorem on linear forms in logarithms (E. M. Matveev, 2000), in the form of Theorem 9.4
+of Y. Bugeaud, M. Mignotte and S. Siksek (2006), as formalized in jcobosmeta/lean-matveev-theorem.
+The exponent is about `5.9 * 10 ^ 8`. -/
 theorem logGap_matveev : LogGap matveevConstant matveevExponent := by
   sorry
 
@@ -66,20 +67,32 @@ theorem cycle_min_le {n k : ℕ} (hn : 0 < n) (hk : 0 < k) (hcyc : iter k n = n)
     ∃ j, (iter j n : ℝ) ≤ (k : ℝ) ^ (matveevExponent + 1) / (3 * matveevConstant) := by
   sorry
 
-/-- The gap hypothesis holds with exponent 48: whenever `K > 0` and `3 ^ K < 2 ^ L`, the gap
-`L * log 2 - K * log 3` is at least `2 ^ (-3583) / K ^ 48`. No hypothesis. The proof is the Padé
-estimate `measure_bound` of hamsade-google/collatz-mcycles-lean. With it,
-`cycle_min_le_of_logGap` gives `cycle_min_le_poly` below. Sharper bounds are formalized
-elsewhere: exponent 14 in IgnatiusPang/collatz-lean4-verified
-(`CollatzAnalytic.linear_form_kappa14_tight_small`, better for every `K` by our reading) and
-exponent 58 with constant `2 ^ (-172)` in mmusson/collatz (`Collatz.gap_all59`, better for `K`
-below about `2 ^ 341`). EvanOman/collatz-lean (MIT) proves
-`log (4 / 3) / K ^ 9 ≤ |S * log 2 - K * log 3|` for all `S` and `K ≥ 1`
-(`Collatz.Theory.EffectiveLinearFormsAndPade.two_log_power_bound_nine`), which by our reading
-gives `LogGap (log (4 / 3)) 9`, better for every `K`; its workflow "Lean Build & Axiom Audit"
-passed on 23 December 2026 with this file unchanged since, and every run seen from 25 to 28
-December failed or was canceled. All three were read in source, not built or checked here. -/
-theorem logGap_pade : LogGap ((1 / 2) ^ 3583) 48 := by
+/-- The gap hypothesis holds with exponent 9 and the best possible constant: whenever `K > 0` and
+`3 ^ K < 2 ^ L`, the gap `L * log 2 - K * log 3` is at least `log (4 / 3) / K ^ 9`. No hypothesis.
+No `LogGap c μ` has a larger constant, whatever the exponent: `K = 1`, `L = 2` gives exactly
+`log (4 / 3)`.
+
+The proof is EvanOman/collatz-lean's `two_log_power_bound_nine`
+(`log (4 / 3) / K ^ 9 ≤ |S * log 2 - K * log 3|` for all natural `S` and `K ≥ 1`, in
+`Collatz/Theory/EffectiveLinearFormsAndPade.lean` at commit 7817f37, MIT License). Six of its
+files, pruned to the 186 declarations that this theorem and its variant
+`two_log_power_bound_sub_nine` need, are vendored in `EvanOman/` with no statement changed, and
+built and checked here like the rest of the library. Its route: continued-fraction certificates
+checked by Lean's kernel for `K ≤ 10 ^ 3500`, and beyond that an integral of Rhin's type with an
+explicit bound on `lcm (1, …, n)`. That repository is developed largely by AI coding agents, by
+its own contributor notes, as this one is. Its own continuous integration built the six files at
+its commit e18a0c7 (23 December 2026), where they are byte-identical to the ones ported; its
+build job has failed at later commits, 7817f37 among them, although these six files did not
+change.
+
+It implies `LogGap ((1 / 2) ^ 3583) 48`, the bound that the Padé estimate `measure_bound` of
+hamsade-google/collatz-mcycles-lean gives (`logGap_pade_of_nine` in the library). With
+`logGap_nine`, `cycle_min_le_of_logGap` gives `cycle_min_le_poly` below. Two other formalized gap
+bounds are, by our reading, weaker for every `K`: exponent 14 with constant `2 ^ (-201)` in
+IgnatiusPang/collatz-lean4-verified (`CollatzAnalytic.linear_form_kappa14_tight_small`) and
+exponent 58 with constant `2 ^ (-172)` in mmusson/collatz (`Collatz.gap_all59`); both were read
+in source, not built or checked here. -/
+theorem logGap_nine : LogGap (Real.log (4 / 3)) 9 := by
   sorry
 
 /-- **Conditional on the computer search up to `2 ^ 71`.** If every positive number up to
@@ -107,33 +120,35 @@ theorem not_isMCycle_of_le_91 (hB : ∀ k : ℕ, 0 < k → k ≤ 2 ^ 71 → Reac
     (hm : m ≤ 91) (hn : 2 < n) : ¬ IsMCycle m n := by
   sorry
 
-/-- Every cycle of length `k` contains a number that is at most `2 ^ 3583 * k ^ 49 / 3`. There is
-no hypothesis. The bound is polynomial in the length, where the elementary bound is exponential
-(below `3 ^ k`); it is the smaller of the two for cycles of more than 2,610 steps. It
-excludes no cycle that other results do not already exclude. The proof rests on a lower bound for
-`L * log 2 - K * log 3` taken from hamsade-google/collatz-mcycles-lean (`logGap_pade` below).
-mmusson/collatz proves the bound `2 ^ 171 * ℓ ^ 59` (`Collatz.C_cycle_min_le_poly59`), which is
-smaller for `ℓ` below about `2 ^ 341`; read in source, not built or checked here. -/
+/-- Every cycle of length `k` contains a number that is at most `4 * k ^ 10 / 3`. There is no
+hypothesis. The bound is polynomial in the length, where the elementary bound is exponential
+(below `3 ^ k`); it is the smaller of the two for cycles of more than 31 steps. It excludes no
+cycle that other results do not already exclude. It is `cycle_min_le_of_logGap` with the gap
+`LogGap (1 / 4) 9`, which follows from `logGap_nine` above because `log (4 / 3) > 1 / 4`.
+mmusson/collatz proves the bound `2 ^ 171 * ℓ ^ 59` for an odd number of the cycle
+(`Collatz.C_cycle_min_le_poly59`), larger than this one for every `ℓ`; read in source, not built
+or checked here. -/
 theorem cycle_min_le_poly {n k : Nat} (hn : 0 < n) (hk : 0 < k) (hcyc : iter k n = n) :
-    ∃ j, 3 * iter j n ≤ 2 ^ 3583 * k ^ 49 := by
+    ∃ j, 3 * iter j n ≤ 4 * k ^ 10 := by
   sorry
 
 /-- A paradoxical sequence of length `j` has, among its first `j` terms, one that is at most
-`2 ^ 3583 * j ^ 49 / 3`. There is no hypothesis: this is `isParadoxical_min_le_of_logGap` with
-the gap supplied by `logGap_pade`. With constants of this size it says nothing about a sequence
-unless all of its first `j` terms exceed `2 ^ 3583 * j ^ 49 / 3`; what it has is that the bound
-is polynomial in the length. -/
+`4 * j ^ 10 / 3`. There is no hypothesis: this is `isParadoxical_min_le_of_logGap` with the gap
+`LogGap (1 / 4) 9` from `logGap_nine`. It says something about a sequence only when all of its
+first `j` terms exceed `4 * j ^ 10 / 3`, which is 1,431,655,765 and a third for `j = 8`, far above
+the terms of the known sequences of that length; what it has is that the bound is polynomial in
+the length. -/
 theorem isParadoxical_min_le_poly {n j : ℕ} (hp : IsParadoxical n j) :
-    ∃ i, i < j ∧ 3 * shortIter i n ≤ 2 ^ 3583 * j ^ 49 := by
+    ∃ i, i < j ∧ 3 * shortIter i n ≤ 4 * j ^ 10 := by
   sorry
 
 /-- If the first `j` shortcut steps from `n` have `3 ^ q < 2 ^ j`, where `q` counts the odd ones,
-and `2 ^ 3583 * j ^ 49 < 3 * n`, then `n` falls below itself within those `j` steps. There is no
-hypothesis: this is `exists_shortIter_lt_of_logGap` with the gap supplied by `logGap_pade`. It
-applies only to numbers above `2 ^ 3583 * j ^ 49 / 3`, so above `2 ^ 3581`, far beyond `2 ^ 71`,
-up to which every number has been checked by computer search. -/
+and `4 * j ^ 10 < 3 * n`, then `n` falls below itself within those `j` steps. There is no
+hypothesis: this is `exists_shortIter_lt_of_logGap` with the gap `LogGap (1 / 4) 9` from
+`logGap_nine`. It applies only to numbers above `4 * j ^ 10 / 3`, which is below `2 ^ 71`, the
+limit up to which every number has been checked by computer search, exactly when `j ≤ 133`. -/
 theorem exists_shortIter_lt_poly {n j : ℕ} (hlt : 3 ^ shortOdd j n < 2 ^ j)
-    (hsmall : 2 ^ 3583 * j ^ 49 < 3 * n) : ∃ i, i ≤ j ∧ shortIter i n < n := by
+    (hsmall : 4 * j ^ 10 < 3 * n) : ∃ i, i ≤ j ∧ shortIter i n < n := by
   sorry
 
 /-- Steiner (1978): the only cycle of the shortcut map that is one run of odd terms followed by
@@ -160,11 +175,12 @@ jtauber/collatz (at least 31 runs); also in EvanOman/collatz-lean
 (`CollatzBig.Circuit.no_circuit`, fewer than 6,586,818,670 odd terms). None of them was built or
 checked here. R. Stephan's formalization
 of Rozier and Terracol (rwst/lean-code, `RT/LocalMaxima.lean`) takes it as an axiom
-(`no_nontrivial_circuit`). The proof here rests on the gap bound already in this repository (the
-Padé estimate behind `logGap_pade`, which leaves fewer than 4208 odd terms) and a kernel
-computation for the rest; the library also proves Steiner's equation itself (`steiner_equation`)
-and the case of one local minimum of `not_isMCycle_of_le_91` without its search hypothesis
-(`not_isMCycle_one`), as lemmas in `Heavy/Circuits.lean`. The scope is one family of parity
+(`no_nontrivial_circuit`). The proof here rests on the gap bound of this repository
+(`logGap_nine`, used in the weaker form `2 ^ (-3583) / a ^ 48` for which the kernel computation
+was sized; it leaves fewer than 4208 odd terms) and a kernel computation for the rest; the library
+also proves Steiner's equation itself (`steiner_equation`) and the case of one local minimum of
+`not_isMCycle_of_le_91` without its search hypothesis (`not_isMCycle_one`), as lemmas in
+`Heavy/Circuits.lean`. The scope is one family of parity
 patterns: it says nothing about cycles with two or more runs of odd terms, beyond what
 `not_isMCycle_of_le_91` gives under its hypothesis. -/
 theorem circuit_eq_one {n a b : ℕ} (ha : 0 < a)
@@ -195,7 +211,7 @@ theorem not_isParadoxical_of_circuit {n a b : ℕ}
 /-- **Conditional on a logarithmic bound on the delay.** If every `n ≥ 2` reaches 1 within
 `α * log n` shortcut steps (natural logarithm), then the lengths of the paradoxical sequences
 are bounded. This is `isParadoxical_bounded_of_logGap_of_delay` with the gap supplied by
-`logGap_pade`, so the bound on the delay is the only hypothesis.
+`logGap_nine`, so the bound on the delay is the only hypothesis.
 
 That hypothesis is Conjecture 6.2 of Rozier and Terracol (2026). It is open, and stronger than the
 Collatz conjecture (which says only that the delay is finite), so this theorem does not reduce the
@@ -228,7 +244,7 @@ theorem finite_isParadoxical_of_delay {α : ℝ}
 
 /-- **Conditional on Rozier's lower bound hypothesis.** If `LowerBoundHypothesis` holds, the
 lengths of the paradoxical sequences are bounded. This is
-`isParadoxical_bounded_of_logGap_of_lowerBoundHypothesis` with the gap supplied by `logGap_pade`,
+`isParadoxical_bounded_of_logGap_of_lowerBoundHypothesis` with the gap supplied by `logGap_nine`,
 so the lower bound hypothesis is the only hypothesis.
 
 It composes two published results (see the second list): Rozier's Theorem 4.1 (2017), in a weak
@@ -249,46 +265,47 @@ theorem finite_isParadoxical_of_lowerBoundHypothesis (hL : LowerBoundHypothesis)
   sorry
 
 /-- A paradoxical sequence of length `j` with at most `R` bursts (maximal runs of odd terms among
-its first `j` terms, `shortBursts`) satisfies `2 ^ (j * 5 ^ R) ≤ (2 ^ 3583 * j ^ 49) ^ ((2 * R + 1)
+its first `j` terms, `shortBursts`) satisfies `2 ^ (j * 5 ^ R) ≤ (4 * j ^ 10) ^ ((2 * R + 1)
 * 8 ^ R)`. There is no hypothesis. The left side grows exponentially in `j` and the right side
-polynomially, so for each `R` this bounds `j`: the largest lengths it allows are 20,568 for
-`R = 1`, 55,751 for `R = 2`, 126,544 for `R = 3`, 263,375 for `R = 4` and 994,389 for `R = 6`.
+polynomially, so for each `R` this bounds `j`: the largest lengths it allows are 429 for `R = 1`,
+1,357 for `R = 2`, 3,423 for `R = 3` and 7,737 for `R = 4`.
 For `R ≤ 2` it is superseded by `not_isParadoxical_of_shortBursts_le_two`, which excludes every
 length.
 
 It is `two_pow_le_of_shortBursts_le` of `Challenge.lean` with the term supplied by
-`isParadoxical_min_le_poly`, which is at most `2 ^ 3583 * j ^ 49 / 3`. The method is that of
+`isParadoxical_min_le_poly`, which is at most `4 * j ^ 10 / 3`. The method is that of
 Simons and de Weger (2005) for cycles with a given number of local minima, and its key
 inequality is a step of M. Musson's `runs_growth` (mmusson/collatz) and Lemma 3.1 of O. J. Said
 Duran's preprint (2026). The argument is R. Stephan's reduction, with the gap bound of
-`logGap_pade` in place of Rhin's axiom and `shortIter_growth_of_shortBursts_le` in place of his
+`logGap_nine` in place of Rhin's axiom and `shortIter_growth_of_shortBursts_le` in place of his
 excursion hypothesis; see `isParadoxical_length_of_logGap_of_shortBursts_le` in the second list
 for the reduction and for the related finiteness results for cycles and for sequences up to their
 coefficient stopping time. The same bound, with Rhin's bound as the one outside input and the
 better exponent `(log₂ 3) ^ R` (lengths below 160, 502, 1112, … for `R = 1, 2, 3, …`), was stated
 and proved on paper earlier in the public repository Polik9000/Collatz-conjecture (Phase 3,
 December 2026, Corollary 6.1; not refereed, no license, not formalized; read in source). What is
-particular here is that no outside input is used, the gap bound being proved here, and that
-every step is checked by Lean's kernel; the exponent `(8 / 5) ^ R` is weaker than theirs.
+particular here is that no outside result is assumed, the gap bound being built and checked here,
+and that every step is checked by Lean's kernel; the exponent `(8 / 5) ^ R` is weaker than
+theirs, and so are the lengths for `R ≤ 3`.
 
 The scope is small. The 593 paradoxical sequences that Rozier and Terracol list have from 3 to 25
 bursts, about a quarter of their lengths, which are at most 92; the bound says nothing about
 them, and nothing about a sequence whose number of bursts grows with its length. -/
 theorem isParadoxical_length_of_shortBursts_le {n j R : ℕ} (hp : IsParadoxical n j)
-    (hR : shortBursts j n ≤ R) : 2 ^ (j * 5 ^ R) ≤ (2 ^ 3583 * j ^ 49) ^ ((2 * R + 1) * 8 ^ R) := by
+    (hR : shortBursts j n ≤ R) : 2 ^ (j * 5 ^ R) ≤ (4 * j ^ 10) ^ ((2 * R + 1) * 8 ^ R) := by
   sorry
 
 /-- A paradoxical sequence of length `j` with at most `R` bursts starts at a number `n` with
-`(n + 1) ^ 5 ^ R ≤ (2 ^ 3583 * j ^ 49) ^ 8 ^ R`. There is no hypothesis. It is
+`(n + 1) ^ 5 ^ R ≤ (4 * j ^ 10) ^ 8 ^ R`. There is no hypothesis. It is
 `shortIter_growth_of_shortBursts_le` of `Challenge.lean`, which bounds the start by the least
 term, with `isParadoxical_min_le_poly`; the sources are those of the theorem above.
 
 It is weak: it improves on `isParadoxical_lt_three_pow` (`n < 3 ^ j`) only for lengths of at
-least 10,959 when `R = 3`, 17,674 when `R = 4` and 45,961 when `R = 6` (for `R ≤ 2` there is
-nothing to bound, by `not_isParadoxical_of_shortBursts_le_two`). For `j = 8` and `R = 3`, the
-case of the five shortest known sequences, it allows every start up to `2 ^ 15278 - 1`. -/
+least 204 when `R = 3`, 360 when `R = 4` and 1,090 when `R = 6` (for `R ≤ 2` there is nothing to
+bound, by `not_isParadoxical_of_shortBursts_le_two`). For `j = 8` and `R = 3`, the case of the
+five shortest known sequences, it allows every start up to `2 ^ 131 - 1`. -/
 theorem isParadoxical_start_of_shortBursts_le {n j R : ℕ} (hp : IsParadoxical n j)
-    (hR : shortBursts j n ≤ R) : (n + 1) ^ 5 ^ R ≤ (2 ^ 3583 * j ^ 49) ^ 8 ^ R := by
+    (hR : shortBursts j n ≤ R) : (n + 1) ^ 5 ^ R ≤ (4 * j ^ 10) ^ 8 ^ R := by
   sorry
 
 /-- For each `R`, the paradoxical sequences with at most `R` bursts have bounded lengths. There
@@ -335,8 +352,8 @@ three: the sequences of 8 steps from 7, 9, 18, 19 and 25 have three bursts (amon
 ones they are the only ones).
 
 The proof is a computation in Lean's kernel on top of the bounds above. With `R = 2`,
-`isParadoxical_length_of_shortBursts_le` excludes every length above 55,751; each length up to
-55,751 has a certificate that combines `two_pow_le_of_shortBursts_le` with the inequality
+`isParadoxical_length_of_shortBursts_le` excludes every length above 1,357; each length up to
+1,357 has a certificate that combines `two_pow_le_of_shortBursts_le` with the inequality
 `2 ^ j * m ^ q ≤ (3 * m + 1) ^ q` for the least term `m` (the form of Rozier and Terracol's
 Theorem 4.2 and Corollary 4.3 behind `isParadoxical_min_le_of_logGap`) and leaves only lengths up
 to 149 with `m ≤ 3342`; so every term is below
@@ -388,12 +405,13 @@ case, and a finite check settles `q ≤ 12`. R. Stephan's formalization of their
 an axiom (`Ellison.pillai_lower_bound`) and does not state Lemma B.2. The same file also has a
 two-sided gap bound from Rhin's bound, taken as an axiom (`RT.nearCycle_rhin_bound`,
 `|2 ^ j - 3 ^ q| ≥ (3 ^ q / e) * max j q ^ (-13.3)`), which would serve here in place of
-`linearForm_lower_bound_neg`. Here Lemma B.1 is not used and not proved. The Padé approximants
-behind `logGap_pade` (from the vendored `CollatzMCycles` library) give the other side of the gap
-too, `q log 3 - j log 2 ≥ 2 ^ (-3583) / q ^ 48` whenever `2 ^ j < 3 ^ q`
-(`linearForm_lower_bound_neg` in the library, by that library's argument adapted to a negative
-linear form); it excludes the second case for 8192 or more odd terms, and a kernel computation
-excludes it for fewer. We found no earlier formal statement of Lemma B.2 in the sources we
+`linearForm_lower_bound_neg`. Here Lemma B.1 is not used and not proved. The bound behind
+`logGap_nine` is on the absolute value of the linear form, so it gives the other side of the gap
+too, `q log 3 - j log 2 ≥ log (3 / 2) / q ^ 9` whenever `2 ^ j < 3 ^ q`
+(`linearForm_lower_bound_neg_nine` in the library). The proof uses it in the weaker form
+`2 ^ (-3583) / q ^ 48` (`linearForm_lower_bound_neg`), for which the kernel computation was
+sized: it excludes the second case for 8192 or more odd terms, and a kernel computation excludes
+it for fewer. We found no earlier formal statement of Lemma B.2 in the sources we
 searched.
 
 What it means: a near-cycle misses a cycle by the least amount possible from above, ending one

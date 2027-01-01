@@ -30,8 +30,8 @@ circuit).
 
 The remaining step, that `3 ^ a < 2 ^ (a + b) < 3 ^ a + 2 ^ b` forces
 `2 ^ a < 2 ^ 3584 * a ^ 48`, needs a lower bound on `(a + b) log 2 - a log 3`; it is in
-`Heavy/Circuits.lean`, which takes the bound from the Padé estimate of the vendored
-`CollatzMCycles` library.
+`Heavy/Circuits.lean`, which takes it from the gap bound of the vendored `EvanOman` library
+(`logGap_nine`), in the weaker form `2 ^ (-3583) / a ^ 48` for which `circuit_small` is sized.
 -/
 
 @[expose] public section
