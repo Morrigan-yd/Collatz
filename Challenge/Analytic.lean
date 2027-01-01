@@ -50,6 +50,22 @@ starting numbers. -/
 def PredecessorsHavePositiveDensity : Prop :=
   ∀ a : ℕ, 0 < a → a % 3 ≠ 0 → HasPositiveLowerDensity {n | ∃ k, iter k n = a}
 
+/-- Rozier's function `μ` (2023, Section 3): `μ (p₁ ^ n₁ * ⋯ * p_k ^ n_k)` is
+`log (p₁ * ⋯ * p_k) + log (n₁ * ⋯ * n_k)` for distinct primes `p₁, …, p_k` and positive exponents,
+a sum over the prime factors of `m`. So `μ 1 = 0`, and `log (rad m) ≤ μ m ≤ log m` for `m ≥ 1`
+(Rozier's (10)). Rozier defines it on positive numbers; here `rozierMu 0 = 0`, a value that no
+statement uses. -/
+noncomputable def rozierMu (m : ℕ) : ℝ :=
+  ∑ p ∈ m.primeFactors, (Real.log p + Real.log (m.factorization p))
+
+/-- `(a, b, c)` is a `μ`-hit in the sense of Rozier (2023, Section 3): `a` and `b` are positive
+and coprime, `a + b = c`, and `log c > μ (a * b * c)`. As `μ` is at least the logarithm of the
+radical, every `μ`-hit is an `abc`-hit (`c > rad (a * b * c)`); Rozier reports 464 `μ`-hits among
+the 14,482,065 `abc`-hits below `10 ^ 18`, and the smallest is `(1, 239 ^ 2, 2 * 13 ^ 4)`
+(`isMuHit_one_57121`). -/
+def IsMuHit (a b c : ℕ) : Prop :=
+  0 < a ∧ 0 < b ∧ a + b = c ∧ Nat.Coprime a b ∧ rozierMu (a * b * c) < Real.log c
+
 /-! ## Proved here -/
 
 /-- **Conditional on `LogGap c μ`.** If the gap between `L * log 2` and `K * log 3` is at least
@@ -195,6 +211,60 @@ theorem isParadoxical_bounded_of_logGap_of_delay {c μ α : ℝ} (hc : 0 < c) (h
     ∃ B, ∀ n j, IsParadoxical n j → j ≤ B := by
   sorry
 
+/-- **Conditional on Rozier's lower bound hypothesis.** If `LowerBoundHypothesis` holds, there
+is a constant `α` such that every `n ≥ 2` reaches 1 within `α * log n` shortcut steps (natural
+logarithm). The conclusion is the hypothesis `hd` of `isParadoxical_bounded_of_logGap_of_delay`,
+the delay bound of Rozier and Terracol's Conjecture 6.2.
+
+This is a weak form of Theorem 4.1 of O. Rozier (2017): under the hypothesis, the delay of `n`
+(his total stopping time, the least `k` with `T^k(n) = 1`) is at most
+`γ_H * log n + O(log log n)`, with `γ_H = 41.677…`. Only the existence of some `α` is claimed
+here; the proof gives one that depends on the constant `C` of the hypothesis and is far larger
+than `γ_H` (about 780 for `C = 1`). The proof is Rozier's in substance: the hypothesis gives the
+conjecture (his Lemma 3.1, `conjecture_of_lowerBoundHypothesis`); the terms up to the first 1 are
+all different, so his Theorem 2.6 applies (`two_pow_le_of_distinct`); and where he splits
+between that theorem and the hypothesis at the ratio `r_H = 0.609…` of odd terms, the proof here
+multiplies powers of the two inequalities, which removes the ratio. It uses the hypothesis at
+every pair `(n, d)` with `n ≥ 2` and `d` the delay of `n`, besides its use in Lemma 3.1.
+
+This has been formalized before, in a stronger form: O. J. Said Duran's public repository (Lean,
+December 2026, no license; `TresNiveles.tiempo`, read in source, not built or checked here; five
+generated modules it imports are not in the repository) proves that if, for one `C`, the bound
+of the hypothesis holds at the lengths `654 * k`, `569 * k` and `449 * k` with exactly `412 * k`,
+`378 * k` and `330 * k` odd terms, for every `k > 0` and every start not divisible by 3, then
+every `x > 0` reaches 1 within `20929 * ⌊log₂ x⌋ + 20928 * (66 + C ^ 2) + 81` shortcut steps.
+By our reading the hypothesis gives those bounds with the same `C`, so his theorem implies this
+one; its hypothesis is weaker and its constant explicit (its coefficient of `log₂ x` is larger
+than the one the proof here gives).
+
+The hypothesis is open, and stronger than the conjecture, so this reduces nothing to anything
+weaker. The conclusion implies the conjecture as well, and is not known to follow from it. -/
+theorem exists_delay_le_of_lowerBoundHypothesis (h : LowerBoundHypothesis) :
+    ∃ α : ℝ, ∀ n : ℕ, 1 < n → ∃ k : ℕ, (k : ℝ) ≤ α * Real.log n ∧ shortIter k n = 1 := by
+  sorry
+
+/-- **Conditional on `LogGap c μ` and on Rozier's lower bound hypothesis.** The lengths of the
+paradoxical sequences are bounded; by `finite_isParadoxical_iff` there are then only finitely
+many paradoxical sequences.
+
+It is the composition of two published results: Rozier's Theorem 4.1 (2017), in the weak form
+`exists_delay_le_of_lowerBoundHypothesis`, gives the delay bound of Rozier and Terracol's
+Conjecture 6.2, and the argument at the end of their Section 6 (2026), here
+`isParadoxical_bounded_of_logGap_of_delay`, derives the bound on the lengths from that. Neither
+paper states the composition: Rozier and Terracol cite Rozier (2017) among the heuristics that
+support their Conjecture 6.2.
+
+The lower bound hypothesis is open, and stronger than the Collatz conjecture (it implies it:
+`conjecture_of_lowerBoundHypothesis`), so this theorem does not reduce the conjecture to anything
+weaker. What it shows is that the hypothesis gives more than the conjecture: finitely many
+paradoxical sequences, which we know of no way to derive from the conjecture alone. The gap
+bound is supplied without hypothesis in the third list (`logGap_pade`; there the theorem is
+`isParadoxical_bounded_of_lowerBoundHypothesis`). The bound `B` is only claimed to exist. -/
+theorem isParadoxical_bounded_of_logGap_of_lowerBoundHypothesis {c μ : ℝ} (hc : 0 < c)
+    (hμ : 0 ≤ μ) (h : LogGap c μ) (hL : LowerBoundHypothesis) :
+    ∃ B, ∀ n j, IsParadoxical n j → j ≤ B := by
+  sorry
+
 /-- **Terras's density theorem.** Almost every number falls below itself: the numbers `n` with
 `shortIter j n < n` for some `j` have natural density 1. (Terras, 1976, Theorems 1.11 and 1.17:
 the density of the numbers whose stopping time is at least `k` exists and tends to 0 as `k`
@@ -209,6 +279,131 @@ theorem has also been formalized in visvirial/collatz-conjecture-lean (`Collatz.
 with an explicit tail, `Collatz.density_tail_le`) and in jtauber/collatz (`Terras.terras`); neither
 was built or checked here. -/
 theorem hasDensityOne_exists_shortIter_lt : HasDensityOne {n : ℕ | ∃ j, shortIter j n < n} := by
+  sorry
+
+/-- **Conditional on `LogGap c μ`.** A paradoxical sequence of length `j` with at most `R`
+bursts (maximal runs of odd terms among its first `j` terms, `shortBursts` in `Challenge.lean`)
+satisfies `2 ^ (j * 5 ^ R) ≤ (j ^ (μ + 1) / (3 * c) + 1) ^ ((2 * R + 1) * 8 ^ R)`. Taking
+logarithms, `j ≤ (2 * R + 1) * (8 / 5) ^ R * log₂ (j ^ (μ + 1) / (3 * c) + 1)`, whose right side
+grows only like `log j`; so for each `R` the lengths are bounded.
+
+It is `two_pow_le_of_shortBursts_le` of `Challenge.lean` with the term supplied by
+`isParadoxical_min_le_of_logGap`, which is at most `j ^ (μ + 1) / (3 * c)`. The method is that of
+Simons and de Weger (2005) for cycles with a given number of local minima, with the gap bound in
+the role of their linear form in logarithms; see `shortIter_growth_of_shortBursts_le` for the
+sources of the key inequality.
+
+The argument is R. Stephan's reduction for paradoxical sequences whose parity word has `R`
+circuits `1 ^ a 0 ^ e` (rwst/lean-code, `finite_RCircuitSlice` with its engine
+`finite_of_pigeonhole`): a pigeonhole over the runs, a polynomial bound on the least term, a bound
+on the largest term by a power of the least, and an exponential against a polynomial. There
+Rhin's bound is a cited axiom, and the bound on the largest term is a hypothesis (`hexc`) that the
+repository does not discharge. What is added here is `shortIter_growth_of_shortBursts_le`, which
+gives a bound of that kind for every stretch with at most `R` bursts, and the gap hypothesis in
+place of Rhin's axiom (in the third list `logGap_pade`, proved here). By our reading the growth
+bound gives `hexc` on his slice `R` with `β = 2 * (8 / 5) ^ R`, since every term of a
+paradoxical sequence is at least 3; that is not proved here, as it would need a bridge between
+his definitions and these (read in source, not built or checked here).
+
+For cycles, the finiteness for each number of runs of odd terms is formalized in M. Musson's
+mmusson/collatz (`finite_T_cycles_bounded_runs`), which credits it to Steiner and to Simons and
+de Weger (2005). For a number whose sequence ends at or above it at its coefficient stopping time
+(where the number is the least term), O. J. Said Duran (2026, Theorem D) bounds the length and
+the start for each number of runs, from the bound of Laurent, Mignotte and Nesterenko, which his
+Lean version takes as a hypothesis; none of the 593 known paradoxical sequences is of that kind.
+For paradoxical sequences in general the bound was stated and proved on paper before, with
+Rhin's bound as the one outside input and the better exponent `(log₂ 3) ^ R` in place of
+`(8 / 5) ^ R`, in the public repository Polik9000/Collatz-conjecture (Phase 3, December 2026,
+Corollary 6.1: every paradoxical sequence with at most `R` bursts has fewer than 160 steps for
+`R = 1`, 502 for `R = 2` and 1112 for `R = 3`; not refereed, no license, not formalized; read in
+source). The form here, with the gap bound as a named hypothesis that the third list proves, is
+not stated there. -/
+theorem isParadoxical_length_of_logGap_of_shortBursts_le {c μ : ℝ} (hc : 0 < c) (hμ : 0 ≤ μ)
+    (h : LogGap c μ) {n j R : ℕ} (hp : IsParadoxical n j) (hR : shortBursts j n ≤ R) :
+    (2 : ℝ) ^ (j * 5 ^ R) ≤ ((j : ℝ) ^ (μ + 1) / (3 * c) + 1) ^ ((2 * R + 1) * 8 ^ R) := by
+  sorry
+
+/-- **Conditional on `LogGap c μ`.** A paradoxical sequence of length `j` with at most `R`
+bursts starts at a number `n` with `(n + 1) ^ 5 ^ R ≤ (j ^ (μ + 1) / (3 * c) + 1) ^ 8 ^ R`, so
+`log (n + 1)` is at most `(8 / 5) ^ R` times `log (j ^ (μ + 1) / (3 * c) + 1)`. It is
+`shortIter_growth_of_shortBursts_le` of `Challenge.lean`, which bounds the start by the least
+term, with `isParadoxical_min_le_of_logGap`; the sources are those of the theorem above. It
+improves on `isParadoxical_lt_three_pow` (`n < 3 ^ j`) only when
+`(8 / 5) ^ R * log (j ^ (μ + 1) / (3 * c) + 1) < j * log 3`. -/
+theorem isParadoxical_start_of_logGap_of_shortBursts_le {c μ : ℝ} (hc : 0 < c) (hμ : 0 ≤ μ)
+    (h : LogGap c μ) {n j R : ℕ} (hp : IsParadoxical n j) (hR : shortBursts j n ≤ R) :
+    ((n : ℝ) + 1) ^ 5 ^ R ≤ ((j : ℝ) ^ (μ + 1) / (3 * c) + 1) ^ 8 ^ R := by
+  sorry
+
+/-- Rozier (2023), Theorem 4.1, an unconditional dichotomy for the parity patterns with exactly
+one even term. If exactly one of the first `j` shortcut terms of a positive `n` is even, the
+term at position `k`, then `n > 2 ^ (j + 1) / (3 * j ^ 2) - 1`, written here as
+`2 ^ (j + 1) < 3 * j ^ 2 * (n + 1)`, or `(1, b, b + 1)` is a `μ`-hit with `b = shortIter k n + 1`.
+Rozier assumes `j ≥ 2` and `n > 0`; only `n > 0` is assumed here, which adds `j = 1`. At
+`n = 0`, `j = 1` both parts fail.
+
+The proof is his. Write `n + 1 = 2 ^ k * A`, so `b = 3 ^ k * A` and `b + 1 = 2 ^ (j - k) * B`. If
+`(1, b, b + 1)` is not a `μ`-hit, then
+`log (b + 1) ≤ μ (b * (b + 1)) ≤ log 3 + log k + log 2 + log (j - k) + log A + log B`, which gives
+`2 ^ j ≤ 6 * k * (j - k) * (n + 1)`, and `4 * k * (j - k) ≤ j ^ 2`. For `k = 0`, `n + 2` is a
+multiple of `2 ^ j` and the bound holds directly. It is strict because 3 does not divide
+`2 ^ (j + 1)`.
+
+Scope. This is a dichotomy, not a lower bound: the first part fails for some members (below),
+and whether there are infinitely many `μ`-hits at all is open (his Conjecture 5.3; by his
+Theorem 5.2 there are if there are infinitely many Wieferich primes). Rozier's Table 2 lists 25
+`μ`-hits of this form, with `j` from 19 to 28,107, at which both parts hold. Rozier found the
+first part true in every case he computed (all `j ≤ 5000`, and part of the members up to
+`j = 30 000`); an exact computation for this repository, outside Lean, confirms it for every
+`j ≤ 2000`. The first part is not true in general: O. J. Said Duran (2026), in a search of all
+`j ≤ 10 ^ 6` in his public repository (no license; read in source), finds members at which it
+fails for `j = 59574` and for every `j` from 643,917 to 643,921, each with a `μ`-hit, as the
+theorem requires. The eleven members he lists were checked again for this repository with exact
+integers, outside Lean; his search was not rerun. The statement concerns this one family of
+patterns: it does not give the lower bound hypothesis in general, and it says nothing about
+cycles. Rozier's
+Theorem 2.1, that the `abc` conjecture would give `n ≥ K (ε) * 2 ^ ((1 - ε) * j)` on this
+family, is not stated here; he concludes that `abc` is "very unlikely to imply" the Collatz
+conjecture. Said Duran derives that bound in Lean with no hypothesis (`UnParRozier.un_par`: for
+every `δ > 0` some `K > 0` with `K * 2 ^ ((1 - δ) * j) ≤ n` whenever `j ≥ 2` and
+`0 < n < 2 ^ j`), from openai/math's Lean proof of `abc` in the form "for every `ε > 0` some
+`K > 0` with `c ≤ K * rad (a * b * c) ^ (1 + ε)`" (`OAI.NumberTheory.ABC.Conjecture`), which
+names no value of `K`; so his bound has no explicit constant. That repository says that its
+"manuscripts and supporting proof artifacts" were produced by an unnamed internal OpenAI model,
+and calls the manuscripts "raw research data"; we know of no refereed version. It also states
+`abc` with an explicit, astronomically large constant
+(`OAI.NumberTheory.ABC.Effective.explicit_abc_bound`), which has not been applied here. Neither
+repository was built or checked here, and the bound concerns this one family too. -/
+theorem two_pow_succ_lt_or_isMuHit {n j k : ℕ} (hn : 0 < n) (h : shortOdd j n + 1 = j)
+    (hk : k < j) (he : shortIter k n % 2 = 0) :
+    2 ^ (j + 1) < 3 * j ^ 2 * (n + 1) ∨ IsMuHit 1 (shortIter k n + 1) (shortIter k n + 2) := by
+  sorry
+
+/-- Rozier's bound with `C = 1` on the patterns with exactly one even term, unless there is a
+`μ`-hit: under the hypotheses of the theorem above, `EntropyBound 1 n j` holds, or
+`(1, b, b + 1)` is a `μ`-hit with `b = shortIter k n + 1`. This is how Rozier sums up his
+Theorem 4.1 (2023, Section 1), and after it he notes that its bound is slightly stronger than the
+one of the hypothesis with `C = 1`. The proof: the first part of the theorem above gives the bound
+for `n ≥ 3`, with `2 * (j - 1) ^ (j - 1) ≤ j ^ (j - 1)` (Bernoulli's inequality); the pairs with
+`n ≤ 2` are `(n, j) = (1, 2), (1, 3), (2, 1), (2, 2)` and are checked one by one.
+
+With `C = 0` the bound fails on this family: Rozier (2017, Section 6.2) found 3741 failures for
+`j ≤ 10 000`; the first two are `n = 1`, `j = 3` and `n = 5095423`, `j = 29` (computed here). With
+`C = 1` it holds for every `j ≤ 2000` (an exact computation for this repository, outside Lean),
+and Rozier (2023, Figure 1) reports it for `2 ≤ j ≤ 30 000`. It fails for larger `j`:
+O. J. Said Duran (2026) gives a number `n < 2 ^ 643918`, with `n + 1 = 2 ^ 500108 * A` and
+`A = (-3 ^ (-500108)) mod 2 ^ 143813`, whose first 643,921 shortcut terms have exactly one even
+term, at position 500,108, and for which `EntropyBound 1 n j` fails at `j = 643918` and at
+`j = 643921`, where it needs `C > 1.191` (checked by Lean's kernel in his public repository, no
+license, `ContraejemploRozier.falso`; read in source, not built or checked here; checked again for
+this repository with exact integers, outside Lean, the trajectory included). There the first
+part of the theorem above fails, so `(1, b, b + 1)` is a `μ`-hit and the `μ`-hit alternative
+cannot be dropped. Whether the hypothesis holds with some larger `C` is open. As for the theorem
+above, this is one family, far from the patterns near the line `3 ^ q = 2 ^ j`; it gives neither
+the hypothesis in general nor anything about cycles. -/
+theorem entropyBound_one_or_isMuHit {n j k : ℕ} (hn : 0 < n) (h : shortOdd j n + 1 = j)
+    (hk : k < j) (he : shortIter k n % 2 = 0) :
+    EntropyBound 1 n j ∨ IsMuHit 1 (shortIter k n + 1) (shortIter k n + 2) := by
   sorry
 
 /-! ## Known, not yet proved here -/

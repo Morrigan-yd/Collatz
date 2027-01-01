@@ -29,6 +29,7 @@ Each property, with what satisfies it and what does not:
   not `not_isParadoxical_seven_seven`.
 * `EntropyBound`: `entropyBound_zero_one_two`; not `not_entropyBound_zero_three_two`, and
   `not_entropyBound_one_one` for every constant.
+* `IsMuHit`: `isMuHit_one_57121`; not `not_isMuHit_one_one` (both in `OneEven`).
 
 Nothing elementary satisfies `LogGap`: any instance of it is a theorem about how well
 `log 3 / log 2` can be approximated. So its witness is in the `Heavy` library, with the results

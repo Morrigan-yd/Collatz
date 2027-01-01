@@ -194,6 +194,187 @@ theorem finite_isParadoxical_of_delay {α : ℝ}
     {p : ℕ × ℕ | IsParadoxical p.1 p.2}.Finite := by
   sorry
 
+/-- **Conditional on Rozier's lower bound hypothesis.** If `LowerBoundHypothesis` holds, the
+lengths of the paradoxical sequences are bounded. This is
+`isParadoxical_bounded_of_logGap_of_lowerBoundHypothesis` with the gap supplied by `logGap_pade`,
+so the lower bound hypothesis is the only hypothesis.
+
+It composes two published results (see the second list): Rozier's Theorem 4.1 (2017), in a weak
+form, turns the hypothesis into the delay bound of Rozier and Terracol's Conjecture 6.2, and the
+end of their Section 6 (2026) turns that into finitely many paradoxical sequences; neither paper
+states the composition. The hypothesis is open and stronger than the Collatz conjecture, which it
+implies (`conjecture_of_lowerBoundHypothesis`), so this theorem does not reduce the conjecture to
+anything weaker. The bound is only claimed to exist. -/
+theorem isParadoxical_bounded_of_lowerBoundHypothesis (hL : LowerBoundHypothesis) :
+    ∃ B, ∀ n j, IsParadoxical n j → j ≤ B := by
+  sorry
+
+/-- **Conditional on Rozier's lower bound hypothesis.** If `LowerBoundHypothesis` holds, there
+are only finitely many paradoxical sequences, as pairs `(n, j)` of a start and a length. It is the
+theorem above combined with `finite_isParadoxical_iff`. -/
+theorem finite_isParadoxical_of_lowerBoundHypothesis (hL : LowerBoundHypothesis) :
+    {p : ℕ × ℕ | IsParadoxical p.1 p.2}.Finite := by
+  sorry
+
+/-- A paradoxical sequence of length `j` with at most `R` bursts (maximal runs of odd terms among
+its first `j` terms, `shortBursts`) satisfies `2 ^ (j * 5 ^ R) ≤ (2 ^ 3583 * j ^ 49) ^ ((2 * R + 1)
+* 8 ^ R)`. There is no hypothesis. The left side grows exponentially in `j` and the right side
+polynomially, so for each `R` this bounds `j`: the largest lengths it allows are 20,568 for
+`R = 1`, 55,751 for `R = 2`, 126,544 for `R = 3`, 263,375 for `R = 4` and 994,389 for `R = 6`.
+For `R ≤ 2` it is superseded by `not_isParadoxical_of_shortBursts_le_two`, which excludes every
+length.
+
+It is `two_pow_le_of_shortBursts_le` of `Challenge.lean` with the term supplied by
+`isParadoxical_min_le_poly`, which is at most `2 ^ 3583 * j ^ 49 / 3`. The method is that of
+Simons and de Weger (2005) for cycles with a given number of local minima, and its key
+inequality is a step of M. Musson's `runs_growth` (mmusson/collatz) and Lemma 3.1 of O. J. Said
+Duran's preprint (2026). The argument is R. Stephan's reduction, with the gap bound of
+`logGap_pade` in place of Rhin's axiom and `shortIter_growth_of_shortBursts_le` in place of his
+excursion hypothesis; see `isParadoxical_length_of_logGap_of_shortBursts_le` in the second list
+for the reduction and for the related finiteness results for cycles and for sequences up to their
+coefficient stopping time. The same bound, with Rhin's bound as the one outside input and the
+better exponent `(log₂ 3) ^ R` (lengths below 160, 502, 1112, … for `R = 1, 2, 3, …`), was stated
+and proved on paper earlier in the public repository Polik9000/Collatz-conjecture (Phase 3,
+December 2026, Corollary 6.1; not refereed, no license, not formalized; read in source). What is
+particular here is that no outside input is used, the gap bound being proved here, and that
+every step is checked by Lean's kernel; the exponent `(8 / 5) ^ R` is weaker than theirs.
+
+The scope is small. The 593 paradoxical sequences that Rozier and Terracol list have from 3 to 25
+bursts, about a quarter of their lengths, which are at most 92; the bound says nothing about
+them, and nothing about a sequence whose number of bursts grows with its length. -/
+theorem isParadoxical_length_of_shortBursts_le {n j R : ℕ} (hp : IsParadoxical n j)
+    (hR : shortBursts j n ≤ R) : 2 ^ (j * 5 ^ R) ≤ (2 ^ 3583 * j ^ 49) ^ ((2 * R + 1) * 8 ^ R) := by
+  sorry
+
+/-- A paradoxical sequence of length `j` with at most `R` bursts starts at a number `n` with
+`(n + 1) ^ 5 ^ R ≤ (2 ^ 3583 * j ^ 49) ^ 8 ^ R`. There is no hypothesis. It is
+`shortIter_growth_of_shortBursts_le` of `Challenge.lean`, which bounds the start by the least
+term, with `isParadoxical_min_le_poly`; the sources are those of the theorem above.
+
+It is weak: it improves on `isParadoxical_lt_three_pow` (`n < 3 ^ j`) only for lengths of at
+least 10,959 when `R = 3`, 17,674 when `R = 4` and 45,961 when `R = 6` (for `R ≤ 2` there is
+nothing to bound, by `not_isParadoxical_of_shortBursts_le_two`). For `j = 8` and `R = 3`, the
+case of the five shortest known sequences, it allows every start up to `2 ^ 15278 - 1`. -/
+theorem isParadoxical_start_of_shortBursts_le {n j R : ℕ} (hp : IsParadoxical n j)
+    (hR : shortBursts j n ≤ R) : (n + 1) ^ 5 ^ R ≤ (2 ^ 3583 * j ^ 49) ^ 8 ^ R := by
+  sorry
+
+/-- For each `R`, the paradoxical sequences with at most `R` bursts have bounded lengths. There
+is no hypothesis: this is `isParadoxical_length_of_shortBursts_le`, where an exponential in `j`
+is bounded by a polynomial in `j`. The bound `B` is only claimed to exist (the theorem above
+gives it explicitly). -/
+theorem isParadoxical_bounded_of_shortBursts_le (R : ℕ) :
+    ∃ B, ∀ n j, IsParadoxical n j → shortBursts j n ≤ R → j ≤ B := by
+  sorry
+
+/-- For each `R`, there are only finitely many paradoxical sequences with at most `R` bursts, as
+pairs `(n, j)` of a start and a length. There is no hypothesis: the theorem above bounds `j`, and
+`isParadoxical_lt_three_pow` bounds `n` by `3 ^ j`. R. Stephan's rwst/lean-code proves the
+finiteness of each of its slices (paradoxical sequences whose parity word has `R` circuits
+`1 ^ a 0 ^ e`) by the same argument (`finite_RCircuitSlice`), with Rhin's bound as a cited axiom
+and under an excursion hypothesis (`hexc`) that the repository does not discharge; here
+`shortIter_growth_of_shortBursts_le` gives a bound of that kind (see
+`isParadoxical_length_of_logGap_of_shortBursts_le` in the second list; read in source, not built
+or checked here). -/
+theorem finite_isParadoxical_of_shortBursts_le (R : ℕ) :
+    {p : ℕ × ℕ | IsParadoxical p.1 p.2 ∧ shortBursts p.2 p.1 ≤ R}.Finite := by
+  sorry
+
+/-- There are only finitely many paradoxical sequences exactly when their numbers of bursts are
+bounded. One direction is `finite_isParadoxical_of_shortBursts_le`; the other holds because a
+sequence of `j` steps has at most `j` bursts and, by `finite_isParadoxical_iff`, finitely many
+sequences have bounded lengths. So a bound on the bursts of all paradoxical sequences is not a
+weaker hypothesis than finiteness, and with `conjecture_of_finite_isParadoxical` it gives no new
+route to the Collatz conjecture: it is the same open statement in other words. M. Musson's
+mmusson/collatz proves the analogue for cycles (`finitelyManyCycles_iff_runs_bounded`), and
+R. Stephan's rwst/lean-code a related equivalence for paradoxical sequences: a bound on the
+lengths of his slices that is uniform in their number of circuits holds exactly when there are
+finitely many paradoxical sequences
+(`uniform_slice_length_bound_iff_finitely_many_paradoxical`; read in source, not built or checked
+here). -/
+theorem finite_isParadoxical_iff_shortBursts_bounded :
+    {p : ℕ × ℕ | IsParadoxical p.1 p.2}.Finite ↔
+      ∃ R, ∀ n j, IsParadoxical n j → shortBursts j n ≤ R := by
+  sorry
+
+/-- No paradoxical sequence has at most two bursts (maximal runs of odd terms among its first `j`
+terms). There is no hypothesis. The least number of bursts a paradoxical sequence can have is
+three: the sequences of 8 steps from 7, 9, 18, 19 and 25 have three bursts (among the 593 known
+ones they are the only ones).
+
+The proof is a computation in Lean's kernel on top of the bounds above. With `R = 2`,
+`isParadoxical_length_of_shortBursts_le` excludes every length above 55,751; each length up to
+55,751 has a certificate that combines `two_pow_le_of_shortBursts_le` with the inequality
+`2 ^ j * m ^ q ≤ (3 * m + 1) ^ q` for the least term `m` (the form of Rozier and Terracol's
+Theorem 4.2 and Corollary 4.3 behind `isParadoxical_min_le_of_logGap`) and leaves only lengths up
+to 149 with `m ≤ 3342`; so every term is below
+1,051,451,208 (`shortIter_growth_of_shortBursts_le`), and a depth-first search over the parity
+vectors of those numbers, of 221,932 nodes, finds no such sequence. The search relies on
+Terras's periodicity theorem (`shortIter_add_two_pow_mul` in the first list).
+
+It contains `not_isParadoxical_of_circuit` above, the parity patterns `1 ^ a 0 ^ b` with one
+burst (Lemma A.1 of Rozier and Terracol), and it also covers the patterns that start with even
+terms, such as `0 ^ e 1 ^ a 0 ^ b`. The analogues for other families are known. For cycles,
+Steiner (1978, one run) and J. L. Simons (2005, two runs) showed that a cycle with at most two
+runs of odd terms is `1 → 2 → 1`, as M. Musson's mmusson/collatz cites them, and mmusson/collatz
+proves it with no hypothesis (`few_runs_cycle_trivial_uncond`). For a number whose sequence does
+not fall below it by its coefficient stopping time, O. J. Said Duran (2026) excludes up to 24 runs
+(Theorem A), up to 42 given his computation up to `3 * 10 ^ 11` (Theorem C) and up to 81 given
+Rozier and Terracol's verification up to `2.8 * 10 ^ 19` (Theorem B); his Lean version takes the
+bound of Laurent, Mignotte and Nesterenko, and for Theorems B and C the verification, as
+hypotheses. His Lean version also reaches 83 runs, with that bound or Rhin's and the hypothesis
+that every number from 2 to 46,645,791,847,966,786,687 reaches 1 within 2,480 steps
+(`OcelotasRozier.cst_83_lmn`, `cst_83_rhin`; read in source, not built or checked here). His
+Remark 12.3 reports that the case of two runs came first, with Rhin's bound.
+For paradoxical sequences in general it was stated earlier, with much more: the public
+repository Polik9000/Collatz-conjecture (Phase 3, December 2026, Theorem 8.1) finds, from Rhin's
+bound and an exact computation in Python that uses no records, that no paradoxical sequence has
+one or two bursts and that exactly 38 have at most seven (the five of 8 steps, with three, and 33
+of 27 steps, with six or seven); not refereed, no license, not formalized (read in source, the
+computation not rerun). What is particular here is the case of two bursts with no outside input,
+every step checked by Lean's kernel. Three bursts are not covered, and the 593 known sequences
+have from 3 to 25. -/
+theorem not_isParadoxical_of_shortBursts_le_two {n j : ℕ} (h : shortBursts j n ≤ 2) :
+    ¬ IsParadoxical n j := by
+  sorry
+
+/-- Rozier and Terracol, Lemma B.2 (*Paradoxical behavior in Collatz sequences*,
+arXiv:2502.00948v5, Appendix B): a *near-cycle*, a shortcut trajectory that comes back to one
+above its start (`shortIter j n = n + 1`), is a paradoxical sequence, unless `n = 1` or
+`n = j = 3`. The exception is `3 → 5 → 8 → 4`, with two odd terms and `3 ^ 2 > 2 ^ 3`; from
+`n = 1` the trajectory is at 2 after every odd number of steps; `n = 0` and `n = 2` never come
+back to one above themselves. The hypothesis `n ≠ 1` and the exception are theirs.
+
+Their proof: the lower bound of their Theorem 2.4 (`shortIter_remainder_bounds`) turns
+`shortIter j n = n + 1` into `(3 ^ q - 2 ^ j) * (n + 1) ≤ 2 ^ q`, with `q` odd terms; so either
+`3 ^ q < 2 ^ j`, and the sequence is paradoxical, or `3 ^ q` exceeds `2 ^ j` by at most
+`2 ^ q / (n + 1)`. Their Lemma B.1, `|2 ^ j - 3 ^ q| > 2.56 ^ q / 2` for `q > 12` (derived from
+Ellison's Theorem 3, 1971, for `q > 18`, and checked numerically for `13 ≤ q ≤ 18`; a less
+general form is Lemma 3.3 of Knight, 2026, as Rozier and Terracol note), excludes the second
+case, and a finite check settles `q ≤ 12`. R. Stephan's formalization of their paper
+(rwst/lean-code, `RT/NearCycles.lean`, read in source) proves Lemma B.1 with Ellison's bound as
+an axiom (`Ellison.pillai_lower_bound`) and does not state Lemma B.2. The same file also has a
+two-sided gap bound from Rhin's bound, taken as an axiom (`RT.nearCycle_rhin_bound`,
+`|2 ^ j - 3 ^ q| ≥ (3 ^ q / e) * max j q ^ (-13.3)`), which would serve here in place of
+`linearForm_lower_bound_neg`. Here Lemma B.1 is not used and not proved. The Padé approximants
+behind `logGap_pade` (from the vendored `CollatzMCycles` library) give the other side of the gap
+too, `q log 3 - j log 2 ≥ 2 ^ (-3583) / q ^ 48` whenever `2 ^ j < 3 ^ q`
+(`linearForm_lower_bound_neg` in the library, by that library's argument adapted to a negative
+linear form); it excludes the second case for 8192 or more odd terms, and a kernel computation
+excludes it for fewer. We found no earlier formal statement of Lemma B.2 in the sources we
+searched.
+
+What it means: a near-cycle misses a cycle by the least amount possible from above, ending one
+above its start, and the lemma says that, apart from those from 1 and `3 → 5 → 8 → 4`, every
+near-cycle is a paradoxical sequence. It excludes nothing; it classifies near-cycles. From their
+computations and their Conjecture 6.1, Rozier and Terracol expect exactly 21 near-cycles with
+`n > 1`: `(n, j) = (3, 3)` and 20 of their 593 paradoxical sequences, with `j` from 8 to 73 and
+`n` up to 3643. A search outside Lean finds no other with `n ≤ 10 ^ 8` and `j ≤ 1000`. Whether
+there are finitely many is open. -/
+theorem isParadoxical_of_shortIter_eq_add_one {n j : ℕ} (hn : n ≠ 1)
+    (h : shortIter j n = n + 1) (hex : ¬ (n = 3 ∧ j = 3)) : IsParadoxical n j := by
+  sorry
+
 /-! ## Known, not yet proved here -/
 
 -- Nothing is registered in this part at present.

@@ -66,6 +66,17 @@ def shortOdd : Nat → Nat → Nat
   | 0, _ => 0
   | j + 1, n => (if n % 2 = 0 then 0 else 1) + shortOdd j (shortStep n)
 
+/-- The number of *bursts* among the first `j` terms `n, shortStep n, …` of the shortcut
+trajectory of `n`, a burst being a maximal run of consecutive odd terms among them. Each burst
+is counted at its last term: an odd term that is either the last of the `j` terms or followed by
+an even one. A run cut off by the end of the `j` terms counts as one burst, and the term
+`shortIter j n` after them is not counted. It is the count `rachas n j` of O. J. Said Duran's
+preprint (2026, Section 11), which counts each burst at its first term instead. -/
+def shortBursts : Nat → Nat → Nat
+  | 0, _ => 0
+  | j + 1, n =>
+    (if n % 2 = 1 ∧ (j = 0 ∨ shortStep n % 2 = 0) then 1 else 0) + shortBursts j (shortStep n)
+
 /-- The `j` shortcut steps from `n` form a paradoxical sequence in the sense of Rozier and
 Terracol: `n` is above 2, the `q` odd steps among them do not make up for the halvings
 (`3 ^ q < 2 ^ j`, so that the sequence would end below `n` if `n` were large), and yet it ends at

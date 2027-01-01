@@ -8,3 +8,9 @@ public import Heavy.Matveev
 public import Heavy.MCycles
 public import Heavy.Circuits
 public import Heavy.ParadoxDelay
+public import Heavy.LowerBoundDelay
+public import Heavy.Bursts
+public import Heavy.FewBurstsCheck
+public import Heavy.FewBurstsRuns
+public import Heavy.FewBursts
+public import Heavy.NearCycles

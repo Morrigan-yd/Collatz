@@ -30,7 +30,12 @@ public import Collatz.HalfOdd
 public import Collatz.LowerBound
 public import Collatz.DistinctTerms
 public import Collatz.AllOdd
+public import Collatz.OneEven
 public import Collatz.Excursion
 public import Collatz.ParadoxShort
 public import Collatz.ParadoxDelay
+public import Collatz.LowerBoundDelay
 public import Collatz.TerrasDensity
+public import Collatz.Bursts
+public import Collatz.BurstsGap
+public import Collatz.NearCycle

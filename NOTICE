@@ -47,6 +47,12 @@ CollatzMCycles/ and CollatzMCycles.lean
     its first line, and the changes are listed in CollatzMCycles/PORTING.txt. No statement was
     changed.
 
+Heavy/NearCycles.lean
+    The proofs of bad_case_bound_neg and measure_bound_neg are adapted from those of
+    bad_case_bound and measure_bound in CollatzMCycles/Diophantine/Measure.lean (the port of
+    hamsade-google/collatz-mcycles-lean above, Apache License, Version 2.0), changed to cover a
+    negative linear form instead of a positive one.
+
 Matveev/ and Matveev.lean
     The library of jcobosmeta/lean-matveev-theorem
     (https://github.com/jcobosmeta/lean-matveev-theorem) at commit

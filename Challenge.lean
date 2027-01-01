@@ -85,6 +85,17 @@ def shortOdd : Nat → Nat → Nat
   | 0, _ => 0
   | j + 1, n => (if n % 2 = 0 then 0 else 1) + shortOdd j (shortStep n)
 
+/-- The number of *bursts* among the first `j` terms `n, shortStep n, …` of the shortcut
+trajectory of `n`, a burst being a maximal run of consecutive odd terms among them. Each burst
+is counted at its last term: an odd term that is either the last of the `j` terms or followed by
+an even one. A run cut off by the end of the `j` terms counts as one burst, and the term
+`shortIter j n` after them is not counted. It is the count `rachas n j` of O. J. Said Duran's
+preprint (2026, Section 11), which counts each burst at its first term instead. -/
+def shortBursts : Nat → Nat → Nat
+  | 0, _ => 0
+  | j + 1, n =>
+    (if n % 2 = 1 ∧ (j = 0 ∨ shortStep n % 2 = 0) then 1 else 0) + shortBursts j (shortStep n)
+
 /-- The `j` shortcut steps from `n` form a paradoxical sequence in the sense of Rozier and
 Terracol: `n` is above 2, the `q` odd steps among them do not make up for the halvings
 (`3 ^ q < 2 ^ j`, so that the sequence would end below `n` if `n` were large), and yet it ends at
@@ -505,6 +516,56 @@ theorem entropyBound_one_of_shortOdd_eq (n j : Nat) (hj : 0 < j)
     (h1 : ¬ (n = 1 ∧ j = 1)) (h : shortOdd j n = j) : EntropyBound 1 n j := by
   sorry
 
+/-- **Patterns with exactly one even term.** Exactly one of the first `j` shortcut terms
+`n, shortStep n, …` of `n` is even (`shortOdd j n + 1 = j`, the case `q = j - 1`) exactly when
+`3 ^ k * (n + 1) + 2 ^ k` is a multiple of `2 ^ j` for some `k < j`; in the proof, `k` is the
+position of the even term. The first `k` terms are odd, so `n + 1 = 2 ^ k * A`, and the even
+term is `3 ^ k * A - 1`; the `j - k - 1` odd terms after it make `3 ^ k * A + 1` a multiple of
+`2 ^ (j - k)`.
+
+This is Rozier's congruence `n ≡ -1 - (2 / 3) ^ k (mod 2 ^ j)` (2019, Example 2 on p. 4, quoted
+as congruence (7) of his 2023 paper), multiplied by `3 ^ k` as in his proof of Lemma 2.2 (2023).
+The characterization is formalized in O. J. Said Duran's public repository (2026, no license;
+`CasoRozier.patron` and `UnParRozier.terna`, in the form `n + 1 = 2 ^ k * a`,
+`3 ^ k * a + 1 = 2 ^ l * b`); read in source, not built or checked here. Rozier
+(2017, Lemma 6.1) lists the `j` solutions up to `2 ^ j` explicitly: `2 ^ j - 2` for `k = 0`, and
+`(2 / 3) ^ k * (b * 2 ^ (j - k) - 1) - 1` with `b = 2 ^ (-(j - k)) mod 3 ^ k` for `1 ≤ k < j`; that
+list is not stated here. The statement covers every `n` and every `j`; for `j = 0` both sides are
+false. -/
+theorem shortOdd_add_one_eq_iff (j n : Nat) :
+    shortOdd j n + 1 = j ↔ ∃ k, k < j ∧ (3 ^ k * (n + 1) + 2 ^ k) % 2 ^ j = 0 := by
+  sorry
+
+/-- Rozier (2017, Lemma 6.1, the lower bound): if exactly one of the first `j` shortcut terms of
+`n` is even, then `n ≥ 2 ^ (j / (1 + log₂ 3)) - 2`. Here it is written without real numbers: for
+all `a` and `c` with `3 ^ a ≤ 2 ^ c`, that is `c / a ≥ log₂ 3`, `2 ^ (a * j) ≤ (n + 2) ^ (a + c)`.
+The fractions `⌈a * log₂ 3⌉ / a` tend to `log₂ 3` from above, so these inequalities together say
+exactly `(n + 2) ^ (1 + log₂ 3) ≥ 2 ^ j`, which is Rozier's bound. With `a = 41` and `c = 65` it
+reads `n + 2 ≥ 2 ^ (41 * j / 106)`, and
+`41 / 106 = 0.38679…` against `1 / (1 + log₂ 3) = 0.38685…`. Rozier states it for `j ≥ 2` and
+`1 ≤ n ≤ 2 ^ j`; it holds for every `n` and `j`. The proof is his: with `k` the position of the
+even term, `2 ^ k ≤ n + 1` and `2 ^ j ≤ 3 ^ k * (n + 1) + 2 ^ k ≤ 3 ^ k * (n + 2)`.
+
+The bound is weak, as Rozier says ("quite weak compared to LBH"): it grows like `2 ^ (0.387 * j)`,
+while every number of the family is above `2 ^ (j + 1) / (3 * j ^ 2) - 1` unless a `μ`-hit, a
+rare kind of `abc` triple, turns up (Rozier 2023, Theorem 4.1: `two_pow_succ_lt_or_isMuHit` in
+`Challenge/Analytic.lean`). A far stronger bound without an explicit constant,
+`n ≥ K (δ) * 2 ^ ((1 - δ) * j)` for every `δ > 0`, is Rozier's Theorem 2.1 (2023) from the `abc`
+conjecture; O. J. Said Duran (2026) derives it in Lean for `j ≥ 2` and `0 < n < 2 ^ j`
+(`UnParRozier.un_par`), from openai/math's Lean proof of `abc` in the form "for every `ε > 0`
+some `K > 0` with `c ≤ K * rad (a * b * c) ^ (1 + ε)`", which names no value of `K`. That
+repository says that its "manuscripts and supporting proof artifacts" were produced by an
+unnamed internal OpenAI model; we know of no refereed version. Neither was built or checked
+here. The bound here is explicit and holds for every `n`.
+Both concern this one family only, and give neither the lower bound hypothesis nor anything
+about cycles. The family itself is far from the patterns that matter: with `q = j - 1` odd
+terms and `j ≥ 3`, `3 ^ q` is above `2 ^ j`, and far above as `j` grows; its members grow, so
+it says nothing about the patterns near the line `3 ^ q = 2 ^ j`, the ones that matter for
+descent and for cycles. -/
+theorem two_pow_mul_le_of_shortOdd_add_one_eq (n j a c : Nat) (h : shortOdd j n + 1 = j)
+    (hac : 3 ^ a ≤ 2 ^ c) : 2 ^ (a * j) ≤ (n + 2) ^ (a + c) := by
+  sorry
+
 /-- No shortcut trajectory that starts at or below `10 ^ 5` ever goes above 785,412,368. The bound
 is attained: the shortcut trajectory of 77671 reaches it after 39 steps. The proof is a
 computation checked inside Lean's kernel: the trajectory of every number in the range is followed
@@ -548,6 +609,61 @@ Theorem 5.3 with the computations it rests on as cited axioms (`RT.theorem_5_3`;
 built or checked here). -/
 theorem isParadoxical_le_of_length_lt (n j : Nat) (hj : j < 1539) (h : IsParadoxical n j) :
     n ≤ 785412368 := by
+  sorry
+
+/-- If the first `j` shortcut steps from `n` end at or above `n`, and at most `R` bursts (maximal
+runs of odd terms, `shortBursts`) occur among the first `j` terms, then each of the terms
+`n, …, shortIter j n` bounds each other one: `(T ^ k (n) + 1) ^ (5 ^ R) ≤ (T ^ i (n) + 1) ^ (8 ^ R)`
+for all `i, k ≤ j`. So `log (y + 1)` grows by at most the factor `(8 / 5) ^ R` from the least of
+these terms to the greatest. Nothing else is assumed; `n` may be 0, 1 or 2.
+
+The method and its key inequality are known. Along a burst of `a` odd terms from `x`, `2 ^ a`
+divides `x + 1` and each odd step multiplies `x + 1` by `3 / 2`; with `3 ^ 5 ≤ 2 ^ 8` the term
+`x'` at the end satisfies `(x' + 1) ^ 5 ≤ (x + 1) ^ 8`, and even steps only halve. This is the
+method of Simons and de Weger (2005) for cycles with a given number of local minima. Rozier and
+Terracol (Remark 5.5) propose, following a suggestion of J. Simons, to approach the coefficient
+stopping time conjecture through sequences with a fixed number of local maxima, which up to the
+ends of a stretch is its number of bursts; their Lemma A.1 is the case of one. The inequality is
+a step inside M. Musson's `runs_growth` (mmusson/collatz,
+`papers-lean/simons-de-weger-2005/RunGrowth.lean`), which bounds the odd steps of any stretch
+that starts at a run of odd terms by `log (x + 1)` and the number of runs, and which he uses for
+cycles and attributes to Simons and de Weger and to C. Hercher (2023, Lemma 14). It is also
+Lemma 3.1 of O. J. Said Duran's preprint (2026) raised to the fifth power, as his "binary sieve"
+does; he states the lemma up to the coefficient stopping time and notes that it holds along any
+orbit. What is done here is to apply it to a stretch that ends at or above its start and whose
+least term may lie inside it. That term is never preceded by an odd term (for the least term of
+a cycle this is Musson's `pred_even_of_min`), so no burst is counted on both sides of it, and the
+exponent is `R`, not `R + 1`. It cannot be `R - 1` in general: from 31 the first five terms are
+odd, there is one burst, and the stretch ends at 242, with `242 + 1 > 31 + 1`; from 27 the first
+eight terms have two bursts and the stretch ends at 242, with `(242 + 1) ^ 5 > (27 + 1) ^ 8`.
+
+For paradoxical sequences a bound of this kind was stated earlier, on paper, in the public
+repository Polik9000/Collatz-conjecture (Phase 3, December 2026, Theorem 5.2; not refereed, no
+license, not formalized; read in source): with `k` bursts, `n + 1 ≤ (T ^ s (n) + 1) ^ (θ ^ k)`,
+`θ = log₂ 3`, for a small term `T ^ s (n)` at which the sequence is split as it is here at the
+least term, an exponent better than `(8 / 5) ^ R`. The form here, every term against every other
+for any stretch that ends at or above its start, is not stated there; for cycles the same method
+gives the corresponding bounds in the work cited. -/
+theorem shortIter_growth_of_shortBursts_le {n j R i k : Nat} (hle : n ≤ shortIter j n)
+    (hR : shortBursts j n ≤ R) (hi : i ≤ j) (hk : k ≤ j) :
+    (shortIter k n + 1) ^ 5 ^ R ≤ (shortIter i n + 1) ^ 8 ^ R := by
+  sorry
+
+/-- The length bound that goes with the theorem above: if `0 < n ≤ shortIter j n` and at most `R`
+bursts occur among the first `j` terms, then `2 ^ (j * 5 ^ R) ≤ (T ^ i (n) + 1) ^ ((2 * R + 1) *
+8 ^ R)` for every `i ≤ j`. Taking logarithms, `j ≤ (2 * R + 1) * (8 / 5) ^ R * log₂ (y + 1)` for
+every term `y` of the stretch, the least one included. The `j` terms fall into at most `2 * R + 1`
+runs of odd and of even terms; a run of `L` odd terms from `y` has `2 ^ L ≤ y + 1`, and a run of
+`L` even terms from `y` has `2 ^ L ≤ y`; and the theorem above bounds every `y + 1`. The same
+count of runs is in R. Stephan's `shape_excursion_bound` (rwst/lean-code), as a pigeonhole over
+the runs. The hypothesis `0 < n` is needed: from 0 every term is 0.
+
+So a bound on the least term of a stretch with few bursts bounds its length. For paradoxical
+sequences the third list takes the bound from the gap between powers of 2 and 3
+(`isParadoxical_length_of_shortBursts_le`). -/
+theorem two_pow_le_of_shortBursts_le {n j R i : Nat} (hn : 0 < n) (hle : n ≤ shortIter j n)
+    (hR : shortBursts j n ≤ R) (hi : i ≤ j) :
+    2 ^ (j * 5 ^ R) ≤ (shortIter i n + 1) ^ ((2 * R + 1) * 8 ^ R) := by
   sorry
 
 /-! ## Known, not yet proved here -/

@@ -40,6 +40,13 @@ WITNESS|Collatz.EntropyBound|Collatz.entropyBound_zero_one_two
 COUNTER|Collatz.EntropyBound|Collatz.not_entropyBound_zero_three_two
 CLOSED|Collatz.LowerBoundHypothesis :: Rozier's lower bound hypothesis (2017, Hypothesis 2.3), the hypothesis of `conjecture_of_lowerBoundHypothesis`. It is open, so it has no witness; `not_forall_entropyBound_zero` shows that it fails with `C = 0`, and `not_entropyBound_one_one` that its exception `n = j = 1` is needed for every `C`. If it were false, that theorem would say nothing, and the README says that it is conditional on it
 
+TRAP|zero_pow_zero|Collatz.shortIter_growth_of_shortBursts_le|(Collatz.shortIter k n + 1) ^ 5 ^ R :: the base is at least 1 and the exponent `5 ^ R` is at least 1 for every `R`, so `0 ^ 0` never occurs; `R = 0` is allowed and gives `y + 1 ≤ y' + 1`, which is right for a stretch without bursts (tested with exact integers on all n ≤ 20000, j ≤ 120)
+TRAP|zero_pow_zero|Collatz.shortIter_growth_of_shortBursts_le|(Collatz.shortIter i n + 1) ^ 8 ^ R :: the base is at least 1 and the exponent `8 ^ R` is at least 1 for every `R`, so `0 ^ 0` never occurs
+TRAP|zero_pow_zero|Collatz.two_pow_le_of_shortBursts_le|(Collatz.shortIter i n + 1) ^ ((2 * R + 1) * 8 ^ R) :: the base is at least 1 and the exponent `(2 * R + 1) * 8 ^ R` is at least 1 for every `R`, so `0 ^ 0` never occurs; `j = 0` makes the left side `2 ^ 0 = 1`, which is true and wanted
+
+TRAP|mod_zero|Collatz.shortOdd_add_one_eq_iff|(3 ^ k * (n + 1) + 2 ^ k) % 2 ^ j :: the modulus `2 ^ j` is at least 1 for every `j`, so it is never 0; the remainder is 0 exactly when `2 ^ j` divides the number (the library proves the statement from the divisibility form)
+TRAP|zero_pow_zero|Collatz.two_pow_mul_le_of_shortOdd_add_one_eq|(n + 2) ^ (a + c) :: the base `n + 2` is at least 2, so it is never 0; at `a = c = 0` both sides are 1 and the statement says `1 ≤ 1`, which is what the real bound gives there
+
 # --- Challenge/Analytic.lean
 
 TRAP|div_zero|Collatz.LogGap|c / ↑K ^ μ :: `0 < K` is a hypothesis inside the definition, and a positive number to a real power is positive
@@ -61,6 +68,21 @@ WITNESS|Collatz.HasDensityOne|Collatz.hasDensityOne_univ
 COUNTER|Collatz.HasDensityOne|Collatz.not_hasDensityOne_even
 CLOSED|Collatz.PredecessorsHavePositiveDensity :: the hypothesis of the two dichotomy theorems. It was claimed in 2026 and is not proved here; if it were false, those two theorems would say nothing, and the README says that they are conditional on it
 
+TRAP|div_zero|Collatz.isParadoxical_length_of_logGap_of_shortBursts_le|↑j ^ (μ + 1) / (3 * c) :: the hypothesis `0 < c` makes the denominator positive
+TRAP|real_power|Collatz.isParadoxical_length_of_logGap_of_shortBursts_le|↑j ^ (μ + 1) :: the hypothesis `IsParadoxical n j` forces `j ≥ 1` (at `j = 0` it would need `3 ^ 0 < 2 ^ 0`), so the base is positive
+TRAP|zero_pow_zero|Collatz.isParadoxical_length_of_logGap_of_shortBursts_le|(↑j ^ (μ + 1) / (3 * c) + 1) ^ ((2 * R + 1) * 8 ^ R) :: the base is above 1 (`j ≥ 1`, `c > 0`) and the exponent `(2 * R + 1) * 8 ^ R` is at least 1 for every `R`; the power has a natural-number exponent, so `0 ^ 0` cannot occur
+TRAP|div_zero|Collatz.isParadoxical_start_of_logGap_of_shortBursts_le|↑j ^ (μ + 1) / (3 * c) :: the hypothesis `0 < c` makes the denominator positive
+TRAP|real_power|Collatz.isParadoxical_start_of_logGap_of_shortBursts_le|↑j ^ (μ + 1) :: the hypothesis `IsParadoxical n j` forces `j ≥ 1` (at `j = 0` it would need `3 ^ 0 < 2 ^ 0`), so the base is positive
+TRAP|zero_pow_zero|Collatz.isParadoxical_start_of_logGap_of_shortBursts_le|(↑n + 1) ^ 5 ^ R :: the base is above 3 (`IsParadoxical` needs `n > 2`) and the natural-number exponent `5 ^ R` is at least 1
+TRAP|zero_pow_zero|Collatz.isParadoxical_start_of_logGap_of_shortBursts_le|(↑j ^ (μ + 1) / (3 * c) + 1) ^ 8 ^ R :: the base is above 1 (`j ≥ 1`, `c > 0`) and the natural-number exponent `8 ^ R` is at least 1
+TRAP|real_log|Collatz.exists_delay_le_of_lowerBoundHypothesis|Real.log ↑n :: the logarithm is taken only under the hypothesis `1 < n` of the same quantifier, so `n ≥ 2` and `Real.log n > 0`; the values `Real.log 0 = Real.log 1 = 0` are never used, and `n` is cast to ℝ exactly
+
+TRAP|real_log|Collatz.rozierMu|Real.log ↑p :: `p` runs over the prime factors of `m`, so `p ≥ 2` and the logarithm is positive; `p` is cast to ℝ exactly
+TRAP|real_log|Collatz.rozierMu|Real.log ↑(m.factorization p) :: for a prime factor `p` of `m` the exponent `m.factorization p` is at least 1, so the logarithm is of a positive number (0 for the exponent 1, as in Rozier's `log n₁ ⋯ n_k`); `Real.log 0 = 0` is never used. For `m = 0` the sum is empty, and `IsMuHit` applies `rozierMu` only to `a * b * c` with `a, b > 0`, `c = a + b`
+TRAP|real_log|Collatz.IsMuHit|Real.log ↑c :: the same conjunction requires `0 < a`, `0 < b` and `a + b = c`, so `c ≥ 2` whenever it can hold and the logarithm is the true one; `Real.log 0 = 0` is never used
+WITNESS|Collatz.IsMuHit|Collatz.isMuHit_one_57121
+COUNTER|Collatz.IsMuHit|Collatz.not_isMuHit_one_one
+
 # --- Challenge/Heavy.lean
 
 TRAP|nat_div|Collatz.shortcut|n / 2 :: reached only in the branch where `n` is even, so the division is exact
@@ -72,3 +94,6 @@ TRAP|div_zero|Collatz.cycle_min_le|↑k ^ (Collatz.matveevExponent + 1) / (3 * C
 TRAP|real_power|Collatz.cycle_min_le|↑k ^ (Collatz.matveevExponent + 1) :: the hypothesis `0 < k` makes the base positive
 TRAP|real_log|Collatz.isParadoxical_bounded_of_delay|Real.log ↑n :: the logarithm is taken only under the hypothesis `1 < n` of the same quantifier, so `n ≥ 2` and `Real.log n > 0`; the values `Real.log 0 = Real.log 1 = 0` are never used, and `n` is cast to ℝ exactly
 TRAP|real_log|Collatz.finite_isParadoxical_of_delay|Real.log ↑n :: the logarithm is taken only under the hypothesis `1 < n` of the same quantifier, so `n ≥ 2` and `Real.log n > 0`; the values `Real.log 0 = Real.log 1 = 0` are never used, and `n` is cast to ℝ exactly
+TRAP|zero_pow_zero|Collatz.isParadoxical_length_of_shortBursts_le|(2 ^ 3583 * j ^ 49) ^ ((2 * R + 1) * 8 ^ R) :: the base is positive, since `IsParadoxical n j` forces `j ≥ 1`, and the exponent `(2 * R + 1) * 8 ^ R` is at least 1 for every `R`, so `0 ^ 0` never occurs
+TRAP|zero_pow_zero|Collatz.isParadoxical_start_of_shortBursts_le|(n + 1) ^ 5 ^ R :: the base is above 3 (`IsParadoxical` needs `n > 2`) and the exponent `5 ^ R` is at least 1
+TRAP|zero_pow_zero|Collatz.isParadoxical_start_of_shortBursts_le|(2 ^ 3583 * j ^ 49) ^ 8 ^ R :: the base is positive, since `IsParadoxical n j` forces `j ≥ 1`, and the exponent `8 ^ R` is at least 1

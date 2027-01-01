@@ -11,7 +11,13 @@
     "Collatz.finite_isParadoxical_iff",
     "Collatz.conjecture_of_finite_isParadoxical",
     "Collatz.isParadoxical_bounded_of_logGap_of_delay",
-    "Collatz.hasDensityOne_exists_shortIter_lt"
+    "Collatz.exists_delay_le_of_lowerBoundHypothesis",
+    "Collatz.isParadoxical_bounded_of_logGap_of_lowerBoundHypothesis",
+    "Collatz.hasDensityOne_exists_shortIter_lt",
+    "Collatz.isParadoxical_length_of_logGap_of_shortBursts_le",
+    "Collatz.isParadoxical_start_of_logGap_of_shortBursts_le",
+    "Collatz.two_pow_succ_lt_or_isMuHit",
+    "Collatz.entropyBound_one_or_isMuHit"
   ],
   "definition_names": [],
   "permitted_axioms": [

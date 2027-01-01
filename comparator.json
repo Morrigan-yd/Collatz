@@ -40,10 +40,14 @@
     "Collatz.entropy_le_of_distinct",
     "Collatz.two_pow_le_add_one_of_shortOdd_eq",
     "Collatz.entropyBound_one_of_shortOdd_eq",
+    "Collatz.shortOdd_add_one_eq_iff",
+    "Collatz.two_pow_mul_le_of_shortOdd_add_one_eq",
     "Collatz.shortIter_le_of_le",
     "Collatz.iter_le_of_le",
     "Collatz.isParadoxical_exists_le_of_length_lt",
-    "Collatz.isParadoxical_le_of_length_lt"
+    "Collatz.isParadoxical_le_of_length_lt",
+    "Collatz.shortIter_growth_of_shortBursts_le",
+    "Collatz.two_pow_le_of_shortBursts_le"
   ],
   "definition_names": [],
   "permitted_axioms": [
