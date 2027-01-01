@@ -26,8 +26,9 @@ The route is that of O. Rozier and C. Terracol (*Paradoxical behavior in Collatz
 3. **Each fixed number of bursts is finite.** For each R there are finitely many paradoxical
    sequences with at most R bursts (`finite_isParadoxical_of_shortBursts_le`, 3), their lengths
    are bounded (`isParadoxical_bounded_of_shortBursts_le`, 3), and the only ones with at most
-   three bursts are the five of 8 steps from 7, 9, 18, 19 and 25, so that none has one or two
-   (`isParadoxical_and_shortBursts_le_three_iff`, 3, a kernel computation with no hypothesis).
+   five bursts are the five of 8 steps from 7, 9, 18, 19 and 25, which have three, so that none
+   has one, two, four or five (`isParadoxical_and_shortBursts_le_five_iff`, 3, a kernel
+   computation with no hypothesis). The 27 steps from 432 have six.
 4. **The gap bound and what it gives.** `logGap_nine` (3) proves L·log 2 − K·log 3 ≥
    log(4/3)/K^9 whenever K > 0 and 3^K < 2^L. From it, every paradoxical sequence of j steps has a
    term at most 4·j^10/3 among its first j (`isParadoxical_min_le_poly`, 3). With the growth
@@ -67,6 +68,38 @@ The statements known here that give finiteness do so from hypotheses stronger th
 conjecture: a logarithmic delay (`finite_isParadoxical_of_delay`, 3) and Rozier's lower bound
 hypothesis (`finite_isParadoxical_of_lowerBoundHypothesis`, 3).
 
+## What cannot work, and why
+
+**Inequalities between the sizes of the terms.** The identity 2^j·(T^j(n) + 1) = 3^q·(n + 1) + F
+with F ≥ 0, the gap bound `logGap_nine` (3), and what follows from them by order alone, such as
+the library lemmas `succ_mul_sub_le_of_shortBursts` and `exists_le_shortIter_of_min`, hold for
+every sequence of positive reals that applies x ↦ x/2 and x ↦ (3x + 1)/2 in a prescribed order:
+their proofs use the parity of a term only to choose the map. Every such order with 3^q < 2^j is
+followed by a positive rational periodic point (J. C. Lagarias, Acta Arith. 56, 1990, as stated
+in Lemma 2 of L. Halbeisen and N. Hungerbühler, Acta Arith. 78, 1997). Its repetitions satisfy
+all these inequalities with a bounded least term and any number of bursts, and the order
+1…10…0 gives one burst and any length (checked in exact arithmetic outside Lean). So no
+combination of them bounds the bursts, nor the length for one burst. The bounds for a fixed
+number of bursts (step 4) rest on an integer fact: a burst of a odd terms from x needs 2^a to
+divide x + 1.
+
+**Bounds burst by burst.** That fact, the congruence that fixes the next burst, and the bounds
+on the total length of consecutive runs that are kernel-checked at fixed sizes in
+LeeMarshall1113/collatz-m-cycles, duyvt6663/collatz and jtauber/collatz (read in source, not
+built or checked here) hold as well for 3x + 5, with x + 5 in place of x + 1, whose cycle
+19 → 31 → 49 → 76 → 38 → 19 has paradoxical windows with any number of bursts. They serve a
+fixed number of bursts only: the growth over k bursts with A odd terms is at most (3/2)^A, so
+sharp bounds for k bursts come down to bounds on the total length of k runs, which are known
+one size at a time.
+
+**What remains.** An argument for the missing step must use integrality together with a
+property that 3x + 5 lacks; in the arguments known to us that property is a finite
+verification, such as the census behind `isParadoxical_le_of_le` (1). With m the least of the
+first j terms, there are finitely many paradoxical sequences exactly when some A gives
+2^j ≤ m^A for all of them (from `finite_isParadoxical_iff`, 2, and `isParadoxical_min_le_poly`,
+3; not in the lists). A = 19 suffices for the 593 known ones; along the 3x + 5 cycle through 19
+no A does (computed outside Lean). This restates the missing step; it does not bring it closer.
+
 ## Open questions
 
 "Prior work" names what the README and the doc comments of the lists credit; the README's
@@ -81,7 +114,7 @@ change this map, not what is expected.
 | Terras's coefficient stopping time conjecture (`coefficientStoppingTime`, 1, open) | It holds at every j < 301,994 (`coefficientStoppingTime_of_length_lt_301994`, 4); it is a statement about paradoxical sequences (`coefficientStoppingTime_iff_isParadoxical`, 1) and excludes other cycles (`noNontrivialCycle_of_coefficientStoppingTime`, 1) | Not known to imply the conjecture or to follow from it | Terras (1976); visvirial (j < 17,087,915 from its range to 2^40); O. J. Said Duran (no exception with up to 24 runs, with a gap bound as a hypothesis) | A larger j; cases by number of bursts with no hypothesis |
 | The four residue classes of Yolcu, Aaronson and Heule (`reachesOne_of_forall_iter_mod_eight_ne_one`, `_ne_five`, `_ne_seven`, `_ne_five_seven`, 1, open) | A trajectory that avoids any one class modulo 4, or one of the classes 2, 3, 4, 6 modulo 8, or both 1 and 5, or both 1 and 7 modulo 8, reaches 1 (`reachesOne_of_forall_iter_mod_four_ne`, `reachesOne_of_forall_iter_mod_eight_ne`, `_one_five`, `_one_seven`, 1) | Consequences of the conjecture that are themselves open | Their Conjectures 4.11 to 4.14; the authors propose them as easier targets and offer a reward for 4.11 to 4.13 | A proof of any of the four |
 | A bound on the bursts of all paradoxical sequences (the missing step) | The equivalence with finiteness (`finite_isParadoxical_iff_shortBursts_bounded`, 3) and the chain above | Equivalent to finiteness; the growth inequality loses a factor 8/5 per burst | Rozier and Terracol (Corollary 3.3, Conjecture 6.1); the analogue for cycles in mmusson/collatz; a related equivalence in R. Stephan's rwst/lean-code | An inequality whose loss does not compound with the number of bursts; a lower bound on the number of bursts that grows faster than logarithmically in j |
-| Classification for a larger fixed number of bursts | With at most three bursts: exactly the five of 8 steps from 7, 9, 18, 19 and 25 (`isParadoxical_and_shortBursts_le_three_iff`, 3); lengths at most 7,737 for four bursts (`isParadoxical_length_of_shortBursts_le`, 3) | Among the 593 known sequences the only ones with at most five bursts are those five (computed outside Lean); no classification for four or more bursts is proved here | Polik9000/Collatz-conjecture: length bounds on paper from Rhin's bound, and a Python computation that finds none with one or two bursts and 38 with at most seven. duyvt6663/collatz: kernel-checked bounds on the odd steps of r consecutive runs from any odd start below 2^N, with no cycle hypothesis (its "rise caps", for example at most 879 odd steps in four runs below 2^852, `Collatz.FourRise.Dyadic.Run852.complete`); a possible tool for four bursts, not the missing step | A kernel-checked classification for R = 4, 5, … with no hypothesis; one whose method does not compound with R is worth more than one more R |
+| Classification for a larger fixed number of bursts | With at most five bursts: exactly the five of 8 steps from 7, 9, 18, 19 and 25 (`isParadoxical_and_shortBursts_le_five_iff`, 3) | Six bursts are not covered here: the census that the method needs grows too fast for the kernel (a few thousand runs of the present size, by an estimate outside Lean). Four sequences of 27 steps have six bursts | Polik9000/Collatz-conjecture: length bounds on paper from Rhin's bound, and a Python computation that finds none with one or two bursts and 38 with at most seven. duyvt6663/collatz: kernel-checked bounds on the odd steps of r consecutive runs from any odd start below 2^N, with no cycle hypothesis (its "rise caps", for example at most 879 odd steps in four runs below 2^852, `Collatz.FourRise.Dyadic.Run852.complete`); a possible tool for more bursts, not the missing step | A kernel-checked classification for six or seven bursts with no hypothesis (on paper, Polik9000's computation covers up to seven); a method that does not compound with R is worth more than one more R |
 | Sharper gap bounds | `logGap_nine` (3), best possible constant for exponent 9; `logGap_matveev` (3) | The exponent 9 enters as 4·j^10 in every bound above; no gap bound changes the factor 8/5 per burst | Rhin (1987, exponent 13.3; formalized in duyvt6663/collatz in the three-term form, with a constant term and an explicit constant, which is weaker than `logGap_nine` in the homogeneous case); EvanOman/collatz-lean (vendored); G. V. Chudnovsky (2026, ineffective constant) | Measured by what it changes downstream: smaller length bounds for a fixed R, a cheaper kernel computation for a classification, or a larger j than 133 up to which the threshold 4·j^10/3 of `exists_shortIter_lt_poly` (3) stays below 2^71 |
 | The hypotheses of the conditional statements | Rozier's lower bound hypothesis implies the conjecture (`conjecture_of_lowerBoundHypothesis`, 1) and finiteness (`finite_isParadoxical_of_lowerBoundHypothesis`, 3); so does a logarithmic delay (`finite_isParadoxical_of_delay`, 3) | Both hypotheses are open and stronger than the conjecture: they are not easier targets. The lower bound hypothesis fails with C = 1 (Said Duran's example); whether some C works is open | Rozier (2017, 2023); Rozier and Terracol (Conjecture 6.2); Said Duran's repository | Results on families of parity patterns, such as `two_pow_succ_lt_or_isMuHit` (2), are supporting results, not steps of the route |
 

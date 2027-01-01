@@ -38,5 +38,6 @@ public import Collatz.LowerBoundDelay
 public import Collatz.TerrasDensity
 public import Collatz.Bursts
 public import Collatz.BurstsGap
+public import Collatz.BurstsChain
 public import Collatz.BurstsLeast
 public import Collatz.NearCycle

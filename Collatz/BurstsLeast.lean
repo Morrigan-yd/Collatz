@@ -48,7 +48,7 @@ Rozier and Terracol's Theorem 5.3: the trajectory of the least term is cut at it
 
 Core Lean only, like `Collatz/ParadoxFinite.lean`, on which it builds: no file it imports
 imports Mathlib. Neither fact is a statement of the lists; both are library lemmas, used in the
-proof of `isParadoxical_and_shortBursts_le_three_iff` (`Heavy/FewBursts.lean`).
+proof of `isParadoxical_and_shortBursts_le_five_iff` (`Heavy/FewBursts.lean`).
 -/
 
 @[expose] public section

@@ -730,7 +730,8 @@ ends of a stretch is its number of bursts; their Lemma A.1 is the case of one. T
 a step inside M. Musson's `runs_growth` (mmusson/collatz,
 `papers-lean/simons-de-weger-2005/RunGrowth.lean`), which bounds the odd steps of any stretch
 that starts at a run of odd terms by `log (x + 1)` and the number of runs, and which he uses for
-cycles and attributes to Simons and de Weger and to C. Hercher (2023, Lemma 14). It is also
+cycles and attributes to Simons and de Weger and to C. Hercher (2023; he cites Lemma 14, and the
+one-run inequality is Lemma 20 of the journal version). It is also
 Lemma 3.1 of O. J. Said Duran's preprint (2026) raised to the fifth power, as his "binary sieve"
 does; he states the lemma up to the coefficient stopping time and notes that it holds along any
 orbit. What is done here is to apply it to a stretch that ends at or above its start and whose

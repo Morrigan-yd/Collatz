@@ -285,7 +285,7 @@ its first `j` terms, `shortBursts`) satisfies `2 ^ (j * 5 ^ R) ≤ (4 * j ^ 10) 
 * 8 ^ R)`. There is no hypothesis. The left side grows exponentially in `j` and the right side
 polynomially, so for each `R` this bounds `j`: the largest lengths it allows are 429 for `R = 1`,
 1,357 for `R = 2`, 3,423 for `R = 3` and 7,737 for `R = 4`.
-For `R ≤ 3` it is superseded by `isParadoxical_and_shortBursts_le_three_iff`, which leaves only
+For `R ≤ 5` it is superseded by `isParadoxical_and_shortBursts_le_five_iff`, which leaves only
 the length 8.
 
 It is `two_pow_le_of_shortBursts_le` of `Challenge.lean` with the term supplied by
@@ -317,8 +317,8 @@ theorem isParadoxical_length_of_shortBursts_le {n j R : ℕ} (hp : IsParadoxical
 term, with `isParadoxical_min_le_poly`; the sources are those of the theorem above.
 
 It is weak: it improves on `isParadoxical_lt_three_pow` (`n < 3 ^ j`) only for lengths of at
-least 204 when `R = 3`, 360 when `R = 4` and 1,090 when `R = 6` (for `R ≤ 3` the starts are known
-exactly, by `isParadoxical_and_shortBursts_le_three_iff`). For `j = 8` and `R = 3`, the case of
+least 204 when `R = 3`, 360 when `R = 4` and 1,090 when `R = 6` (for `R ≤ 5` the starts are known
+exactly, by `isParadoxical_and_shortBursts_le_five_iff`). For `j = 8` and `R = 3`, the case of
 the five shortest known sequences, it allows every start up to
 2,861,564,844,380,265,891,862,413,621,801,952,015,156, about `1.05 * 2 ^ 131`: the largest `n`
 with `(n + 1) ^ 125 ≤ (4 * 8 ^ 10) ^ 512 = 2 ^ 16384`. -/
@@ -364,25 +364,31 @@ theorem finite_isParadoxical_iff_shortBursts_bounded :
       ∃ R, ∀ n j, IsParadoxical n j → shortBursts j n ≤ R := by
   sorry
 
-/-- A paradoxical sequence has at most three bursts (maximal runs of odd terms among its first `j`
+/-- A paradoxical sequence has at most five bursts (maximal runs of odd terms among its first `j`
 terms, `shortBursts`) exactly when it is one of the five sequences of 8 steps from 7, 9, 18, 19
 and 25, which are also the five paradoxical sequences of 8 steps. There is no hypothesis. Each of
-the five has exactly three bursts, so no paradoxical sequence has one or two (the library keeps
-this as `not_isParadoxical_of_shortBursts_le_two`, which the statement here replaced), and three
-is the least number of bursts a paradoxical sequence can have. Among the 593 paradoxical
-sequences that Rozier and Terracol list, these five are the only ones with fewer than six.
+the five has exactly three bursts, so no paradoxical sequence has one, two, four or five, and
+three is the least number of bursts a paradoxical sequence can have. This statement replaced the
+one for at most three bursts, which the library keeps (`isParadoxical_and_shortBursts_le_three_iff`,
+with the forms for four bursts and for two, `isParadoxical_and_shortBursts_le_four_iff` and
+`not_isParadoxical_of_shortBursts_le_two`). Among the 593 paradoxical sequences that Rozier and
+Terracol list, these five are the only ones with fewer than six bursts, and five cannot be replaced
+by six here: the sequence of 27 steps from 432 is paradoxical with exactly six bursts (the library
+lemma `isParadoxical_432_27`).
 
 The proof is a computation in Lean's kernel on top of three inequalities for the least term `m`
-among the first `j` terms. With `R = 3`, `isParadoxical_length_of_shortBursts_le` excludes every
-length above 3,423. For each length up to 3,423, `two_pow_le_of_shortBursts_le` gives
-`2 ^ ⌊125 * j / 3584⌋ ≤ m + 1` and the library lemma `succ_mul_sub_le_of_shortBursts` gives
-`(m + 1) * (2 ^ j - 3 ^ q) ≤ 4 * 2 ^ j`; a certificate per length shows that together they
-exclude the length or leave `m ≤ 549`, which happens only for lengths up to 233. By the library
-lemma `exists_le_shortIter_of_min`, `n` is then at most a term of the trajectory of `m` before it
-first falls below `m`; such terms are at most 19,682 for every `m` from 3 to 550, and `m ≤ 2` is
-impossible. A census of the trajectories from 3 to 19,682, each followed until it reaches 1 or 2
-or a fourth burst begins (272,475 steps in all), finds the five. No search over parity vectors is
-needed.
+among the first `j` terms, with `q` odd terms among them. With `R = 5`,
+`isParadoxical_length_of_shortBursts_le` excludes every length from 16,379 on. For each shorter
+length, the library's chain inequality `2 ^ (3125 * q) ≤ (m + 1) ^ 49405`
+(`BurstsChain.two_pow_shortOdd_le_of_min`: along a burst, `3 ^ 5 ≤ 2 ^ 8` bounds the growth of
+`y + 1`, and `n ≤ T^j n` links the bursts after `m` to those before it) and
+`succ_mul_sub_le_of_shortBursts`, `(m + 1) * (2 ^ j - 3 ^ q) ≤ 6 * 2 ^ j`, exclude the length or
+leave `m ≤ 825`, which happens only for lengths up to 233 (one certificate per length, 16,378 in
+all). By the library lemma `exists_le_shortIter_of_min`, `n` is then at most a term of the
+trajectory of `m` before it first falls below `m` and within five bursts from `m`; such terms are
+at most 38,546 for every `m` from 3 to 825, and `m ≤ 2` is impossible. A census of the
+trajectories from 3 to 38,546, each followed until it reaches 1 or 2 or a sixth burst begins
+(830,614 steps in all), finds the five. No search over parity vectors is needed.
 
 It contains `not_isParadoxical_of_circuit` above, the parity patterns `1 ^ a 0 ^ b` with one
 burst (Lemma A.1 of Rozier and Terracol), and it also covers the patterns that start with even
@@ -399,20 +405,25 @@ that every number from 2 to 46,645,791,847,966,786,687 reaches 1 within 2,480 st
 (`OcelotasRozier.cst_83_lmn`, `cst_83_rhin`; read in source, not built or checked here). His
 Remark 12.3 reports that the case of two runs came first, with Rhin's bound.
 For paradoxical sequences the list was found earlier, with much more: the public repository
-Polik9000/Collatz-conjecture (Phase 3, December 2026, Theorem 8.1) finds, from Rhin's bound and
-an exact computation in Python that uses no records, that no paradoxical sequence has one or two
-bursts and that exactly 38 have at most seven (the five of 8 steps, with three, and 33 of 27
-steps, with six or seven), by the same method: its Proposition 3.1 is the inequality of
-`succ_mul_sub_le_of_shortBursts`, and it scans the starts up to the largest term reached within
-`j` steps from all numbers up to that bound; not refereed, no license, not formalized (read in
-source, the computation not rerun). In Lean, M. Musson's mmusson/collatz proves the product form
-of that inequality for any stretch (`run_orbit`; read in source, not built or checked here).
-That the paradoxical sequences of 8 steps are these five is in msharpe248/collatz
-(`paradoxical_eight_iff`; read in source, not built or checked here). What is particular here is
-the case of three bursts with no outside input, every step checked by Lean's kernel. Four bursts
-are not covered. -/
-theorem isParadoxical_and_shortBursts_le_three_iff {n j : ℕ} :
-    IsParadoxical n j ∧ shortBursts j n ≤ 3 ↔
+Polik9000/Collatz-conjecture (Phase 3, December 2026, Theorem 8.1, its P3.5) finds, from Rhin's
+bound and an exact computation in Python that uses no records, that no paradoxical sequence has
+one or two bursts and that exactly 38 have at most seven (the five of 8 steps, with three, and 33
+of 27 steps, with six or seven), so that these five are the only ones with at most five, by the
+same method: its Proposition 3.1 is the inequality of `succ_mul_sub_le_of_shortBursts`, its
+Theorem 5.2 is the chain inequality in real form (with the better exponent `log₂ 3` in place of
+`8 / 5`), and it scans the starts up to the largest term reached within `j` steps from all numbers
+up to that bound; not refereed, no license, not formalized (read in source, the computation not
+rerun). In Lean, M. Musson's mmusson/collatz proves the engine of the chain inequality for a
+stretch from the start of a run of odd terms to the start of another (`runs_growth`, with the same
+weights), the chain inequality for a cycle through its least term (`runs_bound_of_min`) and the
+product form of the least-term inequality for any stretch (`run_orbit`), after Simons and de Weger
+(2005) and C. Hercher (2023); read in source, not built or checked here. That the paradoxical
+sequences of 8 steps are these five is in msharpe248/collatz (`paradoxical_eight_iff`; read in
+source, not built or checked here). What is particular here is the case of at most five bursts
+with no unformalized input, every step checked by Lean's kernel. Six bursts are not covered here;
+on paper, Polik9000's computation covers up to seven. -/
+theorem isParadoxical_and_shortBursts_le_five_iff {n j : ℕ} :
+    IsParadoxical n j ∧ shortBursts j n ≤ 5 ↔
       j = 8 ∧ (n = 7 ∨ n = 9 ∨ n = 18 ∨ n = 19 ∨ n = 25) := by
   sorry
 

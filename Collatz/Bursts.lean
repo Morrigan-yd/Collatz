@@ -7,6 +7,7 @@ module
 public import Collatz.Circuit
 public import Collatz.StoppingTime
 public import Collatz.HalfOdd
+public import Collatz.BurstsChain
 
 /-!
 # Bursts: runs of odd terms, and how far a window with few of them can rise
@@ -24,7 +25,8 @@ coefficient stopping time conjecture through sequences with a fixed number of lo
 inequality `(x' + 1) ^ 5 ≤ (x + 1) ^ 8` is a step of M. Musson's `runs_growth` (mmusson/collatz,
 `papers-lean/simons-de-weger-2005/RunGrowth.lean`), which bounds the odd steps of any stretch that
 starts at a run of odd terms and which he uses for cycles and attributes to Simons and de Weger
-and to C. Hercher (2023, Lemma 14). It is also Lemma 3.1 of O. J. Said Duran's preprint (2026)
+and to C. Hercher (2023; he cites Lemma 14, and the one-run inequality is Lemma 20 of the journal
+version). It is also Lemma 3.1 of O. J. Said Duran's preprint (2026)
 raised to the fifth power, as he does in his "binary sieve"; he states the lemma up to the
 coefficient stopping time and notes that it holds along any orbit. For paradoxical sequences,
 the public repository Polik9000/Collatz-conjecture (Phase 3, December 2026, Theorem 5.2; on
@@ -52,28 +54,10 @@ namespace Collatz
 
 namespace Bursts
 
-/-! ## The count -/
+/-! ## The count
 
-theorem shortBursts_succ (j n : ℕ) :
-    shortBursts (j + 1) n =
-      (if n % 2 = 1 ∧ (j = 0 ∨ shortStep n % 2 = 0) then 1 else 0) +
-        shortBursts j (shortStep n) := rfl
-
-theorem shortBursts_succ_of_even {j n : ℕ} (h : n % 2 = 0) :
-    shortBursts (j + 1) n = shortBursts j (shortStep n) := by
-  rw [shortBursts_succ, ite_eq_right (by omega), Nat.zero_add]
-
-private theorem shortIter_succ_eq (j n : ℕ) : shortIter (j + 1) n = shortStep (shortIter j n) := by
-  rw [shortIter_add]
-  rfl
-
-theorem lt_shortStep_of_odd {y : ℕ} (h : y % 2 = 1) : y < shortStep y := by
-  unfold shortStep
-  split <;> omega
-
-theorem shortStep_le_of_even {y : ℕ} (h : y % 2 = 0) : shortStep y ≤ y := by
-  unfold shortStep
-  split <;> omega
+The basic counting lemmas (`shortBursts_succ`, `shortBursts_mono`, `shortBursts_odd_run`,
+`shortBursts_split`, `exists_run`, …) are in `Collatz/BurstsChain.lean`, which needs no Mathlib. -/
 
 /-- The paradoxical sequence of 8 steps from 7 (`7, 11, 17, 26, 13, 20, 10, 5`) has 3 bursts. -/
 theorem shortBursts_eight_seven : shortBursts 8 7 = 3 := by decide
@@ -86,26 +70,6 @@ theorem shortBursts_le : ∀ j n, shortBursts j n ≤ j
     have := shortBursts_le j (shortStep n)
     split <;> omega
 
-/-- One more term never lowers the count. -/
-theorem shortBursts_le_succ : ∀ k n, shortBursts k n ≤ shortBursts (k + 1) n
-  | 0, _ => Nat.zero_le _
-  | 1, n => by
-    rw [shortBursts_succ, shortBursts_succ 1, shortBursts_succ 0]
-    have e1 : shortBursts 0 (shortStep n) = 0 := rfl
-    have e2 : shortBursts 0 (shortStep (shortStep n)) = 0 := rfl
-    rw [e1, e2]
-    split <;> split <;> split <;> omega
-  | k + 2, n => by
-    rw [shortBursts_succ (k + 1), shortBursts_succ (k + 2)]
-    have : shortBursts (k + 1) (shortStep n) ≤ shortBursts (k + 2) (shortStep n) :=
-      shortBursts_le_succ (k + 1) (shortStep n)
-    split <;> split <;> omega
-
-theorem shortBursts_mono {k k' : ℕ} (h : k ≤ k') (n : ℕ) : shortBursts k n ≤ shortBursts k' n := by
-  induction h with
-  | refl => exact Nat.le_refl _
-  | step _ ih => exact ih.trans (shortBursts_le_succ _ _)
-
 /-- A run of even terms at the start adds no burst. -/
 theorem shortBursts_even_run : ∀ e m n, (∀ i, i < e → shortIter i n % 2 = 0) →
     shortBursts (e + m) n = shortBursts m (shortIter e n)
@@ -113,62 +77,6 @@ theorem shortBursts_even_run : ∀ e m n, (∀ i, i < e → shortIter i n % 2 = 
   | e + 1, m, n, h => by
     rw [show e + 1 + m = (e + m) + 1 by omega, shortBursts_succ_of_even (n := n) (h 0 (by omega))]
     exact shortBursts_even_run e m (shortStep n) (fun i hi => h (i + 1) (by omega))
-
-/-- A burst of `a > 0` odd terms at the start, followed by an even term or by the end of the
-window, adds one burst. -/
-theorem shortBursts_odd_run : ∀ a m n, 0 < a → (∀ i, i < a → shortIter i n % 2 = 1) →
-    (m = 0 ∨ shortIter a n % 2 = 0) → shortBursts (a + m) n = shortBursts m (shortIter a n) + 1
-  | 0, _, _, h, _, _ => absurd h (Nat.lt_irrefl 0)
-  | 1, m, n, _, hodd, hend => by
-    have h0 : n % 2 = 1 := hodd 0 (by omega)
-    have hend' : m = 0 ∨ shortStep n % 2 = 0 := hend
-    rw [show 1 + m = m + 1 by omega, shortBursts_succ, ite_eq_left ⟨h0, hend'⟩]
-    exact Nat.add_comm _ _
-  | a + 2, m, n, _, hodd, hend => by
-    have h1 : shortStep n % 2 = 1 := hodd 1 (by omega)
-    rw [show a + 2 + m = (a + 1 + m) + 1 by omega, shortBursts_succ, ite_eq_right (by omega),
-      Nat.zero_add]
-    exact shortBursts_odd_run (a + 1) m (shortStep n) (by omega)
-      (fun i hi => hodd (i + 1) (by omega)) hend
-
-/-- Splitting the window after an even term counts every burst once. -/
-theorem shortBursts_split : ∀ p m n, shortIter p n % 2 = 0 →
-    shortBursts (p + 1 + m) n = shortBursts (p + 1) n + shortBursts m (shortIter (p + 1) n)
-  | 0, m, n, h => by
-    have h' : n % 2 = 0 := h
-    rw [show 0 + 1 + m = m + 1 by omega, shortBursts_succ_of_even h',
-      shortBursts_succ_of_even h']
-    exact (Nat.zero_add _).symm
-  | p + 1, m, n, h => by
-    rw [show p + 1 + 1 + m = (p + 1 + m) + 1 by omega, shortBursts_succ,
-      shortBursts_succ (p + 1), shortBursts_split p m (shortStep n) h]
-    show _ = _ + shortBursts m (shortIter (p + 1) (shortStep n))
-    split <;> split <;> omega
-
-/-- From an odd or an even term, the run of terms of the same parity, cut off at `k`. -/
-theorem exists_run : ∀ k n, 0 < k → ∃ a, 0 < a ∧ a ≤ k ∧
-    (∀ i, i < a → shortIter i n % 2 = n % 2) ∧ (a = k ∨ shortIter a n % 2 ≠ n % 2)
-  | 0, _, h => absurd h (Nat.lt_irrefl 0)
-  | k + 1, n, _ => by
-    by_cases hk : k = 0
-    · subst hk
-      exact ⟨1, by omega, le_rfl, fun i hi => by rw [show i = 0 by omega]; rfl, Or.inl rfl⟩
-    by_cases hs : shortStep n % 2 = n % 2
-    · obtain ⟨a, ha0, hak, hrun, hend⟩ := exists_run k (shortStep n) (by omega)
-      refine ⟨a + 1, by omega, by omega, ?_, ?_⟩
-      · intro i hi
-        rcases i with _ | i
-        · rfl
-        · show shortIter i (shortStep n) % 2 = n % 2
-          rw [← hs]
-          exact hrun i (by omega)
-      · rcases hend with h | h
-        · exact Or.inl (by omega)
-        · right
-          show shortIter a (shortStep n) % 2 ≠ n % 2
-          rw [← hs]
-          exact h
-    · exact ⟨1, by omega, by omega, fun i hi => by rw [show i = 0 by omega]; rfl, Or.inr hs⟩
 
 /-! ## Growth along a burst, and over several -/
 
@@ -266,21 +174,8 @@ theorem growth_of_shortBursts_le {n j R i k : ℕ} (hle : n ≤ shortIter j n)
     exact Nat.pow_le_pow_right (by omega) (Nat.pow_le_pow_left (by norm_num) R)
   obtain ⟨p, hp, hmin⟩ := StoppingTime.exists_min_lt (fun i => shortIter i n) j hj
   -- The bursts before and after the least term add up to at most `R`.
-  have hsplit : shortBursts p n + shortBursts (j - p) (shortIter p n) ≤ R := by
-    rcases p with _ | p'
-    · show 0 + shortBursts (j - 0) n ≤ R
-      rw [Nat.zero_add, Nat.sub_zero]
-      exact hR
-    · have heven : shortIter p' n % 2 = 0 := by
-        rcases Nat.mod_two_eq_zero_or_one (shortIter p' n) with h | h
-        · exact h
-        · have h1 := lt_shortStep_of_odd h
-          rw [← shortIter_succ_eq] at h1
-          have h2 := hmin p' (by omega)
-          omega
-      have := shortBursts_split p' (j - (p' + 1)) n heven
-      rw [show p' + 1 + (j - (p' + 1)) = j by omega] at this
-      omega
+  have hsplit : shortBursts p n + shortBursts (j - p) (shortIter p n) ≤ R :=
+    BurstsChain.shortBursts_split_of_min hp hmin ▸ hR
   generalize hm : shortIter p n = m at hsplit
   have hmn : m ≤ n := hm ▸ hmin 0 hj
   have htail : ∀ t, t ≤ j - p →
