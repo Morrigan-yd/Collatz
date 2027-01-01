@@ -44,8 +44,6 @@ jobs:
     permissions:
       contents: read
     env:
-      # Where `lake exe cache get` keeps the downloaded archives; deleted once they are unpacked.
-      MATHLIB_CACHE_DIR: ${{ runner.temp }}/mathlib-cache
       # Mathlib's update hook would fetch the cache again from inside docbuild/; it is fetched
       # once, in the parent project.
       MATHLIB_NO_CACHE_ON_UPDATE: "1"
@@ -80,8 +78,11 @@ jobs:
           echo "toolchain $version; doc-gen4 pinned $pinned; doc-gen4 tag $version is ${tagged:-missing}"
           test -n "$pinned" && test "$pinned" = "$tagged"
 
+      # The downloaded archives go to the runner's temporary folder and are deleted once they
+      # are unpacked.
       - name: Fetch the Mathlib build cache
         run: |
+          export MATHLIB_CACHE_DIR="$RUNNER_TEMP/mathlib-cache"
           lean --version
           lake exe cache get
           rm -rf "$MATHLIB_CACHE_DIR"

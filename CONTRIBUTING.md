@@ -41,7 +41,7 @@ hardware threads):
 | List | File | Command | Time |
 |---|---|---|---|
 | 1 and 2 | `Challenge.lean`, `Challenge/Analytic.lean` | `scripts/verify.sh` (or `lake comparator --paranoid`, then `--config comparator-analytic.json`, then `lake check`) | several minutes; `scripts/verify.sh --quick` skips the checkers |
-| 3 | `Challenge/Heavy.lean` | `scripts/verify.sh --heavy` (adds `lake build Heavy` and `lake comparator --paranoid --config comparator-heavy.json`) | 36 and 47 minutes for lists 1 to 3 in two measured runs, the longer one with a first compilation of a vendored library |
+| 3 | `Challenge/Heavy.lean` | `scripts/verify.sh --heavy` (adds `lake build Heavy` and `lake comparator --paranoid --config comparator-heavy.json`) | about 45 minutes for lists 1 to 3 (43 minutes in the run recorded in the README) |
 | 4 | `Challenge/Range.lean` | `scripts/verify.sh --range` (adds `lake build Range` and `lake comparator --paranoid --config comparator-range.json`) | 342 minutes; the certificate alone takes about 1.3 processor-hours to compile and up to 3.3 GB per job |
 
 GitHub's workflow runs the checks of lists 1 and 2 on every pull request. It does not check list

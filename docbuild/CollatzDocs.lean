@@ -18,6 +18,6 @@ so that every name in a statement links to its definition.
 Every theorem in the lists ends in `sorry` on purpose: the lists say what is claimed, not why it
 holds, and these pages show statements and definitions, not proofs. Each list is divided into the
 parts "Proved here", "Known, not yet proved here" and "Open". A statement counts as proved only
-when `lake comparator` accepts it, as the repository's README describes; the files
+when `lake comparator --paranoid` accepts it, as the repository's README describes; the files
 `comparator*.json` name the proved statements.
 -/

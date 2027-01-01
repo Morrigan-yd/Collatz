@@ -50,9 +50,9 @@ length (`isParadoxical_of_cycle`, 1). We know of no route to it.
 The existing inequality does not approach it. `shortIter_growth_of_shortBursts_le` compares the
 terms of a stretch with at most R bursts through the exponents 5^R and 8^R, so it loses a fixed
 factor 8/5 in the exponent for every burst, and the length bounds it gives grow like (8/5)^R.
-Read the other way, it forces a paradoxical sequence of j steps to have a number of bursts of
-order log j / log(8/5), which grows only logarithmically in j. The 593 known paradoxical sequences
-have from 3 to 25 bursts, about a quarter of their lengths (doc comment of
+Read the other way, it forces a paradoxical sequence of j steps to have at least about
+log j / log(8/5) bursts, a lower bound that grows only logarithmically in j. The 593 known
+paradoxical sequences have from 3 to 25 bursts, about a quarter of their lengths (doc comment of
 `isParadoxical_length_of_shortBursts_le`); the bounds for a fixed R say nothing about them.
 
 One known inequality does not compound: if n ≤ T^j(n) and μ is at most each of the terms
@@ -69,8 +69,8 @@ hypothesis (`finite_isParadoxical_of_lowerBoundHypothesis`, 3).
 
 ## Open questions
 
-"Prior work" names what the README credits; the README's section "Relation to other work" has the
-details and the references. "Progress" says what would change this map, not what is expected.
+"Prior work" names what the README and the doc comments of the lists credit; the README's
+section "Relation to other work" has the details and the references. "Progress" says what would change this map, not what is expected.
 
 | Question | Proved here | Current limitation | Prior work | What would count as progress |
 |---|---|---|---|---|

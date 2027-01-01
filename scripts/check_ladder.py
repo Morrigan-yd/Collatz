@@ -38,6 +38,10 @@ files around them honest and runs in a second:
    off for the package, so a mistyped name in a statement is an error and not a new variable.
    The libraries built on demand (`Heavy`, `Range` and what they import) are not default
    targets.
+9. No file that Git tracks or would add contains an email address, a path into a user's home
+   directory, or text with the form of an access key, a token or a private key. This covers
+   every file, the vendored ones included: what is published here is public for good. An
+   address in the header of a vendored file, which a copy must keep, is listed in `EMAIL_ALLOWED`.
 
 Usage:
     python3 scripts/check_ladder.py              # check the repository
@@ -642,6 +646,64 @@ def check(files: dict[str, str], tracked_md: list[str] | None) -> list[str]:
     return problems
 
 
+# 9. Nothing personal and nothing secret in what is published. The patterns are written so that
+# this file does not match them itself.
+EMAIL_RE = re.compile(
+    r"(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b")
+# An address that a vendored file's own header carries, and that must be kept with it, goes here
+# with the file that has it. There is none so far.
+EMAIL_ALLOWED: dict[str, frozenset[str]] = {}
+USER_PATH_RE = re.compile(r"(?:/home|/Users)/[A-Za-z0-9_.-]+/|\b[A-Za-z]:\\Users\\[^\\\s]+")
+SECRET_RES = {
+    "an access key id": re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
+    "a GitHub token": re.compile(r"\bgh[pousr]_[A-Za-z0-9]{30,}|\bgithub_pat_[A-Za-z0-9_]{30,}"),
+    "a private key": re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
+    "an API key or token": re.compile(
+        r"\bsk-[A-Za-z0-9_-]{20,}|\bxox[baprs]-[A-Za-z0-9-]{10,}|\bhf_[A-Za-z0-9]{30,}"
+        r"|\bAIza[0-9A-Za-z_-]{30,}"),
+}
+
+
+def published_text_problems(texts: dict[str, str]) -> list[str]:
+    """The email addresses, home directory paths and key-like strings in `texts` (path to
+    content), as problems. The matched text is not repeated in full."""
+    problems = []
+    for path in sorted(texts):
+        text = texts[path]
+        allowed = EMAIL_ALLOWED.get(path, frozenset())
+        found = [(m.start(), "an email address") for m in EMAIL_RE.finditer(text)
+                 if m.group(0) not in allowed]
+        found += [(m.start(), "a path into a home directory") for m in USER_PATH_RE.finditer(text)]
+        for what, pattern in SECRET_RES.items():
+            found += [(m.start(), f"text with the form of {what}") for m in pattern.finditer(text)]
+        for position, what in sorted(found)[:5]:
+            line = text.count("\n", 0, position) + 1
+            problems.append(f"{path}:{line}: {what} must not be published")
+    return problems
+
+
+def read_published() -> dict[str, str] | None:
+    """Every text file that Git tracks or would add, or None outside a Git checkout."""
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(ROOT), "ls-files", "-z", "--cached", "--others",
+             "--exclude-standard"],
+            check=True, capture_output=True, text=True,
+        ).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    texts = {}
+    for path in sorted(set(out.split("\0")) - {""}):
+        full = ROOT / path
+        if full.is_symlink() or not full.is_file():
+            continue
+        try:
+            texts[path] = full.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue  # not text
+    return texts
+
+
 def read_repository() -> tuple[dict[str, str], list[str] | None]:
     paths = ["README.md", "lakefile.toml"]
     for name, sums_path in UNMODIFIED.items():
@@ -910,7 +972,21 @@ def self_test(files: dict[str, str]) -> tuple[list[str], int]:
     word_in_comment = mutate("Collatz/Basic.lean", "Core Lean only.", "Core Lean only, no sorry.")
     if check(word_in_comment, TRACKED_MD):
         failures.append("self-test: a forbidden word inside a comment was reported")
-    return failures, len(faults) + len(md_faults)
+    at = "@"
+    text_faults = {
+        "an email address in the README": "Write to someone" + at + "example.org for details.",
+        "a home directory path in the README": "See /ho" + "me/someone/notes.txt.",
+        "a Windows user path in the README": "See C:" + chr(92) + "Users" + chr(92) + "someone.",
+        "a token in the README": "token: gh" + "p_" + "a" * 36,
+        "a private key in the README": "-----BEGIN RSA PRIVATE" + " KEY-----",
+    }
+    clean = {"README.md": files["README.md"]}
+    if published_text_problems(clean):
+        failures.append("self-test: the README is reported by the check of published text")
+    for label, planted in text_faults.items():
+        if not published_text_problems({"README.md": files["README.md"] + "\n" + planted + "\n"}):
+            failures.append(f"self-test: not caught: {label}")
+    return failures, len(faults) + len(md_faults) + len(text_faults)
 
 
 def main() -> int:
@@ -923,6 +999,9 @@ def main() -> int:
               else f"{planted} planted faults caught, 1 harmless change passed")
         return 1 if failures else 0
     problems = check(files, tracked_md)
+    published = read_published()
+    if published is not None:
+        problems += published_text_problems(published)
     for problem in problems:
         print("PROBLEM:", problem)
     if not problems:
