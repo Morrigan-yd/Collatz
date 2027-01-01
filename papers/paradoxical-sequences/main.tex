@@ -1,0 +1,107 @@
+% Paradoxical Collatz sequences: a report on a Lean 4 formalization.
+% Build: pdflatex main.tex, three times from a clean folder (see README.txt).
+% Only packages of a standard TeX distribution.
+\documentclass[10pt,a4paper]{article}
+
+% lmodern before fontenc, so that no EC font is ever requested
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+% Lean names and file names, set in typewriter type, with line breaks allowed at `_', `.', `/'.
+\DeclareUrlCommand\lean{\def\UrlBreaks{\do\_\do\.}\urlstyle{tt}}
+\DeclareUrlCommand\file{\def\UrlBreaks{\do\/\do\_\do\.}\urlstyle{tt}}
+
+% Long typewriter names: allow some extra stretch rather than overfull lines.
+\setlength{\emergencystretch}{3em}
+
+% The four labels of the results.
+\newcommand{\lab}[1]{\textsf{(#1)}}
+
+% Theorem-like environments (LaTeX's own \newtheorem; no amsthm).
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{definition}[theorem]{Definition}
+\newenvironment{proof}[1][Proof]%
+  {\par\smallskip\noindent\textit{#1.}\ \ignorespaces}%
+  {\hfill$\square$\par\medskip}
+\newenvironment{remark}%
+  {\par\smallskip\noindent\textbf{Remark.}\ \ignorespaces}%
+  {\par\smallskip}
+% The Lean pointer of a result: name, list, file of the statement, file of the proof, label.
+\newenvironment{leanref}%
+  {\par\nopagebreak\smallskip\noindent\small\raggedright\textit{Lean:}\ \ignorespaces}%
+  {\par\smallskip}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+
+\title{Paradoxical Collatz sequences and their number of runs:\\
+a report on a Lean~4 formalization}
+\author{Morrigan\thanks{The Lean proofs and this text were written with Claude, Anthropic's AI
+model, directed by the maintainer of the repository that contains them. Nothing in them counts
+as proved because a model or a person says so: only the checks described in
+Section~\ref{sec:verification} decide.}}
+\date{First draft}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+The Collatz conjecture is open, and nothing here proves it. This text describes a chain of
+results around the paradoxical sequences of Rozier and Terracol, stated and proved in the
+proof assistant Lean~4 with its library Mathlib, and explains the mathematics those proofs
+check, for readers who do not read Lean. A paradoxical sequence is a stretch of the shortcut
+trajectory $n \mapsto n/2$, $n \mapsto (3n+1)/2$ whose odd steps do not make up for its halvings
+($3^q < 2^j$) and which nevertheless ends at or above its start. By a corollary of Rozier and
+Terracol, finitely many paradoxical sequences would imply the conjecture; whether there are
+finitely many is open. Almost all of the mathematics is known: it is due to Terras, Rozier and
+Terracol, Steiner, Simons and de Weger, Rozier, and others. Several of the formal statements are
+ported from other Lean developments, and several have stronger formal or paper versions
+elsewhere, which we name at each statement. What the repository adds is small, and it is listed
+exactly in Section~\ref{sec:adds}: chiefly, versions of known bounds and of a known
+classification that rest on no unformalized input and are checked in Lean's kernel: bounds for
+paradoxical sequences with a fixed number of runs of odd terms (stated earlier on paper, with a
+better exponent, from Rhin's bound), and the classification of those with at most three runs (they
+are the five of $8$ steps from $7$, $9$, $18$, $19$ and $25$; an unrefereed paper computation from
+Rhin's bound already covers up to seven runs); a formal statement of a lemma of Rozier and Terracol
+on near-cycles; and a composition of two published results by which Rozier's lower bound
+hypothesis gives finitely many paradoxical sequences. A formal equivalence between finiteness and
+a bound on the number of runs, of which related forms exist elsewhere, shows that a bound valid for
+all paradoxical sequences is the finiteness question itself; the fixed-run results give no such
+bound. Each result carries its Lean name, the list and file of its
+statement, and one of four labels: published mathematics formalized here, an existing
+formalization ported here, a deduction made here, or an open or conditional statement.
+\end{abstract}
+
+% Sections only, and a page break after, to keep page numbers stable between runs.
+\setcounter{tocdepth}{1}
+\tableofcontents
+\clearpage
+
+\input{sections/introduction}
+\input{sections/shortcut}
+\input{sections/paradoxical}
+\input{sections/conjecture}
+\input{sections/gap}
+\input{sections/bursts}
+\input{sections/uniform}
+\input{sections/obstacles}
+\input{sections/verification}
+
+\appendix
+\input{sections/appendix}
+
+\input{references}
+
+\end{document}

@@ -1,0 +1,74 @@
+\section{Finite versus uniformly bounded}\label{sec:uniform}
+
+\begin{theorem}\label{thm:equiv}
+There are only finitely many paradoxical sequences if and only if there is an $R$ such that
+every paradoxical sequence has at most $R$ runs.
+\end{theorem}
+\begin{leanref}
+\lean{finite_isParadoxical_iff_shortBursts_bounded}, list~3, \file{Challenge/Heavy.lean}; proof
+in \file{Heavy/Bursts.lean}. \lab{N}. M.~Musson's mmusson/collatz proves the analogue for cycles
+(\lean{finitelyManyCycles_iff_runs_bounded}), and R.~Stephan's rwst/lean-code a related
+equivalence for paradoxical sequences: a bound on the lengths of his slices that is uniform in
+their number of circuits holds exactly when there are finitely many paradoxical sequences.
+\end{leanref}
+\begin{proof}
+If there are finitely many, their lengths are bounded by some $B$
+(\lean{finite_isParadoxical_iff}), and a sequence of $j$ steps has at most $j$ runs, so $R = B$
+works. Conversely, if all have at most $R$ runs, Theorem~\ref{thm:finite-R} bounds their lengths,
+and \lean{finite_isParadoxical_iff} gives finiteness.
+\end{proof}
+
+So a bound on the number of runs of all paradoxical sequences is not a weaker hypothesis than
+finiteness. With Theorem~\ref{thm:rt33} it gives no new route to the Collatz conjecture: it is
+the same open statement in other words.
+
+\subsection{Why the results for fixed \texorpdfstring{$R$}{R} do not add up}
+
+Theorems~\ref{thm:length-R}--\ref{thm:three-runs} hold one $R$ at a time, and the bound they give
+grows with $R$ like $(8/5)^R$. The growth inequality \eqref{eq:growth} loses a factor $8/5$ in
+the exponent of $\log(y + 1)$ at every run, and the losses multiply: after $R$ runs the largest
+term of a window is bounded only by the least term to the power $(8/5)^R$. Inverting the length
+bound $j \le (2R+1)(8/5)^R \log_2(4j^{10})$, a sequence of length $j$ is excluded only if it has
+fewer than about $\log_{8/5} j$ runs. Better constants change the base of this logarithm and not
+its kind: with the exponent $(\log_2 3)^R$ of Polik9000's paper version the threshold is still
+logarithmic in $j$.
+
+For one run the loss is real, as the example after Lemma~\ref{lem:run} shows: the run from
+$2^a - 1$ multiplies $\log(x + 1)$ by exactly $\log_2 3$. Whether such worst cases can follow one
+another run after run is the question that a uniform bound would have to settle, and the proved
+inequality says nothing about it. A bound that does not compound would be an excursion bound of
+the kind ``the largest term of a window that ends at or above its start is at most a fixed power
+of its least term''. That is the bound $M_T(n) \le n^\beta$ which Rozier and Terracol derive from
+their Conjecture~6.2 on the delay, and the excursion hypothesis of R.~Stephan's reduction; it is
+open. With such a bound, the length bound becomes $j \le (2R+1)\beta \log_2(y+1)$, nearly linear
+in $R$ instead of exponential.
+
+\subsection{A bound for all \texorpdfstring{$R$}{R} is the finiteness question}
+
+By Theorem~\ref{thm:equiv}, a bound on the number of runs valid for all paradoxical sequences is
+equivalent to their finiteness. Finiteness implies the Collatz conjecture
+(Theorem~\ref{thm:rt33}) and is not known to follow from it; it is known here only from
+hypotheses stronger than the conjecture (Section~\ref{sec:conditional}). In particular a bound
+uniform in $R$ would exclude every nontrivial cycle: by Proposition~\ref{prop:cycle} a cycle read
+over $t$ periods is a paradoxical sequence whose number of runs grows linearly in $t$, whereas
+cycles are excluded only for each number of runs up to a bound, never uniformly. The best such
+bound in the lists is conditional: no cycle of the shortcut map through a number above $2$ has
+$91$ or fewer local minima, given that every number up to $2^{71}$ reaches~$1$
+(\lean{not_isMCycle_of_le_91}, list~3, Hercher's theorem~\cite{Hercher} with the formal proof of
+hamsade-google/collatz-mcycles-lean~\cite{Hamsade}; \lab{O}, the hypothesis being Bařina's
+computation~\cite{Barina} outside any proof assistant). With no hypothesis, duyvt6663/collatz~\cite{Duyvt}
+excludes cycles with $93$ or fewer local minima, for the same definition of local minima
+(\lean{Collatz.MCycles.noMCyclesUpTo_93}); read in source, not built or checked here.
+
+\subsection{The runs of the known sequences}
+
+The $593$ known paradoxical sequences have from $3$ to $25$ runs (recomputed outside Lean for
+the sequences with $n \le 10^4$). The least number of runs among the sequences of each length is
+$3$, $6$, $9$, $12$, $13$, $17$ and $22$ for the lengths $8$, $27$, $46$, $54$, $65$, $73$ and
+$92$ (Table~\ref{tab:census}), and the ratio of runs to length is between $0.19$ and $0.38$ for
+all of them. The only ones with fewer than six runs are the five of $8$ steps, with three. For
+$R \le 3$, Theorem~\ref{thm:three-runs} shows that these five are all there is. For $R \ge 4$,
+the bounds for fixed $R$ do not constrain the known sequences, whose lengths are at most $92$, far
+inside the bounds of Table~\ref{tab:runs}. None of these results says anything about sequences
+whose number of runs grows with their length, and we see in them no step towards a bound that is
+uniform in $R$. The natural next case, four runs, is not covered here; on paper, Polik9000's unrefereed computation from Rhin's bound covers up to seven.

@@ -19,6 +19,17 @@
 /.claude/settings.local.json
 /.claude/scheduled_tasks.lock
 
+# LaTeX build products of the write-ups in papers/; the PDF is built by
+# .github/workflows/paper.yml and attached to the workflow run, not committed
+/papers/**/*.aux
+/papers/**/*.log
+/papers/**/*.out
+/papers/**/*.toc
+/papers/**/*.pdf
+/papers/**/*.synctex.gz
+/papers/**/*.fls
+/papers/**/*.fdb_latexmk
+
 # Lean and Lake: build output and downloaded dependencies
 /.lake/
 /docbuild/.lake/

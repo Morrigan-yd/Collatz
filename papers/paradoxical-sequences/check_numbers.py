@@ -1,0 +1,389 @@
+#!/usr/bin/env python3
+"""Recompute, with exact integers, the numbers printed in the write-up.
+
+Run with `python3 check_numbers.py` (Python 3.8 or later, standard library only). It takes a few
+minutes. Every check raises an AssertionError if a number of the text is wrong. Every decision is
+made with exact integers, or with the `decimal` module at 60 significant digits where logarithms
+are compared; a few scans use floating point only to find a candidate, which is then checked
+exactly.
+
+This script is a cross-check of the text, not part of any proof: the statements of the write-up
+are proved, where they are proved, by the Lean files it cites.
+"""
+
+from decimal import Decimal, getcontext
+from fractions import Fraction
+
+getcontext().prec = 60
+LN2 = Decimal(2).ln()
+LN3 = Decimal(3).ln()
+
+
+def T(n):
+    """The shortcut map."""
+    return n // 2 if n % 2 == 0 else (3 * n + 1) // 2
+
+
+def collatz(n):
+    return n // 2 if n % 2 == 0 else 3 * n + 1
+
+
+def parities(n, j):
+    out = []
+    for _ in range(j):
+        out.append(n % 2)
+        n = T(n)
+    return out
+
+
+def bursts(n, j):
+    """shortBursts j n: maximal runs of odd terms among the first j terms."""
+    p = parities(n, j)
+    return sum(1 for i in range(j) if p[i] == 1 and (i == j - 1 or p[i + 1] == 0))
+
+
+def T_iter(n, j):
+    for _ in range(j):
+        n = T(n)
+    return n
+
+
+def iroot(x, k):
+    """floor(x ** (1/k)) for integers x >= 0, k >= 1."""
+    if x < 2:
+        return x
+    lo, hi = 1, 1 << (x.bit_length() // k + 1)
+    while lo < hi:
+        mid = (lo + hi + 1) // 2
+        if mid ** k <= x:
+            lo = mid
+        else:
+            hi = mid - 1
+    return lo
+
+
+def show(label, value):
+    print(f"{label}: {value}")
+
+
+# --- The smallest example --------------------------------------------------------------------
+t = [7]
+for _ in range(8):
+    t.append(T(t[-1]))
+assert t == [7, 11, 17, 26, 13, 20, 10, 5, 8]
+q7 = sum(x % 2 for x in t[:8])
+assert q7 == 5 and 3 ** 5 == 243 < 256 == 2 ** 8
+assert 2 ** 8 * t[8] - 3 ** 5 * 7 == 347          # E_8(7) = 347/256
+assert bursts(7, 8) == 3
+assert parities(7, 8) == [1, 1, 1, 0, 1, 0, 0, 1]
+show("example 7", (t, q7, "E = 347/256", "bursts 3"))
+
+# --- The remainder identity and Theorem 2.4 on a range ----------------------------------------
+for j in range(0, 15):
+    for n in range(0, 2 ** 10):
+        x, q = n, 0
+        for _ in range(j):
+            q += x % 2
+            x = T(x)
+        e2 = 2 ** j * x - 3 ** q * n                    # 2^j * E
+        assert 3 ** q - 2 ** q <= e2                     # lower bound times 2^j
+        assert 2 ** q * e2 <= 2 ** j * (3 ** q - 2 ** q)  # upper bound times 2^j 2^q
+        m = 5                                             # periodicity, affine form
+        y = T_iter(n + 2 ** j * m, j)
+        assert y == x + 3 ** q * m
+show("remainder bounds and periodicity", "checked for j < 15, n < 1024")
+
+# --- The census of paradoxical sequences starting at n <= 10^4 --------------------------------
+census = []
+for n in range(3, 10 ** 4 + 1):
+    x, q, j = n, 0, 0
+    while True:
+        q += x % 2
+        x = T(x)
+        j += 1
+        if 3 ** q < 2 ** j and x >= n:
+            census.append((n, j, q, x))
+        if x == 1:
+            break
+assert len(census) == 593
+starts = sorted({c[0] for c in census})
+assert len(starts) == 550 and starts[0] == 7 and starts[-1] == 4614
+assert max(c[1] for c in census) == 92
+assert any(c[0] == 4614 and c[1] == 73 for c in census)
+assert any(c[0] == 3567 and c[1] == 92 for c in census)
+pairs = {}
+for (n, j, q, x) in census:
+    pairs[(j, q)] = pairs.get((j, q), 0) + 1
+assert pairs == {(8, 5): 5, (27, 17): 50, (46, 29): 231, (54, 34): 2, (65, 41): 244,
+                 (73, 46): 56, (92, 58): 5}
+near = sorted((j, n) for (n, j, q, x) in census if x == n + 1)
+assert len(near) == 20
+burst_counts = [bursts(n, j) for (n, j, q, x) in census]
+assert min(burst_counts) == 3 and max(burst_counts) == 25
+few = sorted((n, j, b) for (n, j, q, x), b in zip(census, burst_counts) if b <= 4)
+assert few == [(7, 8, 3), (9, 8, 3), (18, 8, 3), (19, 8, 3), (25, 8, 3)]
+least_by_length = {}
+ratio_max = Fraction(0)
+ratio_min = Fraction(1)
+for (n, j, q, x), b in zip(census, burst_counts):
+    least_by_length[j] = min(least_by_length.get(j, 10 ** 9), b)
+    ratio_max = max(ratio_max, Fraction(b, j))
+    ratio_min = min(ratio_min, Fraction(b, j))
+assert least_by_length == {8: 3, 27: 6, 46: 9, 54: 12, 65: 13, 73: 17, 92: 22}
+assert Fraction(19, 100) <= ratio_min and ratio_max <= Fraction(38, 100)   # "between 0.19 and 0.38"
+show("census", (len(census), len(starts), pairs))
+show("near-cycles among them", near)
+show("bursts: min, max", (min(burst_counts), max(burst_counts)))
+show("least bursts by length", least_by_length)
+show("bursts/length: min, max", (float(ratio_min), float(ratio_max)))
+# The near-cycle that is not paradoxical
+assert T_iter(3, 3) == 4 and 3 ** 2 > 2 ** 3
+
+# --- Start bound 3^j against the census ------------------------------------------------------
+assert all(n < 3 ** j for (n, j, q, x) in census)
+assert all(2 ** q * n < 2 ** j * 3 ** q for (n, j, q, x) in census)
+
+# --- Excursions from the range up to 10^5 -----------------------------------------------------
+best, arg = 0, 0
+for n in range(1, 10 ** 5 + 1):
+    x, k = n, 0
+    while x != 1:
+        x = T(x)
+        k += 1
+        if x > best:
+            best, arg = x, (n, k)
+assert best == 785412368 and arg == (77671, 39)
+best2, arg2 = 0, 0
+for n in range(1, 10 ** 5 + 1):
+    x, k = n, 0
+    while x != 1:
+        x = collatz(x)
+        k += 1
+        if x > best2:
+            best2, arg2 = x, (n, k)
+assert best2 == 1570824736 and arg2 == (77671, 71)
+show("excursion records", (best, arg, best2, arg2))
+
+# --- 1539 and 971: the first L with K, 3^K < 2^L and 2^L 100001^K <= 300004^K -----------------
+def kmax(L):
+    K = 0
+    while 3 ** (K + 1) < 2 ** L:
+        K += 1
+    return K
+
+
+first = None
+for L in range(1, 2000):
+    K = kmax(L)
+    if K > 0 and 2 ** L * 100001 ** K <= 300004 ** K:
+        first = (L, K)
+        break
+assert first == (1539, 971) and sum(first) == 2510
+show("first (L, K)", first)
+
+# --- The fourth list's limit -----------------------------------------------------------------
+assert 2 ** 301993 < 3 ** 190537 < 2 ** 301994
+show("2^301993 < 3^190537 < 2^301994", True)
+
+# --- LogGap constants ------------------------------------------------------------------------
+l43 = (Decimal(4) / 3).ln()
+assert abs(l43 - (2 * LN2 - LN3)) < Decimal(10) ** -50   # K = 1, L = 2
+assert l43 > Decimal(1) / 4
+show("log(4/3)", str(l43)[:12])
+# 4 j^10 / 3 at j = 8
+assert Fraction(4 * 8 ** 10, 3) == Fraction(4294967296, 3)
+show("4*8^10/3", float(Fraction(4 * 8 ** 10, 3)))
+# 4 j^10 / 3 < 2^71 exactly when j <= 133
+assert 4 * 133 ** 10 < 3 * 2 ** 71 <= 4 * 134 ** 10
+# Least-term bound 4 j^10/3 against the trivial bound (least term < 3^j): first j where better
+better = [j for j in range(1, 400) if (4 * j ** 10) // 3 < 3 ** j - 1]
+assert better == [1] + list(range(32, 400))   # j = 1 has no paradoxical sequence anyway
+show("4j^10/3 below 3^j - 1 from j =", better[1])
+# Cycles: 3^k below 4 k^10/3 exactly for 2 <= k <= 31 (checked to k = 400)
+assert [k for k in range(1, 401) if 3 * 3 ** k < 4 * k ** 10] == list(range(2, 32))
+# Matveev's exponent for 2 and 3
+mexp = Decimal("1.4") * 30 ** 5 * (Decimal(2) ** Decimal("4.5")) * LN2 * LN3
+show("matveevExponent", f"{mexp:.4E}")
+assert Decimal("5.86e8") < mexp < Decimal("5.87e8")
+
+# --- The length bound 2^(j 5^R) <= (4 j^10)^((2R+1) 8^R): the largest j for R = 1..5 ---------
+def _log2_floor_pow(X, B):
+    # floor(log2(X^B)) computed exactly: bit_length(X^B) - 1
+    return (X ** B).bit_length() - 1
+
+
+def largest_length(R):
+    # 2^A <= Y  <=>  A <= floor(log2 Y) for integers A >= 0, Y >= 1
+    B = (2 * R + 1) * 8 ** R
+    # candidate from floats, then exact checks around it
+    import math
+    j = 1
+    while j * 5 ** R <= B * math.log2(4 * j ** 10) + 1:
+        j += 1
+    top = j
+    for jj in range(top + 5, 0, -1):
+        if jj * 5 ** R <= _log2_floor_pow(4 * jj ** 10, B):
+            break
+    # beyond jj the left side grows faster: d/dj of j 5^R - 10 B log2 j is positive
+    # for j > 10 B / (5^R ln 2); check that jj is past that point
+    assert jj > 10 * B / (5 ** R * math.log(2))
+    for k in range(jj + 1, jj + 6):
+        assert not (k * 5 ** R <= _log2_floor_pow(4 * k ** 10, B))
+    return jj
+
+
+lengths = {R: largest_length(R) for R in range(1, 6)}
+assert lengths == {1: 429, 2: 1357, 3: 3423, 4: 7737, 5: 16378}
+show("largest lengths allowed, R = 1..5", lengths)
+
+# --- The start bound (n+1)^(5^R) <= (4 j^10)^(8^R) against n < 3^j ---------------------------
+def start_improves(j, R):
+    # improves exactly when (4 j^10)^(8^R) < 3^(j 5^R)
+    return (4 * j ** 10) ** (8 ** R) < 3 ** (j * 5 ** R)
+
+
+def first_improvement(R):
+    import math
+    # float scan for the last failure, then exact checks at the boundary
+    last_fail = 0
+    for j in range(1, 3000):
+        if j * 5 ** R * math.log2(3) <= 8 ** R * math.log2(4 * j ** 10) + 1:
+            last_fail = j
+    for j in range(last_fail + 2, 0, -1):
+        if not start_improves(j, R):
+            break
+    j0 = j + 1
+    assert start_improves(j0, R) and start_improves(j0 + 1, R)
+    return j0
+
+
+starts_R = {R: first_improvement(R) for R in (3, 4, 5, 6)}
+assert starts_R[3] == 204 and starts_R[4] == 360 and starts_R[5] == 629 and starts_R[6] == 1090
+show("start bound beats 3^j from j =", starts_R)
+# j = 8, R = 3: (n+1)^125 <= (4*8^10)^512 = 2^16384
+assert 4 * 8 ** 10 == 2 ** 32
+nmax = iroot(2 ** 16384, 125) - 1
+assert nmax >= 2 ** 131 - 1 and (nmax + 1) ** 125 <= 2 ** 16384 < (nmax + 2) ** 125
+assert 2855 * 10 ** 36 <= nmax < 2865 * 10 ** 36                          # "about 2.86e39"
+show("j = 8, R = 3: largest start allowed", f"{nmax} (log2 of n+1: {(nmax + 1).bit_length() - 1}.x)")
+
+# --- The exponent cannot be lowered (examples from the doc comment) --------------------------
+assert parities(31, 5) == [1] * 5 and T_iter(31, 5) == 242 and bursts(31, 5) == 1
+assert 242 + 1 > 31 + 1
+assert bursts(27, 8) == 2 and T_iter(27, 8) == 242 and (242 + 1) ** 5 > (27 + 1) ** 8
+show("examples 31 and 27", "checked")
+
+# --- At most three bursts: the route of Heavy/FewBurstsCheck.lean ------------------------------
+# (1) The length bound with R = 3 allows j <= 3423 and not j = 3424 (checked above); the kernel
+#     proves (4 j^10)^3584 < 2^(125 j) from j = 3424 on.
+assert (4 * 3424 ** 10) ** 3584 < 2 ** (3424 * 125)
+assert not ((4 * 3423 ** 10) ** 3584 < 2 ** (3423 * 125))
+# (2) For each j <= 3423, with q* the largest q with 3^q < 2^j and d = 2^j - 3^q*:
+#     either 4 * 2^j < 2^floor(125 j / 3584) * d (length excluded) or 4 * 2^j < 551 * d (m <= 549).
+needs_m = []
+for j in range(1, 3424):
+    qs = kmax(j)
+    d = 2 ** j - 3 ** qs
+    first = 4 * 2 ** j < 2 ** (125 * j // 3584) * d
+    second = 4 * 2 ** j < 551 * d
+    assert first or second, j
+    if not first:
+        needs_m.append(j)
+assert max(needs_m) == 233 and len(needs_m) == 119
+show("lengths left with m <= 549 (largest)", (len(needs_m), max(needs_m)))
+# (3) The excursion of m before its first descent, for 3 <= m <= 550: at most 19,682, attained
+#     from m = 447; 2,588 terms looked at (as the generator script counts them).
+tail_max, tail_arg, tail_terms = 0, None, 0
+for m in range(3, 551):
+    y, k = m, 1
+    while y >= m:
+        if y > tail_max:
+            tail_max, tail_arg = y, m
+        y, k = T(y), k + 1
+    tail_terms += k
+assert tail_max == 19682 and tail_arg == 447 and tail_terms == 2588
+show("tail bound, attained from, terms", (tail_max, tail_arg, tail_terms))
+# (4) The census of the starts 3 to 19,682, as the kernel's `census` walks it, until the
+#     trajectory reaches 1 or 2 or a fourth burst begins.
+LISTED = {(7, 8), (9, 8), (18, 8), (19, 8), (25, 8)}
+found, steps = set(), 0
+for n in range(3, 19683):
+    j, x, p3, p2, b, l = 0, n, 1, 1, 0, 0
+    while True:
+        steps += 1
+        if n <= x and p3 < p2:
+            found.add((n, j))
+        b2 = b + (x % 2) * (1 - l)
+        if x <= 2 or b2 > 3:
+            break
+        p3 = p3 if x % 2 == 0 else 3 * p3
+        p2, l, b, x, j = 2 * p2, x % 2, b2, T(x), j + 1
+assert found == LISTED and steps == 272475
+assert all(bursts(n, j) == 3 for (n, j) in LISTED)
+show("census 3..19682: paradoxical with <= 3 bursts, steps", (sorted(found), steps))
+# Among the 593 known sequences, the five are the only ones with fewer than six bursts
+assert sorted((n, j) for (n, j, q, x), b in zip(census, burst_counts) if b < 6) == \
+    sorted(LISTED, key=lambda p: p)
+
+# --- Further numbers of the text ---------------------------------------------------------------
+# j < 1000 allows at most q = 630 odd terms with 3^q < 2^j
+assert kmax(999) == 630
+# the floor 131,072 needs the same first (L, K) = (1539, 971)
+m0 = 131072
+first131 = next((L, kmax(L)) for L in range(1, 2000)
+                if kmax(L) > 0 and 2 ** L * m0 ** kmax(L) <= (3 * m0 + 1) ** kmax(L))
+assert first131 == (1539, 971)
+# 4 j^10 / 3 exceeds 10^5 exactly from j = 4 on
+assert 4 * 3 ** 10 < 3 * 10 ** 5 < 4 * 4 ** 10
+# EntropyBound(0, 3, 2) fails: q_2(3) = 2, and 2^2 * 2^2 * 0^0 > 3 * 2^0 * 2^2
+assert sum(parities(3, 2)) == 2 and not (2 ** 2 * 2 ** 2 * 1 <= 3 * 1 * 2 ** 2)
+# Rozier and Terracol's j < 17,397 for alpha = 42, beta = 3: j^14.3 e^(-j/126) > 3 log 3 / log 2
+c0 = 3 * LN3 / LN2
+f = lambda j: Decimal("14.3") * Decimal(j).ln() - Decimal(j) / 126 - c0.ln()
+assert f(17396) > 0 > f(17397)
+assert all(f(j) < 0 for j in range(17397, 17500))
+show("heuristic bound of Section 6 of Rozier and Terracol", "largest j = 17396")
+# 7281311744 = 434 * 2^24
+assert 7281311744 == 434 * 2 ** 24
+
+# Rhin's bound converted: if L log 2 - K log 3 < log 2 (that is 2^(L-1) < 3^K), then L <= 2K
+Lmax, p2L, p3K = 1, 2, 1
+for K in range(1, 10001):
+    p3K *= 3
+    while p2L < p3K:               # Lmax: least L with 2^L >= 3^K, the largest with 2^(L-1) < 3^K
+        Lmax, p2L = Lmax + 1, 2 * p2L
+    assert Lmax <= 2 * K, K
+assert Decimal(2) ** Decimal("-13.3") < LN2
+
+# The row (8/5)^R of the table of small R, rounded to two decimals
+for R, printed in zip(range(1, 7), ["1.6", "2.56", "4.10", "6.55", "10.49", "16.78"]):
+    assert abs(Fraction(8, 5) ** R - Fraction(printed)) < Fraction(5, 1000), R
+# The floor 7,281,311,744 needs q >= 190,537: for every K < 190,537, with L the least exponent
+# with 2^L > 3^K, the gap L log 2 - K log 3 exceeds K log(1 + 1/(3N)); at K = 190,537 it does not.
+getcontext().prec = 60
+N7 = Decimal(7281311744)
+lnr = (1 + 1 / (3 * N7)).ln()
+LOG23 = LN3 / LN2
+for K in range(1, 190538):
+    L = int(K * LOG23) + 1
+    g = L * LN2 - K * LN3
+    t = K * lnr
+    assert abs(g - t) > Decimal(10) ** -40
+    if K < 190537:
+        assert g > t, K
+    else:
+        assert L == 301994 and g <= t
+assert 7281311744 == 434 * 2 ** 24
+show("floor 7,281,311,744 needs q >= 190,537", True)
+# Near-cycles: 3^(q+1) <= 2^(3583+q) q^48 forces q < 8192 (largest solution found exactly)
+qmax = max(q for q in range(1, 9001) if 3 ** (q + 1) <= 2 ** (3583 + q) * q ** 48)
+assert qmax < 8192
+# No q above 9000 either: f(q) = (q+1) log 3 - (3583+q) log 2 - 48 log q has derivative
+# log(3/2) - 48/q > 0 for q > 48/log(3/2) = 118.4..., and f(9000) > 0 (the inequality fails there),
+# so f stays positive beyond 9000.
+assert Decimal(48) / (Decimal(3) / 2).ln() < 9000
+assert 3 ** 9001 > 2 ** (3583 + 9000) * 9000 ** 48
+show("largest q with 3^(q+1) <= 2^(3583+q) q^48", qmax)
+
+assert str(LN3 / LN2).startswith("1.58496")                             # log_2 3 as printed
+print("all checks passed")

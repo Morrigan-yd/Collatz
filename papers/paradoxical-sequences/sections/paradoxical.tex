@@ -1,0 +1,189 @@
+\section{Paradoxical sequences}\label{sec:paradoxical}
+
+\subsection{Definition and the smallest example}
+
+\begin{definition}[Rozier and Terracol~\cite{RT}, Definition~1.1]\label{def:paradoxical}
+The $j$ shortcut steps from $n$ form a \emph{paradoxical sequence} if
+\[
+  2 < n, \qquad 3^{q_j(n)} < 2^j, \qquad n \le T^j(n).
+\]
+\end{definition}
+\begin{leanref}
+\texttt{IsParadoxical n j}, a definition in \file{Challenge.lean}.
+\end{leanref}
+The second condition forces $j \ge 1$, since $3^{q} < 2^0$ is impossible, so the Lean
+definition needs no hypothesis on~$j$. Rozier and Terracol require positive $j$ and $n > 2$; the condition
+$n > 2$ leaves out the sequences that only repeat the trivial cycle $1, 2$. A
+paradoxical sequence is a pair $(n, j)$: sequences that differ in their start or in their length
+count as different, as in~\cite{RT}, however much they overlap. By \eqref{eq:linear} the
+definition says that the coefficient is below $1$ and yet the remainder makes up for it:
+$n(1 - 3^q/2^j) \le E_j(n)$.
+
+The smallest example is the sequence of $8$ steps from $7$,
+\[
+  7,\ 11,\ 17,\ 26,\ 13,\ 20,\ 10,\ 5,\ 8,
+\]
+with parity vector $1,1,1,0,1,0,0,1$, five odd terms among the first eight, coefficient
+$3^5/2^8 = 243/256 < 1$, remainder $E_8(7) = 347/256$, and last term $8 \ge 7$. It is not a
+counterexample to anything: it passes through $5 < 7$ before it ends.
+
+\subsection{The remainder and its bounds}
+
+\begin{theorem}[Rozier and Terracol~\cite{RT}, Theorem~2.4]\label{thm:remainder}
+For all $n, j \in \N$, with $q = q_j(n)$,
+\[
+  \frac{3^q - 2^q}{2^j} \;\le\; E_j(n) \;\le\; \frac{3^q - 2^q}{2^q}.
+\]
+In Lean, with the denominators cleared and without subtraction:
+\[
+  3^q n + 3^q \le 2^j T^j(n) + 2^q
+  \qquad\text{and}\qquad
+  2^q\bigl(2^j T^j(n) + 2^j\bigr) \le 3^q\bigl(2^j + 2^q n\bigr).
+\]
+\end{theorem}
+\begin{leanref}
+\lean{shortIter_remainder_bounds}, list~1, \file{Challenge.lean}; proof in
+\file{Collatz/ParadoxFinite.lean}. \lab{K}. It has been formalized before for other definitions:
+with the cases of equality in rwst/lean-code~\cite{Stephan}, in whole numbers in
+visvirial/collatz-conjecture-lean~\cite{Visvirial}, and in mmusson/collatz~\cite{Musson} and
+Kino1994/collatz-terras-lean~\cite{Kino}.
+\end{leanref}
+
+The two Lean inequalities are the two bounds multiplied by $2^j$ and by $2^j 2^q$, after
+substituting $2^j E_j(n) = 2^j T^j(n) - 3^q n$. Rozier and Terracol state the theorem for
+positive $n$ and $j$; it also holds for $n = 0$ and for $j = 0$ (where $q = 0$ and both bounds are
+equalities). Their theorem also says for which parity vectors the bounds are attained; that part
+is not stated in Lean. Their proof orders the parity vectors; the Lean proof is an induction on
+$j$ that removes the first step, which we give.
+
+\begin{proof}
+Both bounds hold for $j = 0$, where $q = 0$ and $E_0(n) = 0$. Suppose they hold for $j$ and all
+starting numbers, and consider $j + 1$ steps from $n$. Write $m = T(n)$, $q = q_j(m)$.
+
+If $n$ is even, $m = n/2$, $q_{j+1}(n) = q$ and $T^{j+1}(n) = T^j(m)$, so
+$E_{j+1}(n) = T^j(m) - 3^q (2m)/2^{j+1} = E_j(m)$. The upper bound is unchanged, and the lower
+bound only improves: $(3^q - 2^q)/2^{j+1} \le (3^q-2^q)/2^j \le E_j(m)$.
+
+If $n$ is odd, $m = (3n+1)/2$ and $q_{j+1}(n) = q + 1$, so
+\[
+  E_{j+1}(n) = T^j(m) - \frac{3^{q+1} n}{2^{j+1}}
+  = E_j(m) + \frac{3^q (3n+1)}{2^{j+1}} - \frac{3^{q+1} n}{2^{j+1}}
+  = E_j(m) + \frac{3^q}{2^{j+1}} .
+\]
+By the induction hypothesis,
+\[
+  E_{j+1}(n) \ge \frac{3^q - 2^q}{2^j} + \frac{3^q}{2^{j+1}}
+  = \frac{3^{q+1} - 2^{q+1}}{2^{j+1}},
+\]
+which is the lower bound for $j+1$ steps. Since $q \le j$,
+\[
+  E_{j+1}(n) \le \frac{3^q - 2^q}{2^q} + \frac{3^q}{2^{j+1}}
+  \le \frac{3^q - 2^q}{2^q} + \frac{3^q}{2^{q+1}}
+  = \frac{3^{q+1} - 2^{q+1}}{2^{q+1}},
+\]
+which is the upper bound for $j + 1$ steps.
+\end{proof}
+
+The recurrence $E_{j+1}(n) = E_j(T n)$ or $E_j(Tn) + 3^{q_j(Tn)}/2^{j+1}$ shows, by induction,
+that $E_j(n)$ depends only on the parity vector of length $j$ of $n$, and that it is
+nonnegative.
+
+\begin{corollary}[start bound]\label{cor:three-pow}
+If the $j$ steps from $n$ form a paradoxical sequence, then $2^{q} n < 2^j 3^{q}$ with
+$q = q_j(n)$, and so $n < 3^j$.
+\end{corollary}
+\begin{leanref}
+\lean{isParadoxical_lt_three_pow}, list~1, \file{Challenge.lean}; proof in
+\file{Collatz/ParadoxFinite.lean} (the first inequality is the library lemma
+\lean{isParadoxical_two_pow_mul_lt} there). \lab{N}: a deduction from the upper bound of
+Theorem~\ref{thm:remainder}. Earlier formal versions: tomato414941/truth-mines~\cite{TruthMines}
+proves $n \le 3^j$, and its contrapositive follows from a lemma of rwst/lean-code~\cite{Stephan}
+(\lean{CC.descent_of_pow_three_num_odd_steps_lt}) that is among the files vendored in
+\file{Terras/} (not the proof used here). Rozier and Terracol bound the harmonic mean of the odd terms instead
+(their Corollary~4.4).
+\end{leanref}
+\begin{proof}
+From $n \le T^j(n)$ and the upper bound, $n \le \frac{3^q}{2^j} n + \frac{3^q - 2^q}{2^q}$, that
+is $n\,\frac{2^j - 3^q}{2^j} \le \frac{3^q - 2^q}{2^q} < \frac{3^q}{2^q}$. As $2^j - 3^q \ge 1$,
+this gives $2^q n < 2^j 3^q$, so $n < 2^{j-q} 3^q \le 3^j$.
+\end{proof}
+
+So for each $j$ only finitely many $n$ start a paradoxical sequence of $j$ steps
+(\lean{finite_isParadoxical_length}, list~2, \file{Challenge/Analytic.lean}, proof in
+\file{Collatz/ParadoxFiniteSet.lean}; \lab{K}: Rozier and Terracol note it after their
+Corollary~4.4), and the set of all paradoxical sequences, as pairs $(n, j)$, is finite if and
+only if their lengths are bounded (\lean{finite_isParadoxical_iff}, list~2, same files; \lab{N}:
+one direction because a finite set of pairs has a largest second coordinate, the other by
+Corollary~\ref{cor:three-pow}; formalized earlier in tomato414941/truth-mines). The Lean statement
+is about the set $\{(n,j) : \text{\texttt{IsParadoxical n j}}\}$ and its finiteness in Mathlib's
+sense (\lean{Set.Finite}).
+
+\subsection{The known paradoxical sequences}\label{sec:census}
+
+Rozier and Terracol searched all starting numbers up to $10^9$ and found exactly $593$
+paradoxical sequences, starting at $550$ distinct numbers from $7$ to $4614$, with lengths $8$,
+$27$, $46$, $54$, $65$, $73$ and $92$~\cite[Section~5 and Appendix~C]{RT}; the starting numbers
+are OEIS A393502~\cite{OEIS}. They proved, from their search and from published tables of
+record excursions and delays (Oliveira e Silva~\cite{OliveiraESilva}, Roosendaal~\cite{Roosendaal}), that no other
+paradoxical sequence has from $93$ to $301{,}993$ steps or starts between $4615$ and
+$2.8 \cdot 10^{19}$ (their Theorem~5.3). These are computations outside any proof assistant.
+
+What is kernel-checked here is the part up to $10^4$:
+\begin{theorem}\label{thm:census}
+If $n \le 10^4$ and the $j$ steps from $n$ form a paradoxical sequence, then $n \le 4614$ and
+$j \le 92$. Both bounds are attained: by the sequence of $73$ steps from $4614$ and by that of
+$92$ steps from $3567$.
+\end{theorem}
+\begin{leanref}
+\lean{isParadoxical_le_of_le}, list~1, \file{Challenge.lean}; proof in
+\file{Collatz/ParadoxCensus.lean} (attainment in \file{Collatz/Witnesses.lean}), a computation in
+Lean's kernel: each trajectory is followed down to $1$ or $2$, after which no term can be at or
+above a start above~$2$. \lab{K}: the computation of Rozier and Terracol, restricted to
+$n \le 10^4$ and checked in the kernel.
+\end{leanref}
+The Lean statement bounds $n$ and $j$; it does not state the list of $593$ sequences or their
+number. We recomputed the list for $n \le 10^4$ outside Lean (Table~\ref{tab:census}; the script
+is in the same folder as this text): $593$ sequences from $550$ starting numbers, with the seven
+pairs $(j, q)$ of Rozier and Terracol's Table~1.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\hline
+$(j, q)$ & $(8,5)$ & $(27,17)$ & $(46,29)$ & $(54,34)$ & $(65,41)$ & $(73,46)$ & $(92,58)$\\
+number of sequences & 5 & 50 & 231 & 2 & 244 & 56 & 5\\
+least number of runs & 3 & 6 & 9 & 12 & 13 & 17 & 22\\
+\hline
+\end{tabular}
+\caption{The paradoxical sequences that start at $n \le 10^4$, by length $j$ and number $q$ of odd
+terms, recomputed outside Lean; the last row is the least number of runs of odd terms
+(Section~\ref{sec:bursts}) among the sequences of that length.}
+\label{tab:census}
+\end{table}
+
+A second kernel-checked bound covers short sequences of any start. It is the first step of
+Rozier and Terracol's proof of their Theorem~5.3, with the verified range up to $10^5$ in place
+of the floor $113{,}383$ that they take from the tables of record excursions; the numbers $1539$
+and $971$ come out the same.
+\begin{theorem}\label{thm:short}
+A paradoxical sequence of $j < 1539$ steps has a term at most $10^5$ among its first $j$ terms,
+and it starts at or below $785{,}412{,}368$.
+\end{theorem}
+\begin{leanref}
+\lean{isParadoxical_exists_le_of_length_lt} and \lean{isParadoxical_le_of_length_lt}, list~1,
+\file{Challenge.lean}; proofs in \file{Collatz/ParadoxShort.lean}. The first is \lab{K} (the first
+step of Theorem~5.3 of~\cite{RT}, with a verified floor); the second is \lab{N}: it is the next step of the same proof of Rozier and Terracol (the start
+is at most the maximum excursion of the small term), with the kernel-checked excursion record
+\lean{shortIter_le_of_le} (no shortcut trajectory from $n \le 10^5$ exceeds $785{,}412{,}368$,
+attained from $77{,}671$, in agreement with the table of maximum excursions of Oliveira e
+Silva~\cite{OliveiraESilva}) in place of the tables: the last term of the sequence lies on the
+trajectory of that small term and is at least the start.
+\end{leanref}
+\begin{proof}[Sketch]
+If all of the first $j$ terms exceeded $10^5$, inequality~\eqref{eq:mult} of
+Section~\ref{sec:gap} with $m = 100{,}001$ would give $2^j \cdot 100001^q \le 300004^q$ with
+$3^q < 2^j$, and the least $j$ that allows this is $1539$, with $q = 971$ (a kernel computation
+shared with the cycle-length bound \lean{cycle_length_ge}, $1539 + 971 = 2510$).
+\end{proof}
+These bounds are far from what is believed: Theorem~5.3 of Rozier and Terracol, which is not
+formalized here (rwst/lean-code derives it with its computations as cited axioms), excludes all lengths from $93$ to $301{,}993$.

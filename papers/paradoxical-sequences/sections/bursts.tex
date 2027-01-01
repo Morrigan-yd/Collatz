@@ -1,0 +1,422 @@
+\section{Runs of odd terms}\label{sec:bursts}
+
+\subsection{The count}
+
+A \emph{run} (in the Lean files, a \emph{burst}) is a maximal run of consecutive odd terms among
+the first $j$ terms $n, T(n), \dots, T^{j-1}(n)$. In Lean, \texttt{shortBursts j n} counts them
+at their last term: it is the number of $i < j$ such that $T^i(n)$ is odd and either $i = j - 1$
+or $T^{i+1}(n)$ is even. So a run cut off by the end of the $j$ terms counts as one run, and the
+term $T^j(n)$ after them does not count. We write $b_j(n)$ for this number. It is at most $j$
+(\lean{Bursts.shortBursts_le}), it does not decrease as $j$ grows, and up to the ends of a
+stretch it is the number of local maxima, the count of Rozier and Terracol's Remark~5.5. It is the count
+\emph{rachas} of O.~J. Said Duran's preprint~\cite{SaidDuran}, which counts each run at its
+first term. The sequence of $8$ steps from $7$, with parity vector $1110\,1001$, has three runs:
+$\{7, 11, 17\}$, $\{13\}$ and $\{5\}$ (\lean{Bursts.shortBursts_eight_seven}).
+
+The idea of bounding trajectories by their number of runs is that of Simons and de
+Weger~\cite{SimonsDeWeger} for cycles with a given number of local minima. Rozier and Terracol
+(their Remark~5.5, following a suggestion of J.~Simons) propose to approach the coefficient
+stopping time conjecture through sequences with a fixed number of local maxima; their
+Lemma~A.1 is the case of one.
+
+\subsection{Growth along one run}
+
+\begin{lemma}\label{lem:run}
+If $T^i(x)$ is odd for every $i < a$, then $2^a\,(T^a(x) + 1) = 3^a\,(x+1)$, so $2^a$ divides
+$x + 1$, and
+\[
+  (T^a(x) + 1)^5 \le (x + 1)^8 .
+\]
+If $T^i(x)$ is even for every $i < a$, then $x = 2^a\, T^a(x)$.
+\end{lemma}
+\begin{leanref}
+\lean{odd_run} and \lean{even_run} in \file{Collatz/Circuit.lean}, \lean{Bursts.run_growth} in
+\file{Collatz/Bursts.lean}; library lemmas on no list. \lab{K}: the inequality is a step of
+M.~Musson's \lean{runs_growth} in mmusson/collatz~\cite{Musson}, which he attributes to Simons
+and de Weger~\cite{SimonsDeWeger} and to Hercher~\cite{Hercher} (Lemma~14), and it is Lemma~3.1
+of Said Duran's preprint~\cite{SaidDuran} raised to the fifth power.
+\end{leanref}
+\begin{proof}
+For odd $x$, $T(x) + 1 = (3x + 1)/2 + 1 = \tfrac32 (x+1)$; induction gives the identity. As
+$2^a$ and $3^a$ are coprime, $2^a \mid x + 1$, so $2^a \le x + 1$. With $3^5 = 243 \le 256 =
+2^8$,
+\[
+  2^{5a}(T^a(x)+1)^5 = 3^{5a}(x+1)^5 \le 2^{8a}(x+1)^5, \quad\text{so}\quad
+  (T^a(x)+1)^5 \le 2^{3a}(x+1)^5 \le (x+1)^8 .
+\]
+The even case is immediate.
+\end{proof}
+The exponent $8/5$ is a rational upper approximation of $\log_2 3 = 1.58496\ldots$; for one run
+the loss is real: from $x = 2^a - 1$ the run has $a$ odd terms and ends at $T^a(x) = 3^a - 1$, so
+$\log(T^a(x) + 1) = \log_2 3 \cdot \log(x+1)$ exactly.
+
+Even terms only halve. Over the first $k$ terms, with $b = b_k(n)$ runs among them,
+\begin{equation}\label{eq:growth}
+  (T^k(n) + 1)^{5^{b}} \le (n+1)^{8^{b}}
+\end{equation}
+(\lean{Bursts.growth}, \file{Collatz/Bursts.lean}). The proof is an induction on $k$: an even
+first term gives $T(n) \le n$ and the same count from $T(n)$; an odd first term starts a run of
+some length $a \ge 1$, cut off at $k$ if need be, which counts once, and Lemma~\ref{lem:run} and
+the induction hypothesis for the remaining $k - a$ terms combine as
+$(T^k(n)+1)^{5^{b'+1}} \le ((T^a(n)+1)^5)^{8^{b'}} \le (n+1)^{8^{b'+1}}$. A bound with $b$ runs
+gives the bound with any $R \ge b$: if $x^{5^b} \le y^{8^b}$ and $y \ge 1$, raising to the power
+$5^{R-b}$ gives $x^{5^R} \le y^{8^b 5^{R-b}} \le y^{8^R}$.
+
+\subsection{Windows that end at or above their start}
+
+\begin{theorem}\label{thm:window}
+Suppose $n \le T^j(n)$ and $b_j(n) \le R$. Then for all $i, k \le j$,
+\[
+  (T^k(n) + 1)^{5^R} \le (T^i(n) + 1)^{8^R} .
+\]
+Nothing else is assumed: $n$ may be $0$, $1$ or $2$, and the window need not be paradoxical.
+\end{theorem}
+\begin{leanref}
+\lean{shortIter_growth_of_shortBursts_le}, list~1, \file{Challenge.lean}; proof in
+\file{Collatz/Bursts.lean}. \lab{N}: it combines Lemma~\ref{lem:run} with a split of the window
+at its least term. A bound of this kind for paradoxical sequences, with $k$ runs and the better
+exponent $(\log_2 3)^k$, for a small term at which the sequence is split in the same way, was
+stated earlier on paper in Polik9000/Collatz-conjecture~\cite{Polik} (Phase~3, Theorem~5.2; not
+refereed, not formalized); the form here, every term against every other for any window that
+ends at or above its start, is not stated there.
+\end{leanref}
+\begin{proof}
+For $j = 0$ both sides are about $n$, and $(n+1)^{5^R} \le (n+1)^{8^R}$. Let $j > 0$ and let $p < j$
+be such that $m = T^p(n)$ is the least of the first $j$ terms. If $p > 0$, the term $T^{p-1}(n)$
+is even, since an odd term is followed by a larger one; so splitting the window after it counts
+every run once, and
+\[
+  R_h + R_t \le b_j(n) \le R, \qquad R_h = b_p(n),\quad R_t = b_{j-p}(m)
+\]
+(for $p = 0$ take $R_h = 0$). For $k \ge p$, \eqref{eq:growth} along the tail from $m$ gives
+$(T^k(n)+1)^{5^{R_t}} \le (m+1)^{8^{R_t}}$. For $k < p$, \eqref{eq:growth} along the head gives
+$(T^k(n)+1)^{5^{R_h}} \le (n+1)^{8^{R_h}}$, and $n \le T^j(n)$, where $T^j(n)$ is the last term of
+the tail, so $(n+1)^{5^{R_t}} \le (T^j(n)+1)^{5^{R_t}} \le (m+1)^{8^{R_t}}$; hence
+\[
+  (T^k(n)+1)^{5^{R_h + R_t}} \le \bigl((n+1)^{5^{R_t}}\bigr)^{8^{R_h}}
+  \le (m+1)^{8^{R_h + R_t}} .
+\]
+In both cases the monotonicity above gives $(T^k(n)+1)^{5^R} \le (m+1)^{8^R}$. Finally
+$m \le T^i(n)$ for every $i \le j$: for $i < j$ by the choice of $m$, and for $i = j$ because
+$m \le n \le T^j(n)$.
+\end{proof}
+That no run is counted on both sides of the least term is what makes the exponent $R$ and not
+$R + 1$ (for the least term of a cycle this is Musson's \lean{pred_even_of_min}). It cannot be
+$R - 1$ in general: from $31$ the first five terms are odd, there is one run, and the window ends
+at $242$, with $242 + 1 > 31 + 1$; from $27$ the first eight terms have two runs and the window
+ends at $242$, with $(242 + 1)^5 > (27 + 1)^8$.
+
+\begin{theorem}\label{thm:runs-length}
+Suppose $0 < n \le T^j(n)$ and $b_j(n) \le R$. Then for every $i \le j$,
+\[
+  2^{j \cdot 5^R} \le (T^i(n) + 1)^{(2R + 1)\, 8^R} .
+\]
+\end{theorem}
+\begin{leanref}
+\lean{two_pow_le_of_shortBursts_le}, list~1, \file{Challenge.lean}; proof in
+\file{Collatz/Bursts.lean}. \lab{N}: Theorem~\ref{thm:window} with a count of runs; the same count
+is in R.~Stephan's \lean{shape_excursion_bound} (rwst/lean-code~\cite{Stephan}), as a pigeonhole
+over the runs.
+\end{leanref}
+\begin{proof}
+Put $Q = (T^i(n) + 1)^{8^R} \ge 1$. By Theorem~\ref{thm:window}, $(T^s(n) + 1)^{5^R} \le Q$ for
+every $s < j$. Cut the first $j$ terms into maximal blocks of terms of equal parity, of lengths
+$L_1 + \dots + L_t = j$. The odd blocks are the $b_j(n) \le R$ runs, and odd and even blocks
+alternate, so $t \le 2R + 1$. A block of $L$ odd terms starting at $y$ has $2^L \le y + 1$, and a
+block of $L$ even terms starting at $y$ has $2^L \le y < y + 1$, by Lemma~\ref{lem:run} (all terms
+are positive since $n > 0$). So each block gives $2^{L \cdot 5^R} \le (y+1)^{5^R} \le Q$, and the
+product over the blocks gives $2^{j \cdot 5^R} \le Q^t \le Q^{2R+1}$.
+\end{proof}
+The hypothesis $n > 0$ is needed: from $0$ every term is $0$. Taking logarithms,
+\[
+  j \le (2R + 1) \left(\tfrac85\right)^R \log_2\bigl(y + 1\bigr)
+\]
+for every term $y$ of the window, the least one included. So a bound on the least term of a
+window with few runs bounds its length. For paradoxical sequences, Section~\ref{sec:gap} supplies
+one.
+
+\subsection{Paradoxical sequences with at most \texorpdfstring{$R$}{R} runs}
+
+With a term $y$ of the first $j$ with $3y \le 4j^{10}$ (so $y + 1 \le 4j^{10}$, as $y \ge 1$):
+\begin{theorem}\label{thm:length-R}
+If the $j$ steps from $n$ form a paradoxical sequence with $b_j(n) \le R$, then
+\[
+  2^{j \cdot 5^R} \le (4 j^{10})^{(2R+1)\,8^R}
+  \qquad\text{and}\qquad
+  (n + 1)^{5^R} \le (4 j^{10})^{8^R} .
+\]
+\end{theorem}
+\begin{leanref}
+\lean{isParadoxical_length_of_shortBursts_le} and \lean{isParadoxical_start_of_shortBursts_le},
+list~3, \file{Challenge/Heavy.lean}; proofs in \file{Heavy/Bursts.lean}. \lab{N}:
+Theorem~\ref{thm:runs-length}, respectively Theorem~\ref{thm:window} with $k = 0$, with the term of
+\lean{isParadoxical_min_le_poly}. With $\mathrm{LogGap}(c, \mu)$ as a hypothesis and
+$j^{\mu+1}/(3c) + 1$ in place of $4j^{10}$, the same bounds are
+\lean{isParadoxical_length_of_logGap_of_shortBursts_le} and
+\lean{isParadoxical_start_of_logGap_of_shortBursts_le} (list~2, proofs in
+\file{Collatz/BurstsGap.lean}; \lab{O}).
+\end{leanref}
+The left side of the first inequality is exponential in $j$ and the right side polynomial, so for
+each $R$ it bounds $j$. Exactly (Table~\ref{tab:runs}), the largest lengths it allows are
+$429$, $1357$, $3423$, $7737$ and $16{,}378$ for $R = 1, \dots, 5$. The start bound improves on
+$n < 3^j$ only when $(4j^{10})^{8^R} < 3^{j \cdot 5^R}$, which holds from $j = 204$ on for
+$R = 3$, from $j = 360$ for $R = 4$, from $j = 629$ for $R = 5$ and from $j = 1090$ for $R = 6$.
+For $j = 8$ and $R = 3$, the case of the five shortest known sequences, it allows every start
+$n$ with $(n+1)^{125} \le 2^{16384}$, that is up to about $2.86 \cdot 10^{39}$; for $R \le 3$
+Theorem~\ref{thm:three-runs} gives the starts exactly.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\hline
+$R$ & 1 & 2 & 3 & 4 & 5 & 6\\
+$(8/5)^R$ & 1.6 & 2.56 & 4.10 & 6.55 & 10.49 & 16.78\\
+largest $j$ with $2^{j 5^R} \le (4j^{10})^{(2R+1)8^R}$ & 429 & 1357 & 3423 & 7737 & 16{,}378 & --\\
+start bound beats $n < 3^j$ from $j =$ & -- & -- & 204 & 360 & 629 & 1090\\
+\hline
+\end{tabular}
+\caption{What Theorem~\ref{thm:length-R} gives for small $R$, computed with exact integers
+(script in the folder of this text). For $R \le 3$ the bounds are superseded by
+Theorem~\ref{thm:three-runs}, which leaves only the length $8$; the entry ``--'' for $R = 6$ was
+not computed.}
+\label{tab:runs}
+\end{table}
+
+\begin{theorem}\label{thm:finite-R}
+For each $R$, the lengths of the paradoxical sequences with at most $R$ runs are bounded, and
+there are only finitely many such sequences (pairs $(n, j)$).
+\end{theorem}
+\begin{leanref}
+\lean{isParadoxical_bounded_of_shortBursts_le} and \lean{finite_isParadoxical_of_shortBursts_le},
+list~3, \file{Challenge/Heavy.lean}; proofs in \file{Heavy/Bursts.lean}. \lab{N}. R.~Stephan's
+rwst/lean-code proves the finiteness of each of its slices (paradoxical sequences whose parity
+word has $R$ circuits $1^a 0^e$) by the same argument, with Rhin's bound as an axiom and under an
+excursion hypothesis (\lean{hexc}) that is not discharged there. For cycles, finiteness for each
+number of runs is formalized in mmusson/collatz, after Steiner and Simons and de Weger.
+\end{leanref}
+\begin{proof}
+$2^j \le 2^{j 5^R} \le 4^{(2R+1)8^R} j^{10(2R+1)8^R}$, and an exponential eventually exceeds a
+polynomial, so $j \le B$ for some $B$ depending on $R$; then $n < 3^j \le 3^B$
+(Corollary~\ref{cor:three-pow}).
+\end{proof}
+The bound $B$ in the Lean statement is only claimed to exist; Theorem~\ref{thm:length-R} gives it
+explicitly.
+
+\paragraph{Prior work and what is particular here.} The bounds of
+Theorems~\ref{thm:length-R}--\ref{thm:finite-R} were stated and proved earlier on paper, with
+Rhin's bound as the one outside input and the better exponent $(\log_2 3)^R$ in place of
+$(8/5)^R$, in Polik9000/Collatz-conjecture~\cite{Polik} (Phase~3, December 2026, Corollary~6.1:
+fewer than $160$, $502$ and $1112$ steps for $R = 1, 2, 3$; not refereed, no license, not
+formalized). For a number whose sequence ends at or above it at its coefficient stopping time,
+Said Duran~\cite{SaidDuran} (Theorem~D) bounds the length and the start for each number of runs,
+from the bound of Laurent, Mignotte and Nesterenko~\cite{LMN}, which his Lean version takes as a
+hypothesis; none of the $593$ known sequences is of that kind. What is particular here is that the
+bounds rest on no unformalized input (the gap bound is EvanOman's, built and checked here) and
+that every step is checked in Lean's kernel. The exponent $(8/5)^R$ is weaker than $(\log_2 3)^R$, and so are the
+lengths for $R \le 3$.
+
+\subsection{At most three runs}
+
+\begin{theorem}\label{thm:three-runs}
+A paradoxical sequence has at most three runs if and only if it is one of the five sequences of
+$8$ steps from $7$, $9$, $18$, $19$ and $25$:
+\[
+  \bigl(n, j \text{ paradoxical and } b_j(n) \le 3\bigr) \iff
+  j = 8 \text{ and } n \in \{7, 9, 18, 19, 25\}.
+\]
+\end{theorem}
+\begin{leanref}
+\lean{isParadoxical_and_shortBursts_le_three_iff}, list~3, \file{Challenge/Heavy.lean}; proof in
+\file{Heavy/FewBursts.lean}, with the checks in \file{Heavy/FewBurstsCheck.lean}, the two
+elementary lemmas in \file{Collatz/BurstsLeast.lean} and the kernel runs in
+\file{Heavy/FewBurstsRuns.lean} (generated by \file{scripts/gen_few_bursts.py}; the kernel checks
+every run, so the script need not be trusted). \lab{N}. The statement replaced the earlier list
+statement that no paradoxical sequence has at most two runs, which is now the library corollary
+\lean{not_isParadoxical_of_shortBursts_le_two} (in \file{Heavy/FewBursts.lean}).
+\end{leanref}
+Each of the five has exactly three runs, and they are also the five paradoxical sequences of
+$8$ steps. So no paradoxical sequence has one or two runs, three is the least number of runs a
+paradoxical sequence can have, and among the $593$ known ones these five are the only ones with
+fewer than six. Four runs are not covered here; on paper, Polik9000's unrefereed computation from Rhin's bound covers up to seven.
+
+The proof rests on two elementary facts about a window $n, T(n), \dots, T^j(n)$ with
+$n \le T^j(n)$, $q$ odd terms and $b$ runs among the first $j$ terms. Both are library lemmas in
+\file{Collatz/BurstsLeast.lean}, not list statements.
+
+\begin{lemma}[least term]\label{lem:least}
+If $n \le T^j(n)$ and $\mu \le T^i(n)$ for $1 \le i \le j$, then
+\[
+  (\mu + 1)\,(2^j - 3^q) \le (b + 1)\, 2^j
+\]
+(in Lean with truncated subtraction, which is exact when $3^q < 2^j$).
+\end{lemma}
+\begin{leanref}
+\lean{succ_mul_sub_le_of_shortBursts}, a library lemma in \file{Collatz/BurstsLeast.lean}.
+\lab{N}: the transfer to windows of the inequality $\Lambda < m/x_{\min}$ of Simons and de
+Weger~\cite{SimonsDeWeger} for cycles (their Lemma~4 and Corollary~5 in the numbering of the
+2010 version of their preprint, as Polik9000 cites them). The same transfer is, in a slightly
+weaker form (a term $x_s$ at the end of a run of even terms with $x_s(2^j-3^q)<(b+1)2^j$),
+Proposition~3.1(b,c) of Polik9000~\cite{Polik} (on paper, not refereed). M.~Musson's
+\lean{run_orbit}~\cite{Musson} proves in Lean a product form for any stretch, which bounds the
+least term slightly better (read in source, not built here).
+\end{leanref}
+\begin{proof}
+Put $X_i = T^i(n) + 1$. An odd step gives $2X_{i+1} = 3X_i$, an even step $2X_{i+1} = X_i + 1$.
+By induction on $j$,
+\[
+  2^j X_j = 3^q X_0 + F, \qquad F = \sum_{t} 2^t\, 3^{q(t)},
+\]
+where $t$ runs over the positions $t < j$ with $T^t(n)$ even and $q(t)$ is the number of odd
+terms at the positions $t+1, \dots, j-1$. Group the positions of $F$ into maximal blocks of even
+terms (\emph{gaps}). For a gap of positions $t_0, \dots, t_1 - 1$, all its terms have the same
+$q(t) = Q$, the number of odd terms from position $t_1$ on, so its contribution is
+$3^Q \sum_{t = t_0}^{t_1 - 1} 2^t < 3^Q 2^{t_1}$. The same identity applied from position $t_1$
+gives $3^Q X_{t_1} \le 2^{j - t_1} X_j$, that is $3^Q 2^{t_1} X_{t_1} \le 2^j X_j$. As
+$1 \le t_1 \le j$, $X_{t_1} \ge \mu + 1$, so each gap contributes to $(\mu+1)F$ less than
+$2^j X_j$. Gaps and runs alternate, so there are at most $b + 1$ gaps, and
+$(\mu + 1) F \le (b+1)\, 2^j X_j$. Finally $X_0 \le X_j$ because $n \le T^j(n)$, so
+\[
+  (\mu+1)(2^j - 3^q)\, X_j \le (\mu+1)\bigl(2^j X_j - 3^q X_0\bigr) = (\mu+1) F
+  \le (b+1)\, 2^j X_j ,
+\]
+and $X_j > 0$ cancels. (The Lean proof runs the same argument as one induction from the front.)
+\end{proof}
+
+\begin{lemma}[excursion of the least term]\label{lem:excursion}
+If $n \le T^j(n)$ and $m = T^p(n)$, $p \le j$, is the least of the first $j$ terms, then
+$n \le T^s(m)$ for some $s \le j - p$ such that $T^t(m) \ge m$ for every $t \le s$: the start is
+at most a term of the trajectory of $m$ before it first falls below~$m$.
+\end{lemma}
+\begin{leanref}
+\lean{exists_le_shortIter_of_min}, a library lemma in \file{Collatz/BurstsLeast.lean}. \lab{N}: it
+sharpens the bound of the start by the maximum excursion of the least term in Rozier and
+Terracol's proof of their Theorem~5.3, by cutting the trajectory of $m$ at its first descent.
+\end{leanref}
+\begin{proof}
+Take $s = j - p$: the terms $T^t(m) = T^{p+t}(n)$, $t \le s$, are among the first $j$ terms or are
+the last one, which is at least $n \ge m$; and $T^s(m) = T^j(n) \ge n$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:three-runs}: what the kernel computation does]
+The five sequences are paradoxical with three runs by direct computation. Conversely, let
+$(n, j)$ be paradoxical with $b_j(n) \le 3$, $q = q_j(n)$ and $m$ the least of the first $j$
+terms.
+\begin{enumerate}
+\item \emph{Lengths above $3423$.} For $j \ge 3424$, $(4j^{10})^{3584} < 2^{125 j}$, proved by a
+  kernel check at $j = 3424$ and an induction with Bernoulli's inequality; this contradicts
+  Theorem~\ref{thm:length-R} with $R = 3$ ($5^3 = 125$, $7 \cdot 8^3 = 3584$).
+\item \emph{Lengths up to $3423$.} Theorem~\ref{thm:runs-length} with $R = 3$ and $i$ the position
+  of $m$ gives $2^{125 j} \le (m+1)^{3584}$, hence $2^{\lfloor 125 j/3584 \rfloor} \le m + 1$.
+  Lemma~\ref{lem:least} with $\mu = m$ and $b \le 3$ gives $(m + 1)(2^j - 3^q) \le 4 \cdot 2^j$.
+  With $q^*$ the largest $q$ with $3^q < 2^j$, the gap $d = 2^j - 3^{q^*}$ is at most
+  $2^j - 3^q$. For each length a certificate is checked in the kernel: either
+  $4 \cdot 2^j < 2^{\lfloor 125 j/3584 \rfloor}\, d$, which excludes the length, or
+  $4 \cdot 2^j < 551\, d$, which leaves $m \le 549$. The second case occurs only for lengths up
+  to $233$.
+\item \emph{The start.} A least term $m \le 2$ is impossible, since the trajectory of such an $m$
+  stays at most $2 < n \le T^j(n)$. For every $m$ from $3$ to $550$ the trajectory of $m$ stays at
+  most $19{,}682$ until it first falls below $m$ (a kernel check of $2588$ terms; the bound is
+  attained from $m = 447$). By Lemma~\ref{lem:excursion}, $n \le 19{,}682$.
+\item \emph{The census.} The trajectory of every start from $3$ to $19{,}682$ is followed, with its
+  number of odd terms, its power of $2$ and its runs, until it reaches $1$ or $2$ or a fourth run
+  begins; at every step where the pair is paradoxical it must be one of the five. That is
+  $272{,}475$ steps, checked in $22$ kernel runs.
+\end{enumerate}
+\end{proof}
+We reran the certificates, the excursion check and the census outside Lean with exact integers:
+the lengths that leave $m \le 549$ number $119$, the largest being $233$; the excursion bound is
+$19{,}682$, attained from $447$, with $2588$ terms; the census takes $272{,}475$ steps and finds
+exactly the five pairs, each with three runs. No search over parity vectors is needed. The
+theorem contains the case of Lemma~A.1 of Rozier and Terracol with $a \ge 1$ (one run, pattern
+$1^a 0^b$), and also the patterns that start with even terms, such as $0^e 1^a 0^b$. A library
+corollary (\lean{coefficientStoppingTime_of_shortBursts_le_three}, \file{Heavy/FewBursts.lean})
+gives the coefficient stopping time conjecture for stretches with at most three runs.
+
+\paragraph{Prior work and what is particular here.} For paradoxical sequences the list and the
+method are known on paper: Polik9000/Collatz-conjecture~\cite{Polik} (Phase~3, December 2026,
+Theorem~8.1) finds, from Rhin's bound and an exact computation in Python that uses no records,
+that no paradoxical sequence has one or two runs and that exactly $38$ have at most seven (the
+five of $8$ steps, with three, and $33$ of $27$ steps, with six or seven); its Proposition~3.1 is a slightly weaker form of
+Lemma~\ref{lem:least}, and it scans the starts up to the largest term reached within $j$ steps
+from all numbers up to that bound (not refereed, no license, not formalized; the computation was
+not rerun here). In Lean, mmusson/collatz proves the product form of Lemma~\ref{lem:least} for
+any stretch (\lean{run_orbit}), and msharpe248/collatz~\cite{Msharpe} proves that the
+paradoxical sequences of $8$ steps are these five (\lean{paradoxical_eight_iff}); both were read
+in source, not built or checked here. For cycles, Steiner~\cite{Steiner} (one run) and
+J.~L.~Simons~\cite{Simons2005} (two runs) showed that a cycle with at most two runs of odd terms is
+$1 \to 2 \to 1$, and mmusson/collatz proves it in Lean with no hypothesis. For a number whose
+sequence does not fall below it by its coefficient stopping time, Said Duran~\cite{SaidDuran}
+excludes up to $24$ runs (his Theorem~A), and more under computational hypotheses, with the bound
+of Laurent, Mignotte and Nesterenko or Rhin's as a hypothesis of his Lean version. What is added
+here is the case of at most three runs resting on no unformalized input, every step checked in Lean's
+kernel. Four runs are not covered here; on paper, Polik9000's unrefereed computation from Rhin's bound covers up to seven.
+
+\subsection{Circuits: Steiner's theorem and Lemma A.1}
+
+\begin{theorem}[Steiner~\cite{Steiner}]\label{thm:steiner}
+Let $a > 0$. If the first $a$ terms from $n$ are odd, the next $b$ are even, and
+$T^{a+b}(n) = n$, then $n = 1$ and $a = b = 1$.
+\end{theorem}
+\begin{leanref}
+\lean{circuit_eq_one}, list~3, \file{Challenge/Heavy.lean}; proof in \file{Heavy/Circuits.lean}.
+\lab{K}. Formalized before with no hypothesis in visvirial/collatz-conjecture-lean,
+IgnatiusPang/collatz-lean4-verified, mmusson/collatz, jtauber/collatz, EvanOman/collatz-lean,
+ericmerle3789/one-obstruction-three-faces-lean and Polik9000/Collatz-conjecture; rwst/lean-code
+takes it as an axiom.
+\end{leanref}
+The hypothesis $a > 0$ is needed (for $a = 0$ the number $0$ satisfies the others), and $b > 0$
+is not. Davison~\cite{Davison} reduced the circuits that are cycles to the equation
+$(2^{k+l} - 3^k) h = 2^l - 1$, and Steiner showed with Baker's method that its only solution in
+positive integers is $k = l = h = 1$; the source was checked against Lagarias's annotated
+bibliography~\cite{LagariasBib}, not against the paper. The Lean proof uses the gap bound of
+Section~\ref{sec:nine} in the weaker form $2^{-3583}/a^{48}$, for which its kernel computation
+was sized; that leaves fewer than $4208$ odd terms, and a kernel computation settles the rest.
+
+\begin{corollary}[Rozier and Terracol~\cite{RT}, Lemma~A.1]
+No paradoxical sequence has the parity vector $1^a 0^b$: if the first $a$ terms from $n$ are
+odd and the next $b$ are even, the $a + b$ steps from $n$ are not paradoxical.
+\end{corollary}
+\begin{leanref}
+\lean{not_isParadoxical_of_circuit}, list~3, \file{Challenge/Heavy.lean}; proof in
+\file{Heavy/Circuits.lean}. \lab{K}. The case $a = 0$ is included and trivial.
+Kino1994/collatz-terras-lean proves the case that is not a cycle.
+\end{leanref}
+As in~\cite{RT}, the case where the sequence ends above its start is elementary
+(\lean{eq_of_isParadoxical_circuit}, \file{Collatz/Circuit.lean}), and the case where it returns
+to its start is Theorem~\ref{thm:steiner}. It is a thin family, and Theorem~\ref{thm:three-runs}
+contains it.
+
+\subsection{Near-cycles}
+
+\begin{theorem}[Rozier and Terracol~\cite{RT}, Lemma~B.2]\label{thm:nearcycle}
+If $n \ne 1$, $T^j(n) = n + 1$ and $(n, j) \ne (3, 3)$, then the $j$ steps from $n$ form a
+paradoxical sequence.
+\end{theorem}
+\begin{leanref}
+\lean{isParadoxical_of_shortIter_eq_add_one}, list~3, \file{Challenge/Heavy.lean}; proof in
+\file{Heavy/NearCycles.lean} and \file{Collatz/NearCycle.lean}. \lab{K}. We found no earlier
+formal statement of Lemma~B.2; rwst/lean-code proves their Lemma~B.1 with Ellison's bound as an
+axiom and does not state Lemma~B.2.
+\end{leanref}
+The exception is $3 \to 5 \to 8 \to 4$, with two odd terms and $3^2 > 2^3$; from $n = 1$ the
+trajectory is at $2$ after every odd number of steps; $n = 0$ and $n = 2$ never come back to one
+above themselves.
+\begin{proof}[Sketch]
+The lower bound of Theorem~\ref{thm:remainder}, $3^q n + 3^q \le 2^j(n+1) + 2^q$, gives
+$(3^q - 2^j)(n + 1) \le 2^q$. Here $n \ge 3$ (the cases $n \le 2$ are excluded or impossible), so
+$4 \cdot 3^q \le 4 \cdot 2^j + 2^q$. Either $3^q < 2^j$, and the sequence is paradoxical since
+$n \le n + 1$; or $2^j < 3^q$ ($3^q = 2^j$ is impossible for $j > 0$), and $3^q$ exceeds $2^j$ by
+at most $2^q/4$. Rozier and Terracol exclude the second case for $q > 12$ by their Lemma~B.1,
+$|2^j - 3^q| > 2.56^q/2$, from Ellison's bound~\cite{Ellison}, and settle $q \le 12$ by hand. The
+Lean proof uses instead the other side of the bound of Theorem~\ref{thm:nine}:
+$q \log 3 - j \log 2 \ge \log(3/2)/q^9$ whenever $2^j < 3^q$
+(\lean{linearForm_lower_bound_neg_nine}, \file{Heavy/LogGapNine.lean}), in the weaker form
+$2^{-3583}/q^{48}$. With the two inequalities above it gives
+$3^{q+1} \le 2^{3583 + q} q^{48}$, hence $q < 8192$, and a kernel computation excludes the
+second case below $8192$ except for $q = 2$, $j = 3$; and there $(3^2-2^3)(n+1)\le 2^2$ gives
+$n\le 3$, so $(n,j)=(3,3)$, the exception.
+\end{proof}
+From their computations and their Conjecture~6.1, Rozier and Terracol expect exactly $21$
+near-cycles with $n > 1$: $(n, j) = (3, 3)$ and $20$ of the $593$ paradoxical sequences, with $j$
+from $8$ to $73$ and $n$ up to $3643$. We recomputed the $20$ among the sequences with
+$n \le 10^4$. Whether there are finitely many near-cycles is open.

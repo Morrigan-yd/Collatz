@@ -1,0 +1,32 @@
+\section{Obstacles and open questions}\label{sec:obstacles}
+
+\begin{enumerate}
+\item \emph{Finiteness.} Are there only finitely many paradoxical sequences? Equivalently, is
+  their number of runs bounded (Theorem~\ref{thm:equiv}), or their length? A positive answer
+  implies the conjecture; it is not known to follow from it. Rozier and Terracol conjecture more:
+  that none starts above $4614$.
+\item \emph{An excursion bound.} Is the largest term of a window that ends at or above its start
+  bounded by a fixed power of its least term? That would make the length bound of
+  Theorem~\ref{thm:runs-length} nearly linear in $R$ (Section~\ref{sec:uniform}). It follows from
+  Rozier and Terracol's Conjecture~6.2 and is open.
+\item \emph{The loss per run.} The proved inequality loses the factor $8/5$ per run, and $\log_2 3$
+  is lost on a single run in the worst case. Any proof of a bound uniform in $R$ has to show that
+  the worst cases cannot follow one another; the tools used here (a lower bound on one linear
+  form, one inequality per run) work one $R$ at a time.
+\item \emph{Four runs, resting on no unformalized input.} Four runs is the natural next case after
+  Theorem~\ref{thm:three-runs}. Four runs are not covered here; on paper, Polik9000's unrefereed computation from Rhin's bound covers up to seven. Each further number of runs is more of the same, and no number of such
+  cases adds up to a bound for all numbers of runs, which is the finiteness question itself
+  (Theorem~\ref{thm:equiv}).
+\item \emph{Rozier and Terracol's Theorem~5.3.} A formal version needs the tables of record
+  excursions and delays on which it rests, as certificates; today they are computations outside
+  any proof assistant. rwst/lean-code derives the theorem with those computations as cited axioms.
+\item \emph{The coefficient stopping time conjecture and the Collatz conjecture.} We know of no
+  proof that either implies the other.
+\item \emph{Near-cycles.} Are there finitely many $n$ and $j$ with $T^j(n) = n + 1$?
+\end{enumerate}
+
+Outside this chain, the same lists contain results on residue classes (the theorems of Yolcu,
+Aaronson and Heule~\cite{YAH} on trajectories that avoid classes modulo $4$ and $8$, in list~1),
+on densities (Terras's density theorem and two conditional statements, in list~2), and on the
+parity vectors with exactly one even term (Rozier's bounds and a dichotomy with his
+$\mu$-hits~\cite{Rozier2023}, in lists~1 and~2). The README describes them.

@@ -1,0 +1,209 @@
+\section{The gap between powers of 2 and 3}\label{sec:gap}
+
+\subsection{The hypothesis}
+
+A paradoxical sequence has $3^q < 2^j$ and still does not end below its start. That takes help
+from the ``$+1$'' of the odd steps, which is worth at most a factor $1 + 1/(3x)$ per odd step at
+$x$; so the help is small unless some term is small. A lower bound on the gap
+$j \log 2 - q \log 3$ turns this into a bound on the least term, as it does for cycles.
+
+\begin{definition}
+For real $c$ and $\mu$, $\mathrm{LogGap}(c, \mu)$ says: for all $K, L \in \N$ with $K > 0$ and
+$3^K < 2^L$,
+\[
+  \frac{c}{K^{\mu}} \le L \log 2 - K \log 3 .
+\]
+\end{definition}
+\begin{leanref}
+\lean{LogGap}, a definition in \file{Challenge/Analytic.lean}.
+\end{leanref}
+The power $K^\mu$ is the real power, and $K \ge 1$. The definition asks nothing of $c$ and $\mu$;
+the theorems that use it assume $c > 0$ and $\mu \ge 0$. Only one sign of the linear form is
+concerned. An effective irrationality measure gives such a bound: if
+$|\log 3/\log 2 - L/K| \ge C_0/K^{\nu}$ for all $K \ge 1$, then multiplying by $K\log 2$ gives
+$\mathrm{LogGap}(C_0 \log 2, \nu - 1)$. The bounds that the cited sources give are of three
+kinds, with different normalizations.
+\begin{itemize}
+\item Rhin's bound~\cite{Rhin}, in the form that Rozier and Terracol quote (their
+  Proposition~6.3), is for the three-term form with a constant term:
+  $|u_0 + u_1 \log 2 + u_2 \log 3| \ge H^{-13.3}$ for integers $u_0, u_1, u_2$ with
+  $H = \max(|u_1|, |u_2|) \ge 2$. With $u_0 = 0$, $u_1 = L$, $u_2 = -K$ it gives
+  $L\log 2 - K\log 3 \ge L^{-13.3}$; when the gap is below $\log 2$ one has $L \le 2K$, and
+  otherwise the gap exceeds $2^{-13.3} K^{-13.3}$ anyway, so $\mathrm{LogGap}(2^{-13.3}, 13.3)$
+  follows (the README states the hypothesis for $\mu = 13.3$). It is not formalized here. The
+  public repository duyvt6663/collatz~\cite{Duyvt} (MIT) formalizes it with an explicit constant
+  in the three-term form, $|u_0 + u_1 \log 2 + u_2 \log 3| \ge H^{-13.3}/(2 \cdot 10^{306})$ for
+  $H \ge 2$ (\lean{OneRise.linear_form} in its file \file{Collatz/MCycles/RhinClosed.lean}, on
+  L.~Mazur's modules); read in source, not built or checked here. In the homogeneous case it is
+  weaker than the exponent-$9$ bound of Section~\ref{sec:nine}.
+\item The bound of Laurent, Mignotte and Nesterenko~\cite{LMN}, as O.~J. Said
+  Duran~\cite{SaidDuran} states it for $2$ and $3$ (his Lemma~4.2, derived from Corollary~2
+  of~\cite{LMN}, which he checked against the original), is for the two-term form: $\log|k \log 2 - q \log 3| \ge -24.34 \log 3 \cdot
+  \max\{\log(q + k/\log 3) + 0.14,\ 21\}^2$ for all integers $k, q \ge 1$. It is explicit for all
+  $k, q$, but it decays faster than every power of $q$, so it gives no $\mathrm{LogGap}(c, \mu)$.
+\item G.~V. Chudnovsky~\cite{Chudnovsky} states, in an unrefereed preprint with Lean sources
+  (abstract and documentation read, not built here), an ineffective bound
+  $|h_0 + h_1 \log a_1 + \dots + h_n \log a_n| \ge C H^{-n-\varepsilon}$ for multiplicatively
+  independent positive rationals, as the README reports it (the README does not state the
+  normalization of $H$, and we did not check it); for $\log 2$ and $\log 3$ this gives, by our
+  reading, $\mathrm{LogGap}(c, 2 + \varepsilon)$ for some $c > 0$ that is not known.
+\end{itemize}
+The exponent $9$ is the one the lists use. The vendored files prove the slightly better
+exponent $8.95$ as well (EvanOman's \lean{two_log_power_bound_sub_nine}, restated here as the
+library lemma \lean{logGap_sub_nine}); neither is claimed to be the best exponent known on paper. An effective irrationality measure of
+$\log 3/\log 2$ (the subject of Rhin's paper) gives an exponent through the conversion above; the
+comparison with the literature on such measures is not made here, and we state no value for it.
+
+\subsection{The least term of a paradoxical sequence}
+
+The inequality behind everything in this section is elementary.
+\begin{lemma}\label{lem:mult}
+If all of the first $j$ terms $n, T(n), \dots, T^{j-1}(n)$ are at least $m$, then, with
+$q = q_j(n)$,
+\begin{equation}\label{eq:mult}
+  2^j\, T^j(n)\, m^q \le (3m + 1)^q\, n .
+\end{equation}
+\end{lemma}
+\begin{leanref}
+\lean{two_pow_mul_iterate_le}, a library lemma in \file{Collatz/Paradox.lean} (for the vendored
+copy of $T$). \lab{K}: it is the inequality of the proof of Theorem~4.2 of Rozier and
+Terracol~\cite{RT}, with the least term in place of the harmonic mean of the odd terms; they note
+that they often use this weakened form.
+\end{leanref}
+\begin{proof}
+Induction on $j$. An even step gives $2\,T(x) = x$. An odd step at $x \ge m$ gives
+$2\,T(x) = 3x + 1$, and $m(3x+1) \le (3m+1)x$ because $m \le x$. Multiply the inequalities.
+\end{proof}
+If moreover $n \le T^j(n)$ and $n > 0$, then \eqref{eq:mult} gives $2^j m^q \le (3m+1)^q$, and
+$q \ge 1$ if also $3^q < 2^j$ (for $q = 0$ it would say $2^j \le 1$). For cycles the
+corresponding inequality is classical; Rozier and Terracol follow Eliahou's
+method~\cite{Eliahou}.
+
+\begin{theorem}\label{thm:min}
+Let $c > 0$, $\mu \ge 0$ and $\mathrm{LogGap}(c, \mu)$. If the $j$ steps from $n$ form a
+paradoxical sequence, then one of its first $j$ terms is at most $j^{\mu + 1}/(3c)$: there is
+$i < j$ with $T^i(n) \le j^{\mu+1}/(3c)$, as real numbers.
+\end{theorem}
+\begin{leanref}
+\lean{isParadoxical_min_le_of_logGap}, list~2, \file{Challenge/Analytic.lean}; proof in
+\file{Collatz/ParadoxGap.lean}. \lab{O} (conditional on $\mathrm{LogGap}(c, \mu)$, which is a
+theorem for suitable constants: Section~\ref{sec:nine}). The combination is made here: Rozier
+and Terracol pair their inequality with Rhin's estimate only in the heuristic part of their
+paper and do not state this bound. R.~Stephan's rwst/lean-code proves the instance for Rhin's
+exponent, for the least odd term, with Rhin's bound as an axiom ($j^{14.3}/3$).
+\end{leanref}
+\begin{proof}
+Put $M = j^{\mu+1}/(3c) \ge 0$ and suppose that all of the first $j$ terms exceed $M$. Let
+$m = \lfloor M \rfloor + 1$, a positive integer with $M < m$ and $m \le T^i(n)$ for all $i < j$.
+By Lemma~\ref{lem:mult} and the remark after it, $q \ge 1$ and $2^j m^q \le (3m+1)^q$. Taking
+logarithms,
+\[
+  j \log 2 - q \log 3 \le q \log\Bigl(1 + \frac{1}{3m}\Bigr) \le \frac{q}{3m} .
+\]
+Since $3^q < 2^j$ and $q > 0$, the hypothesis gives $c/q^\mu \le j\log 2 - q \log 3$. So
+$3cm \le q^{\mu+1} \le j^{\mu+1}$ (as $q \le j$ and $\mu + 1 > 0$), that is $m \le M$, a
+contradiction.
+\end{proof}
+The term found need not be odd, and the bound is on some term, not on the harmonic mean of the
+odd terms that Rozier and Terracol bound; so the Lean statement is weaker than theirs in that
+respect, and it is what the later proofs need.
+
+The same argument, with $n = T^p(n)$, gives the classical bound for cycles: every cycle of
+length $k$ of the Collatz map contains a number at most $k^{\mu+1}/(3c)$
+(\lean{cycle_min_le_of_logGap}, list~2, proof in \file{Collatz/LogGap.lean}; \lab{O}; here $k$
+counts every step of the Collatz map, and the cycle inequality is in integer form in
+mmusson/collatz~\cite{Musson}). And it gives a descent criterion:
+\begin{corollary}\label{cor:descent}
+Let $c > 0$, $\mu \ge 0$ and $\mathrm{LogGap}(c, \mu)$. If $3^{q_j(n)} < 2^j$ and
+$j^{\mu+1} < 3cn$, then $T^i(n) < n$ for some $i \le j$.
+\end{corollary}
+\begin{leanref}
+\lean{exists_shortIter_lt_of_logGap}, list~2, \file{Challenge/Analytic.lean}; proof in
+\file{Collatz/ParadoxGap.lean}. \lab{O}.
+\end{leanref}
+\begin{proof}
+Here $n > 0$, since $j^{\mu+1} \ge 0$. If $T^i(n) \ge n$ for all $i \le j$, the least of the
+first $j$ terms is at least $n$ and $n \le T^j(n)$; the proof of Theorem~\ref{thm:min}, which
+uses only $n > 0$, $3^q < 2^j$ and $n \le T^j(n)$, gives a term at most
+$j^{\mu+1}/(3c) < n$, a contradiction.
+\end{proof}
+Here $j$ need not be the coefficient stopping time. In words: the stopping time of $n$ equals
+its coefficient stopping time whenever the latter is small against $n$. What this leaves open,
+above any verified range, is a statement about parity vectors alone: that every large $n$ gets
+below the line $3^q = 2^j$ within about $n^{1/(\mu+1)}$ steps. That statement is open.
+
+\subsection{The bound with exponent 9}\label{sec:nine}
+
+\begin{theorem}\label{thm:nine}
+$\mathrm{LogGap}(\log(4/3), 9)$: whenever $K > 0$ and $3^K < 2^L$,
+\[
+  L \log 2 - K \log 3 \ge \frac{\log(4/3)}{K^9} .
+\]
+No $\mathrm{LogGap}(c, \mu)$, whatever $\mu$, has $c > \log(4/3)$.
+\end{theorem}
+\begin{leanref}
+\lean{logGap_nine}, list~3, \file{Challenge/Heavy.lean}; proof in \file{Heavy/LogGapNine.lean}.
+\lab{P}. The bound is the theorem \lean{two_log_power_bound_nine} of
+EvanOman/collatz-lean~\cite{EvanOman} at commit 7817f37 (MIT), in its file
+\file{Collatz/Theory/EffectiveLinearFormsAndPade.lean}:
+$\log(4/3)/K^9 \le |S \log 2 - K \log 3|$ for all natural $S$ and all $K \ge 1$.
+\end{leanref}
+Whose theorem it is: it is a formal theorem of the EvanOman/collatz-lean repository; we know of
+no paper that states it. Six files of that repository, pruned to the $186$ declarations behind it
+and its variant \lean{two_log_power_bound_sub_nine}, with exponent $8.95 = 179/20$, are vendored in \file{EvanOman/} with no
+statement changed, and built and checked here like the rest of the library. Its route, as its
+files describe it: continued-fraction certificates checked in Lean's kernel for
+$K \le 10^{3500}$, and beyond that an integral of Rhin's type with an explicit bound on
+$\operatorname{lcm}(1, \dots, n)$. That repository's own contributor notes say it is developed
+largely by AI coding agents, as this one is. Its continuous integration built the six files at
+its commit e18a0c7, where they are byte-identical to the ported ones; its build job has failed
+at later commits, the ported one among them.
+
+The only part made here is the conversion, and the constant. The conversion: if $3^K < 2^L$ the
+linear form $L\log 2 - K\log 3$ is positive, so it equals its absolute value, and the real power
+$K^9$ with exponent $9 \in \R$ equals the natural power. The constant is the best possible: with
+$K = 1$, $L = 2$ we have $3 < 4$ and $2\log 2 - \log 3 = \log(4/3)$, so any
+$\mathrm{LogGap}(c, \mu)$ has $c \le \log(4/3)$ (\lean{le_log_four_thirds_of_logGap}, a library
+lemma in the same file). For whole-number statements the library uses
+$\mathrm{LogGap}(1/4, 9)$ (\lean{logGap_quarter_nine}), which follows because
+$\log(4/3) \ge 1 - 3/4 = 1/4$.
+
+Other formalized gap bounds are weaker for every $K$, by our translation: exponent $58$ with
+constant $2^{-172}$ in mmusson/collatz, exponent $14$ with constant about $2^{-201}$ in
+IgnatiusPang/collatz-lean4-verified, and exponent $48$ with constant $2^{-3583}$ from the Padé
+estimate of hamsade-google/collatz-mcycles-lean~\cite{Hamsade}, which \lean{logGap_nine} implies.
+A bound from Matveev's theorem~\cite{Matveev,BMS}, with exponent about $5.86 \cdot 10^8$, is
+\lean{logGap_matveev} (list~3, from the vendored jcobosmeta/lean-matveev-theorem~\cite{MatveevLean};
+\lab{N}). Chudnovsky's ineffective exponent $2 + \varepsilon$ is described in the list above.
+
+\subsection{The polynomial bounds and their scope}
+
+With $\mathrm{LogGap}(1/4, 9)$, $j^{\mu+1}/(3c) = 4j^{10}/3$, and the three statements above
+hold with no hypothesis, in whole numbers:
+\begin{itemize}
+\item a paradoxical sequence of $j$ steps has a term $T^i(n)$, $i < j$, with
+  $3\,T^i(n) \le 4 j^{10}$ (\lean{isParadoxical_min_le_poly});
+\item if $3^{q_j(n)} < 2^j$ and $4 j^{10} < 3n$, then $T^i(n) < n$ for some $i \le j$
+  (\lean{exists_shortIter_lt_poly});
+\item every cycle of length $k$ of the Collatz map contains a number $x$ with
+  $3x \le 4 k^{10}$ (\lean{cycle_min_le_poly}).
+\end{itemize}
+\begin{leanref}
+List~3, \file{Challenge/Heavy.lean}; proofs in \file{Heavy/MCycles.lean}. \lab{N}: each combines
+the statement of list~2 with \lean{logGap_nine}. For cycles, mmusson/collatz proves the weaker
+bound $2^{171} \ell^{59}$.
+\end{leanref}
+
+Their scope is small, and we state it exactly. The least of the first $j$ terms of a paradoxical
+sequence is at most its start, which is below $3^j$ (Corollary~\ref{cor:three-pow}); the bound
+$\lfloor 4j^{10}/3 \rfloor$ is smaller than $3^j - 1$ for every $j \ge 32$ and for no $j$ from
+$2$ to $31$. For $j = 8$ it is
+$1{,}431{,}655{,}765\tfrac13$, far above every term of the five known sequences of that length.
+For $4 \le j < 1539$, Theorem~\ref{thm:short} gives the better bound $10^5$. The descent criterion
+applies only to $n > 4j^{10}/3$; that threshold is below $2^{71}$, the limit of the computer
+search of Bařina~\cite{Barina} (outside any proof assistant), exactly when $j \le 133$; and for
+$j < 301{,}994$ the criterion is contained in the statement of list~4
+(Section~\ref{sec:cst}), which needs only $n > 1$. So it adds something only for
+$j \ge 301{,}994$. For cycles, the README notes that these bounds exclude no cycle that the
+cycle-length bounds do not already exclude. What the bounds have is that they are polynomial in
+the length, with every step checked; this is what Section~\ref{sec:bursts} uses.

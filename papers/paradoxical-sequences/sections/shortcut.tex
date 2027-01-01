@@ -1,0 +1,145 @@
+\section{The shortcut map, parity vectors and the coefficient}\label{sec:shortcut}
+
+\subsection{Definitions}
+
+All numbers are natural numbers, $\N = \{0, 1, 2, \dots\}$. The Collatz map and its iterates are
+\[
+  \mathrm{step}(n) = \begin{cases} n/2 & n \text{ even},\\ 3n+1 & n \text{ odd},\end{cases}
+  \qquad \mathrm{iter}\ k\ n = \mathrm{step}^{k}(n),
+\]
+and $n$ \emph{reaches one} if $\mathrm{iter}\ k\ n = 1$ for some $k$ (Lean: \lean{step},
+\lean{iter}, \lean{ReachesOne} in \file{Challenge.lean}). Everything below is about the
+\emph{shortcut map} of Terras~\cite{Terras}, written $T$ in the literature:
+\[
+  T(n) = \begin{cases} n/2 & n \text{ even},\\ (3n+1)/2 & n \text{ odd}.\end{cases}
+\]
+In Lean, $T$ is \lean{shortStep}, $T^j(n)$ is \texttt{shortIter j n}, and the number of odd terms
+among the first $j$ terms $n, T(n), \dots, T^{j-1}(n)$ is \texttt{shortOdd j n}; we write it
+$q_j(n)$, or $q$ when $j$ and $n$ are clear. The divisions are exact: $3n+1$ is even when $n$ is
+odd. Note that $T(0) = 0$, so $0$ is a fixed point, and that the term $T^j(n)$ itself does not
+count towards $q_j(n)$. One step of $T$ from an odd number is an odd step of the Collatz map and
+the halving that always follows it, so
+\begin{equation}\label{eq:short-iter}
+  T^j(n) = \mathrm{iter}\ (j + q_j(n))\ n .
+\end{equation}
+\begin{leanref}
+\lean{shortIter_eq_iter}, list~1, \file{Challenge.lean}; proof in \file{Collatz/Paradox.lean}.
+\lab{K} (elementary).
+\end{leanref}
+So the statements below, which are about $T$, are about the same trajectories as the conjecture.
+
+The \emph{parity vector} of length $j$ of $n$ is $(n \bmod 2, T(n) \bmod 2, \dots,
+T^{j-1}(n) \bmod 2)$, and its \emph{coefficient} is $3^q/2^j$. After $j$ steps,
+\begin{equation}\label{eq:linear}
+  T^j(n) = \frac{3^{q}}{2^{j}}\, n + E_j(n),
+\end{equation}
+where the \emph{remainder} $E_j(n)$, a rational number, collects the contributions of the
+``$+1$'' of the odd steps. We use \eqref{eq:linear} as the definition of $E_j(n)$; the
+recurrence in the proof of Theorem~\ref{thm:remainder} shows that it depends only on the parity
+vector, and is $0$ for $j=0$.
+
+\subsection{Terras's periodicity theorem}
+
+\begin{theorem}[Terras~\cite{Terras}; Everett~\cite{Everett}]\label{thm:periodicity}
+For all $n, m, j \in \N$,
+\[
+  T^j(n + 2^j m) = T^j(n) + 3^{q_j(n)} m \qquad\text{and}\qquad q_j(n + 2^j m) = q_j(n).
+\]
+Two numbers have the same parity vector of length $j$ if and only if they are congruent modulo
+$2^j$, and every vector of $j$ parities is the parity vector of exactly one $n < 2^j$.
+\end{theorem}
+\begin{leanref}
+\lean{shortIter_add_two_pow_mul}, \lean{shortOdd_add_two_pow_mul},
+\lean{forall_parity_eq_iff_mod_eq}, \lean{exists_lt_two_pow_forall_parity},
+\lean{eq_of_forall_parity_eq}; list~1, \file{Challenge.lean}; proofs in
+\file{Collatz/Parity.lean}, translated from the vendored \file{Numlogic/CollatzDescent.lean}
+(smangano/numlogic~\cite{Numlogic}, CC0~1.0, its \lean{iterate_add_pow_mul}). \lab{P}.
+\end{leanref}
+
+\begin{proof}[Proof of the affine form]
+Induction on $j$; the case $j = 0$ is trivial. For $j+1$, the numbers $n$ and $n + 2^{j+1}m$
+have the same parity. If $n$ is even, $T(n + 2^{j+1} m) = T(n) + 2^j m$; if $n$ is odd,
+$T(n + 2^{j+1}m) = T(n) + 2^j \cdot 3m$. Apply the induction hypothesis to $T(n)$ with $m$,
+respectively $3m$, in place of~$m$.
+\end{proof}
+
+The statement \lean{forall_parity_eq_iff_mod_eq} includes $n = 0$, which Terras and Rozier
+exclude; and \lean{exists_lt_two_pow_forall_parity} uses the residues $0, \dots, 2^j-1$ where
+Rozier and Terracol use $1, \dots, 2^j$. Other formal proofs of these statements are listed in
+their doc comments.
+
+A consequence is the step from counting residue classes to Terras's theorem that almost every
+number falls below itself: if $3^{q_j(n)} < 2^j$, then every $n + 2^j m$ with $m > T^j(n)$ falls
+below itself within $j$ steps, since $T^j(n+2^jm) = T^j(n) + 3^q m < m + 3^q m \le 2^j m \le
+n + 2^j m$ (Lean: \lean{shortIter_add_two_pow_mul_lt}, list~1; upper half of Terras's
+Theorem~1.9 with an explicit threshold; \lab{K}, from the ported periodicity). The density theorem itself is
+\lean{hasDensityOne_exists_shortIter_lt} (list~2, \file{Challenge/Analytic.lean}; N.~Metchev's
+proof in R.~Stephan's rwst/lean-code, vendored in \file{Terras/}, CC0~1.0, and four files of
+I.~A.~Shaik under Apache-2.0; \lab{P}); it is far from the
+conjecture, and we do not use it.
+
+\subsection{The coefficient stopping time conjecture}\label{sec:cst}
+
+Since $E_j(n) \ge 0$, a trajectory can fall below its start only at a time when the coefficient
+is below~$1$. Terras conjectured~\cite[Conjecture~2.9]{Terras} that for $n \ge 2$ the first such
+time is already a time of descent: the stopping time $t(n)$, the least $j$ with $T^j(n) < n$,
+equals the coefficient stopping time $\tau(n)$, the least $j$ with $3^{q_j(n)} < 2^j$ (both
+possibly infinite; Lagarias named the conjecture~\cite{Lagarias1985}). The Lean statement avoids
+stopping-time functions:
+\begin{definition}
+The coefficient stopping time conjecture: for all $n, j$, if $1 < n$ and $3^{q_j(n)} < 2^j$, then
+$T^i(n) < n$ for some $i \le j$.
+\end{definition}
+\begin{leanref}
+\lean{CoefficientStoppingTimeConjecture}, a definition in \file{Challenge.lean}.
+\end{leanref}
+With $j = \tau(n)$ this says $t(n) \le \tau(n)$, and $t(n) \ge \tau(n)$ always holds; a number
+whose coefficient never drops below $1$ meets the condition vacuously. The condition fails for
+$n = 1$, whose trajectory never goes below $1$ although $3^1 < 2^2$; hence the hypothesis $1<n$.
+The conjecture is open (\lean{coefficientStoppingTime}, list~1, part ``Open''; \lab{O}). We know
+of no proof that it implies the Collatz conjecture or follows from it. It implies that
+$1 \to 4 \to 2 \to 1$ is the only cycle of positive numbers
+(\lean{noNontrivialCycle_of_coefficientStoppingTime}, list~1, proof in
+\file{Collatz/StoppingTime.lean}; the implication is Terras's and Lagarias's~\cite{Lagarias1985};
+\lab{O}): the least term $m$ of another cycle would be odd and above~$2$, and its shortcut
+trajectory would return to $m$ with a coefficient below~$1$ without ever falling below~$m$.
+
+What is proved about it here:
+\begin{itemize}
+\item It holds for $2 \le n \le 10^5$ (\lean{coefficientStoppingTime_of_le}, list~1, a
+  computation in Lean's kernel, proof in \file{Collatz/StoppingTime.lean}; \lab{K}: Terras
+  showed it up to $250{,}000$ and Garner~\cite{Garner} checked it up to $1{,}150{,}000$, as Rozier and
+  Terracol quote them, and their Corollary~5.4 extends it to $2.8\cdot 10^{19}$; all of these
+  are computations outside any proof assistant).
+\item It holds for every $n > 1$ at every $j < 301{,}994$: if $1 < n$, $j < 301{,}994$ and
+  $3^{q_j(n)} < 2^j$, then $T^i(n) < n$ for some $i \le j$. There is no bound on~$n$.
+\end{itemize}
+\begin{leanref}
+\lean{coefficientStoppingTime_of_length_lt_301994}, list~4, \file{Challenge/Range.lean}; proof in
+\file{Range/Cycles.lean}. \lab{P}: it is \lean{CollatzBig.Ext.stops_at_coeff_stop} of
+LeanPool/lean-pool~\cite{LeanPool} at commit 9e920d20 (Apache-2.0), adapted from
+visvirial/collatz-conjecture-lean~\cite{Visvirial} (MIT), vendored in \file{SieveExt/} with its
+kernel checks. Visvirial's repository states it for coefficient stopping times up to
+$17{,}087{,}914$, from a range up to $2^{40}$ compiled outside its continuous integration.
+\end{leanref}
+
+\begin{proof}[Sketch, from the doc comment]
+Suppose $T^i(n) \ge n$ for all $i \le j$. Then all of the first $j$ terms are at least $n$, and
+inequality~\eqref{eq:mult} of Section~\ref{sec:gap} with $m = n$ gives $2^j n^q \le
+(3n+1)^q$, with $3^q < 2^j$. For $n < 131{,}072$ a kernel check of every number rules this out
+(each falls below itself at its coefficient stopping time, within $1000$ steps). For $n$ from
+$131{,}072$ to the verified range $7{,}281{,}311{,}744$ of the fourth list, every number falls
+below itself within $1000$ steps, so only $j < 1000$, hence $q < 631$, needs an argument; a
+kernel check of the kind behind the cycle-length bound shows that the floor $131{,}072$ needs
+$q \ge 971$. Above the range, the same check with the floor $7{,}281{,}311{,}744$ needs
+$q \ge 190{,}537$, while $3^q < 2^j \le 2^{301{,}993} < 3^{190{,}537}$ forces $q < 190{,}537$.
+\end{proof}
+A larger verified range is formalized elsewhere: duyvt6663/collatz~\cite{Duyvt} proves, by a
+kernel computation and with no hypothesis, that every $n$ with $0 < n < 2^{43}$ reaches~$1$
+(\lean{Collatz.Floor43.verifiedBelow_2pow43}); read in source, not built or checked here.
+
+The limit is the one of Rozier and Terracol's Theorem~5.3, which says more: no paradoxical
+sequence has from $93$ to $301{,}993$ steps, by computations outside any proof assistant. The
+statement of list~4 says that no paradoxical sequence of fewer than $301{,}994$ steps starts at
+its least term (by the argument of Theorem~\ref{thm:c1c3}), and it is kernel-checked. Section~\ref{sec:c1c3} gives the equivalence of the conjecture with a statement about
+paradoxical sequences.

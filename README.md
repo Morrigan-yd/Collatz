@@ -573,6 +573,15 @@ definitions of list 1.
 The proofs are written with Claude, Anthropic's AI model, directed by the maintainer. Nothing
 counts as proved because a model or a person says so: only the checks above decide.
 
+## Write-up
+
+[`papers/paradoxical-sequences/`](papers/paradoxical-sequences) holds the LaTeX source of a
+report on the chain of results about paradoxical sequences, written for readers who do not read
+Lean: the mathematics the proofs check, what is known and to whom it is due, what is done here,
+and a table from each result to its Lean name. It is an exposition, not a research
+announcement, and it proves nothing beyond the lists. The PDF is not committed: the workflow
+[`paper.yml`](.github/workflows/paper.yml) builds it and attaches it to its runs.
+
 ## Contributing
 
 Reviews, prior work, computations and proofs are welcome, from people who write Lean and from
@@ -602,6 +611,7 @@ questions.
 | `scripts/gen_few_bursts.py` | Writes `Heavy/FewBurstsRuns.lean`, the kernel runs behind `isParadoxical_and_shortBursts_le_three_iff` (length certificates, excursions of the least terms, census); the kernel checks them, so the script need not be trusted |
 | `.github/workflows/ci.yml` | The GitHub workflow (above) |
 | `docbuild/`, `.github/workflows/docs.yml` | A nested project and a manually started workflow that build HTML pages of the four lists with doc-gen4 (statements and definitions, not proofs) |
+| `papers/paradoxical-sequences/`, `.github/workflows/paper.yml` | The LaTeX source of the write-up (with a script that recomputes its numbers) and the workflow that builds its PDF |
 | `CONTRIBUTING.md`, `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md` | How to contribute, the issue forms and the pull request checklist |
 | `docs/RESEARCH_MAP.md` | The route, the missing step and the open questions |
 | `CITATION.cff` | How to cite the repository |

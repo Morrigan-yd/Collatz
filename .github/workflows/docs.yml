@@ -107,8 +107,9 @@ jobs:
         run: |
           python3 - <<'EOF'
           import json
-          parent = {p["name"]: p["rev"] for p in json.load(open("lake-manifest.json"))["packages"]}
-          nested = {p["name"]: p["rev"] for p in json.load(open("docbuild/lake-manifest.json"))["packages"]}
+          # A package given by a path (the parent project itself, in the nested manifest) has no "rev".
+          parent = {p["name"]: p.get("rev") for p in json.load(open("lake-manifest.json"))["packages"]}
+          nested = {p["name"]: p.get("rev") for p in json.load(open("docbuild/lake-manifest.json"))["packages"]}
           bad = [f"{n}: parent {r}, docbuild {nested.get(n)}" for n, r in parent.items() if nested.get(n) != r]
           print("\n".join(bad) or f"all {len(parent)} packages of the parent at the same commit")
           raise SystemExit(1 if bad else 0)

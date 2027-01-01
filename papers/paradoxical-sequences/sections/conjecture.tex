@@ -1,0 +1,211 @@
+\section{From paradoxical sequences to the conjecture}\label{sec:conjecture}
+
+\subsection{Cycles}
+
+\begin{proposition}[Rozier and Terracol~\cite{RT}, Section~1]\label{prop:cycle}
+If $n > 2$, $p > 0$ and $T^p(n) = n$, then the $pt$ steps from $n$ form a paradoxical sequence
+for every $t > 0$.
+\end{proposition}
+\begin{leanref}
+\lean{isParadoxical_of_cycle}, list~1, \file{Challenge.lean}; proof in \file{Collatz/Paradox.lean}.
+\lab{K}.
+\end{leanref}
+\begin{proof}
+$T^{pt}(n) = n$, so the third condition holds. By Theorem~\ref{thm:remainder}, $E \ge 0$, so
+$3^{q} n \le 2^{pt} T^{pt}(n) = 2^{pt} n$ with $q = q_{pt}(n)$, hence $3^q \le 2^{pt}$; equality is
+impossible because $pt > 0$ makes $2^{pt}$ even.
+\end{proof}
+So a cycle other than $1 \to 2 \to 1$ would give paradoxical sequences of unbounded length, and
+the number of runs of odd terms of those sequences grows linearly with their length.
+
+\subsection{Theorem 3.2 and Corollary 3.3}
+
+The one ingredient that is not elementary is that powers of $3$ come arbitrarily close to powers
+of $2$ from below, in ratio.
+\begin{lemma}[Rozier and Terracol~\cite{RT}, Lemma~3.1]\label{lem:approx}
+For every $\varepsilon$ with $0 < \varepsilon < 1$ there are infinitely many pairs $(a, b)$ of
+positive integers with $1 - \varepsilon < 3^a/2^b < 1$.
+\end{lemma}
+\begin{leanref}
+\lean{RT.exists_infinite_pairs_approx}, a library lemma on no list, in the vendored
+\file{RT/Approximation.lean} (R.~Stephan's rwst/lean-code~\cite{Stephan} at commit a58c1a4,
+CC0~1.0). \lab{P}. It is used in the form \lean{exists_pow_three_near_pow_two}
+(\file{Collatz/Paradox.lean}): for $N > 0$ and every $L$ there are $a > 0$ and $b \ge L$ with
+$3^a < 2^b$ and $3N \cdot 2^b \le (3N+1)\, 3^a$.
+\end{leanref}
+Rozier and Terracol prove the lemma from the continued fraction of $\log 2/\log 3$; the integer
+form is the lemma with $\varepsilon = 1/(3N+1)$, and $b \ge L$ holds for all but finitely many of
+the pairs.
+
+\begin{theorem}[Rozier and Terracol~\cite{RT}, Theorem~3.2]\label{thm:rt32}
+Let $n > 1$ and suppose $n \le T^j(n)$ for every $j$. Then for every $L$ there are $k$ and
+$j \ge L$ such that the $j$ steps from $2^k n$ form a paradoxical sequence.
+\end{theorem}
+\begin{leanref}
+\lean{exists_isParadoxical_of_forall_le}, list~1, \file{Challenge.lean}; proof in
+\file{Collatz/Paradox.lean}. \lab{K}. Also formalized in tomato414941/truth-mines~\cite{TruthMines}
+(a module since removed from its tree), in visvirial/collatz-conjecture-lean and in
+rwst/lean-code, for their own definitions.
+\end{leanref}
+The Lean statement gives paradoxical sequences of unbounded length, which is what the corollary
+needs; Rozier and Terracol state ``infinitely many''. The two say the same: unbounded lengths give infinitely many
+sequences, and conversely there are only finitely many of each length
+(Corollary~\ref{cor:three-pow}). No number $n > 1$ that never falls below itself is known, and if the
+conjecture holds there is none; the theorem is used through its contrapositive.
+
+\begin{proof}
+An even $n$ falls below itself at once, so $n$ is odd and $n \ge 3$. Take $a > 0$ and
+$b \ge L$ with $3^a < 2^b$ and $3n \cdot 2^b \le (3n+1)3^a$ (Lemma~\ref{lem:approx}). Since the
+trajectory never falls below $n$, at least half of any number of steps are odd (an odd step at
+most doubles and a halving halves, so $2^j n \le 4^{q_j(n)} n$), so $q_{2a}(n) \ge a$; as the
+count of odd terms grows by at most one per step, there is $j \ge 1$ with $q_j(n) = a$. The first
+step is odd and gives $T(n) = (3n+1)/2$; the remainder of the remaining $j-1$ steps is
+nonnegative, so
+\[
+  3^{a-1}(3n+1) \le 2^{j}\, T^{j}(n).
+\]
+If $j \ge b$, the sequence of $j$ steps from $n$ is paradoxical: $3^a < 2^b \le 2^j$ and
+$n \le T^j(n)$. Otherwise put $k = b - j$ and $m = 2^k n$. The first $k$ steps from $m$ are
+halvings down to $n$, so $T^b(m) = T^j(n)$ and $q_b(m) = a$, and $3^a < 2^b$. Finally
+\[
+  3 \cdot 2^j m = 3n \cdot 2^b \le (3n+1)\,3^a = 3 \cdot 3^{a-1}(3n+1) \le 3 \cdot 2^j\, T^j(n),
+\]
+so $m \le T^j(n) = T^b(m)$, and $m > 2$. Both cases give a sequence of at least $b \ge L$ steps.
+\end{proof}
+The proof differs in detail from that of Rozier and Terracol, who take $\varepsilon = 1/(4n)$
+and the lower bound of Theorem~\ref{thm:remainder} where the Lean proof uses the first odd step.
+
+\begin{theorem}[Rozier and Terracol~\cite{RT}, Corollary~3.3]\label{thm:rt33}
+If there is a $B$ such that every paradoxical sequence has at most $B$ steps, then every
+positive number reaches~$1$. Equivalently: if there are only finitely many paradoxical
+sequences (pairs $(n,j)$), every positive number reaches~$1$.
+\end{theorem}
+\begin{leanref}
+\lean{conjecture_of_isParadoxical_bounded}, list~1, \file{Challenge.lean}, proof in
+\file{Collatz/Paradox.lean}; and \lean{conjecture_of_finite_isParadoxical}, list~2,
+\file{Challenge/Analytic.lean}, proof in \file{Collatz/ParadoxFiniteSet.lean} (the first with
+\lean{finite_isParadoxical_iff}). \lab{O}: the hypothesis is open; the implication is Corollary~3.3
+of~\cite{RT}, which is also formalized in visvirial/collatz-conjecture-lean, rwst/lean-code and
+tomato414941/truth-mines.
+\end{leanref}
+\begin{proof}
+Let $n > 0$. If the shortcut trajectory of $n$ is unbounded, no value repeats in it, so it tends
+to infinity, and it has a term $x > 1$ that no later term undercuts. Theorem~\ref{thm:rt32} applied
+to $x$ with $L = B + 1$ gives a paradoxical sequence of more than $B$ steps, a contradiction. If
+the trajectory is bounded, some value $v = T^a(n)$ repeats, so $T^p(v) = v$ for some $p > 0$. If
+$v > 2$, Proposition~\ref{prop:cycle} gives the paradoxical sequence of $p(B+1) > B$ steps from
+$v$, a contradiction. So $v \in \{1, 2\}$ ($v > 0$ as $n > 0$), the shortcut trajectory
+reaches~$1$, and by \eqref{eq:short-iter} so does the trajectory of the Collatz map.
+\end{proof}
+The proof in~\cite{RT} takes the least term of a trajectory that avoids~$1$; the Lean proof
+separates the bounded and the unbounded case.
+
+The hypothesis is open, and it is not known to follow from the conjecture. So this theorem
+reduces the conjecture to a statement that may be harder; Section~\ref{sec:uniform} returns to
+this.
+
+\subsection{The coefficient stopping time conjecture}\label{sec:c1c3}
+
+\begin{theorem}[Rozier and Terracol~\cite{RT}, Section~1, C1 $\Leftrightarrow$ C3]\label{thm:c1c3}
+The coefficient stopping time conjecture holds if and only if every paradoxical sequence falls
+below its first term before it ends: for every paradoxical $(n, j)$ there is $i < j$ with
+$T^i(n) < n$.
+\end{theorem}
+\begin{leanref}
+\lean{coefficientStoppingTime_iff_isParadoxical}, list~1, \file{Challenge.lean}; proof in
+\file{Collatz/StoppingTime.lean}. \lab{K}. A close variant for first crossings is in
+Polik9000/Collatz-conjecture~\cite{Polik}.
+\end{leanref}
+\begin{proof}
+If the conjecture holds and $(n, j)$ is paradoxical, it gives $i \le j$ with $T^i(n) < n$, and
+$i \ne j$ because $T^j(n) \ge n$. Conversely, let $1 < n$ and $3^{q_j(n)} < 2^j$. If
+$T^j(n) < n$, take $i = j$. Otherwise $n \le T^j(n)$; if $n > 2$ the sequence is paradoxical and
+the hypothesis applies; if $n = 2$, then $j \ge 1$ and $T(2) = 1 < 2$.
+\end{proof}
+
+Two conditional statements connect the census with the conjectures:
+\begin{itemize}
+\item If no paradoxical sequence starts above $4614$, every positive number reaches~$1$
+  (\lean{conjecture_of_isParadoxical_le_4614}, list~1, proof in
+  \file{Collatz/ParadoxCensus.lean}), and the coefficient stopping time conjecture holds
+  (\lean{coefficientStoppingTime_of_isParadoxical_le_4614}, list~1, proof in
+  \file{Collatz/StoppingTime.lean}). \lab{O}. The hypothesis is Conjecture~6.1 of~\cite{RT}. It
+  is open, and it is stronger than both conjectures, as Rozier and Terracol note; it is not known
+  to follow from either. The first proof is Theorem~\ref{thm:rt33} with Theorem~\ref{thm:census}
+  bounding the lengths of the sequences that start at most at $4614$; the second uses
+  Theorem~\ref{thm:c1c3} and the range of \lean{coefficientStoppingTime_of_le}.
+\end{itemize}
+
+\subsection{Other hypotheses that bound the lengths}\label{sec:conditional}
+
+Two further hypotheses are known to bound the lengths of all paradoxical sequences. Both are
+open and stronger than the conjecture, so the theorems below reduce the conjecture to nothing
+weaker. What they show is that these hypotheses give more than the conjecture: finitely many
+paradoxical sequences, which we know of no way to derive from the conjecture alone.
+
+\paragraph{A logarithmic delay.} Rozier and Terracol's Conjecture~6.2 says that the delay of $n$,
+the least $k$ with $T^k(n) = 1$, is at most $\alpha \log n$ for every $n \ge 2$. In Lean the
+hypothesis is
+\begin{equation}\label{eq:delay}
+  \forall n \in \N,\ 1 < n \implies \exists k \in \N,\ k \le \alpha \log n \ \wedge\ T^k(n) = 1,
+\end{equation}
+with the natural logarithm and a real $\alpha$; a $k$ as in \eqref{eq:delay} exists exactly when
+the least one does and satisfies the bound, and $\alpha \ge 1/\log 2$ follows from $n = 2$. The
+hypothesis implies the conjecture, and is stronger.
+\begin{theorem}[after Rozier and Terracol~\cite{RT}, end of Section~6]\label{thm:delay}
+Under \eqref{eq:delay} the lengths of the paradoxical sequences are bounded, and there are only
+finitely many.
+\end{theorem}
+\begin{leanref}
+\lean{isParadoxical_bounded_of_delay} and \lean{finite_isParadoxical_of_delay}, list~3,
+\file{Challenge/Heavy.lean}, proof in \file{Heavy/ParadoxDelay.lean}; with the gap bound as a
+hypothesis, \lean{isParadoxical_bounded_of_logGap_of_delay}, list~2,
+\file{Challenge/Analytic.lean}, proof in \file{Collatz/ParadoxDelay.lean}. \lab{O}. The argument is
+Rozier and Terracol's; they use Rhin's bound (their Proposition~6.3) and obtain $j < 17{,}397$
+for $\alpha = 42$ and the exponent $\beta = 3$ of the bound on the largest term. Here the gap
+bound is \lean{logGap_nine} (Section~\ref{sec:gap}) and the bound $B$ is only claimed to exist.
+R.~Stephan's rwst/lean-code has the implication with Rhin's bound as an axiom and with the
+bound on the largest term as a further hypothesis.
+\end{leanref}
+\begin{proof}[Sketch]
+Let $(n, j)$ be paradoxical. By Theorem~\ref{thm:min} below, one of its first $j$ terms, $x$, is
+at most $j^{\mu+1}/(3c)$. The last term lies on the trajectory of $x$ and is above $2$, so it
+comes before that trajectory reaches $1$; as a shortcut step at most doubles a number,
+$n \le T^j(n) \le 2^{d} x$ with $d \le \alpha \log x$ the delay of $x$, so
+$\log n \le (\alpha \log 2 + 1)\log x$. The last term is above $2$, so $j$ is below the delay of
+$n$, and $j \le \alpha \log n$. Together, $j$ is at most a constant times $\log j$ plus a
+constant, which bounds~$j$.
+\end{proof}
+
+\paragraph{Rozier's lower bound hypothesis.} For $C, n, j \in \N$ let
+$\mathrm{EntropyBound}(C, n, j)$ be the inequality of natural numbers
+\[
+  2^j\, q^q\, (j-q)^{j-q} \le n\, j^C\, j^j, \qquad q = q_j(n),
+\]
+which is Rozier's bound $n \ge j^{-C}\, 2^{(1 - H(q/j))\,j}$ with the binary entropy $H$, after
+multiplying out (the subtraction $j - q$ is exact since $q \le j$, and Lean's $0^0 = 1$ matches
+$H(0) = H(1) = 0$). The hypothesis (\lean{LowerBoundHypothesis}, \file{Challenge.lean}) is that
+some $C$ makes $\mathrm{EntropyBound}(C, n, j)$ true for all positive $n$ and $j$ other than
+$n = j = 1$; Rozier's constant is real, and a real one exists exactly when an integer one does.
+It implies the conjecture (Rozier~\cite{Rozier2017}, Lemma~3.1;
+\lean{conjecture_of_lowerBoundHypothesis}, list~1, \lab{O}) and is stronger. It fails with
+$C = 0$ ($n = 3$, $j = 2$), and, by an example of O.~J. Said Duran~\cite{SaidDuran} recomputed for
+the README, with $C = 1$; whether some $C$ works is open.
+\begin{theorem}\label{thm:lbh}
+Under the lower bound hypothesis the lengths of the paradoxical sequences are bounded, and there
+are only finitely many.
+\end{theorem}
+\begin{leanref}
+\lean{isParadoxical_bounded_of_lowerBoundHypothesis} and
+\lean{finite_isParadoxical_of_lowerBoundHypothesis}, list~3, \file{Challenge/Heavy.lean}, proof in
+\file{Heavy/LowerBoundDelay.lean}; with the gap bound as a hypothesis,
+\lean{isParadoxical_bounded_of_logGap_of_lowerBoundHypothesis}, list~2, proof in
+\file{Collatz/LowerBoundDelay.lean}. \lab{O}. The implication is a composition made here of two
+published results, which neither paper states: Rozier's Theorem~4.1 (2017), in the weak form
+\lean{exists_delay_le_of_lowerBoundHypothesis} (list~2; the hypothesis gives some $\alpha$ for
+\eqref{eq:delay}), and Theorem~\ref{thm:delay}. Rozier and Terracol cite Rozier (2017) among the
+heuristics for their Conjecture~6.2.
+\end{leanref}
+The weak form claims only some $\alpha$; the proof gives one that depends on $C$ and is far larger
+than Rozier's $41.677\ldots$. A stronger form, with a weaker hypothesis and an explicit constant,
+is in Said Duran's public repository~\cite{SaidDuran}, by our reading.

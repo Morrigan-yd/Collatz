@@ -1,0 +1,80 @@
+name: paper
+
+# Builds the PDF of the write-up in papers/paradoxical-sequences (pdflatex, no BibTeX; three
+# runs, so that the page numbers settle) and attaches it to the workflow run as an artifact,
+# after rerunning the script that recomputes the numbers of the text. The PDF is not committed.
+# It runs on pushes and pull requests that change papers/ or this file, and can be started by
+# hand ("Run workflow"). The TeX environment is TeX Live as packaged by Ubuntu 24.04, the pinned
+# runner image; only packages of a standard TeX distribution are used.
+
+on:
+  push:
+    paths:
+      - "papers/**"
+      - ".github/workflows/paper.yml"
+  pull_request:
+    paths:
+      - "papers/**"
+      - ".github/workflows/paper.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: paper-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pdf:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Recomputes the numbers printed in the text (standard library only, about two to five
+      # minutes); it stops with an AssertionError if one is wrong.
+      - name: Check the numbers of the text
+        working-directory: papers/paradoxical-sequences
+        timeout-minutes: 15
+        run: timeout 15m python3 -I check_numbers.py
+
+      - name: Install TeX Live (Ubuntu 24.04 packages)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            texlive-latex-base texlive-latex-recommended texlive-fonts-recommended lmodern
+          pdflatex --version | head -n 1
+
+      - name: Build the PDF (three runs)
+        working-directory: papers/paradoxical-sequences
+        run: |
+          pdflatex -interaction=nonstopmode -halt-on-error main.tex > /dev/null
+          pdflatex -interaction=nonstopmode -halt-on-error main.tex > /dev/null
+          pdflatex -interaction=nonstopmode -halt-on-error main.tex
+
+      # After the last run the log must report no undefined reference or citation, and LaTeX
+      # must not ask for another run (page numbers would otherwise be stale).
+      - name: No undefined references, no request for another run
+        working-directory: papers/paradoxical-sequences
+        run: |
+          if grep -n -E "undefined|Rerun to get cross-references right" main.log; then
+            echo "main.log reports undefined references or asks for another run"
+            exit 1
+          fi
+
+      - name: Attach the PDF to the run
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: paradoxical-sequences
+          path: |
+            papers/paradoxical-sequences/main.pdf
+            papers/paradoxical-sequences/main.log
+          if-no-files-found: error
+          retention-days: 90

@@ -1,0 +1,78 @@
+\section{Verification and reproducibility}\label{sec:verification}
+
+\subsection{What ``proved'' means}
+
+A statement of a list counts as proved only when \texttt{lake comparator -{}-paranoid}, run with
+the list's comparator file (\file{comparator.json}, \file{comparator-analytic.json},
+\file{comparator-heavy.json}, \file{comparator-range.json}), accepts it. The comparator builds the
+list and the library, checks that each theorem named in the comparator file has exactly the
+statement written in the list and uses no axiom beyond \lean{propext}, \lean{Quot.sound} and
+\lean{Classical.choice}, and replays the proof through Lean's kernel in both of its modes and
+through the independent checkers bundled with it: lean4lean, nanoda, con-leche and con-ron.
+\texttt{lake check} replays the default build and everything it imports through Lean's kernel and
+reports its axioms. Nothing else counts: not Lean's \texttt{\#print axioms}, not a review, and not
+this text. The libraries contain no \texttt{sorry}, no \texttt{axiom}, no
+\texttt{native\_decide}, no \texttt{implemented\_by} and no \texttt{unsafe}; their
+computations are run with \texttt{decide +kernel}, which Lean's kernel evaluates itself, so no
+compiler is trusted. The script \file{scripts/check_ladder.py} keeps the lists, the comparator
+files, the libraries and the README consistent, and refuses those constructs and metaprogramming
+commands in the libraries; its option \texttt{-{}-self-test} plants faults and requires the checks
+to catch them.
+
+The four lists of Section~\ref{sec:pointers} are checked separately. Lists~1 and~2 are checked
+with the default build. List~3 needs the large vendored libraries (the gap bound, the
+$m$-cycle development, Matveev's theorem), which are not default targets. List~4 rests on a
+verified range whose certificate takes about $1.3$ processor-hours to compile and hours to check,
+so it is checked on demand and not with every change.
+
+\subsection{What GitHub's workflow covers}
+
+The repository's GitHub workflow runs on every push to the main branch and on every pull request:
+the consistency checks and their self-test, the build with no warnings allowed, the build of the
+four lists, the trap check below, \texttt{lake comparator -{}-paranoid} for lists~1 and~2, and
+\texttt{lake check}. It does not check list~3, and it checks list~4 only in a job started by hand,
+with Lean's kernel alone. So a successful run on GitHub is evidence for lists~1 and~2 only. The
+README's verification record says which commit was checked how, for every list, and it is the
+repository's own statement until someone reruns the commands below. We do not repeat it here:
+it changes with the repository, and this text does not.
+
+\subsection{How to rerun}
+
+With elan, which installs the Lean version named in \file{lean-toolchain}, and, for the two
+\texttt{lake} checkers, Linux with bubblewrap:
+{\small
+\begin{verbatim}
+lake exe cache get                                            # Mathlib's prebuilt files
+python3 scripts/check_ladder.py                               # consistency of the files
+lake build --wfail                                            # the default build
+lake comparator --paranoid                                    # list 1
+lake comparator --paranoid --config comparator-analytic.json  # list 2
+lake comparator --paranoid --config comparator-heavy.json     # list 3
+LEAN_NUM_THREADS=4 lake build Range                           # list 4: the certificate
+lake comparator --paranoid --config comparator-range.json     # list 4: several hours
+lake check                                                    # axioms, default build
+\end{verbatim}
+}
+The script \file{scripts/verify.sh} runs the checks of lists~1 and~2 in one command; its option
+\texttt{-{}-heavy} adds list~3 and \texttt{-{}-range} list~4. Every number printed in this text that is
+neither quoted from a cited source nor read from the Lean files (the constants of a statement, or
+the number of kernel runs) was recomputed by the script \file{check_numbers.py} in the folder of
+this text, with exact integers, or with 60-digit decimals where logarithms are compared; it is a
+cross-check of the text, not part of any proof.
+
+\subsection{What the checks cannot check}
+
+A checker proves that a statement is proved as written, not that it means what the prose says.
+Three checks narrow the gap. The script \file{scripts/check_traps.py} scans the elaborated
+statements for every construct with a silent default value (truncated subtraction, division by
+zero, the cardinality of an infinite set, logarithms of non-positive numbers and others) and
+requires a reviewed answer for each, in \file{scripts/traps_reviewed.txt}. Every property defined
+in the lists must have a witness in the library (\file{Collatz/Witnesses.lean} and the files it
+names), so that no hypothesis is empty: for instance, the sequence of $8$ steps from $7$ is
+paradoxical, and the cycle $1 \to 2 \to 1$ has one local minimum. And the lists may not use
+commands that change the meaning of what follows (\texttt{variable}, \texttt{notation},
+\texttt{set\_option}, \texttt{open} and others), with automatic implicit arguments off. What
+remains is reading. List~1 imports nothing so that it can be read on its own; this text tries to
+make the reading easier, and the places where we judged the Lean statement weaker or odder than
+the textbook form are said at each statement. A reader who finds a statement that does not mean
+what the text says has found an error in the text or in the list, and either is worth reporting.

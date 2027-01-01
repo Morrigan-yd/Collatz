@@ -1,0 +1,102 @@
+\section{Table of results}\label{app:table}
+
+Every result mentioned in the text, in the order of the text. ``List'' gives the list and so the
+file of the statement: 1 is \file{Challenge.lean}, 2 is \file{Challenge/Analytic.lean}, 3 is
+\file{Challenge/Heavy.lean}, 4 is \file{Challenge/Range.lean}, and ``--'' marks a library lemma on
+no list, whose statement is in its proof file. All names are in the namespace \lean{Collatz}, except \lean{RT.exists_infinite_pairs_approx}, which keeps the namespace of the vendored file.
+The last column gives the source of the label: the published source for \lab{K}, the ported
+development for \lab{P}, what is combined for \lab{N}, the hypothesis for \lab{O}.
+
+{\small
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{@{}>{\raggedright}p{0.16\textwidth}>{\raggedright}p{0.25\textwidth}c>{\raggedright}p{0.19\textwidth}c>{\raggedright\arraybackslash}p{0.18\textwidth}@{}}
+\hline
+Result & Lean name & List & Proof file & Label & Source of the label\\
+\hline
+\endfirsthead
+\hline
+Result & Lean name & List & Proof file & Label & Source of the label\\
+\hline
+\endhead
+\hline
+\endfoot
+\multicolumn{6}{@{}l}{\emph{Section~\ref{sec:shortcut}: the shortcut map}}\\
+$T^j(n) = \mathrm{iter}\,(j+q)\,n$ & \lean{shortIter_eq_iter} & 1 & \file{Collatz/Paradox.lean} & \lab{K} & elementary\\
+Periodicity, affine form & \lean{shortIter_add_two_pow_mul} & 1 & \file{Collatz/Parity.lean} & \lab{P} & smangano/numlogic (CC0); Terras\\
+Same $q$ on a residue class & \lean{shortOdd_add_two_pow_mul} & 1 & \file{Collatz/Parity.lean} & \lab{P} & numlogic; Terras\\
+Parity vectors $\leftrightarrow$ residues & \lean{forall_parity_eq_iff_mod_eq} & 1 & \file{Collatz/Parity.lean} & \lab{P} & numlogic; Terras Thm 1.2\\
+Every vector occurs below $2^j$ & \lean{exists_lt_two_pow_forall_parity} & 1 & \file{Collatz/Parity.lean} & \lab{P} & numlogic; Terras Cor.\ 1.3\\
+\dots\ exactly once & \lean{eq_of_forall_parity_eq} & 1 & \file{Collatz/Parity.lean} & \lab{P} & numlogic\\
+Large class members descend & \lean{shortIter_add_two_pow_mul_lt} & 1 & \file{Collatz/Parity.lean} & \lab{K} & Terras Thm 1.9 (from the ported periodicity)\\
+Density theorem & \lean{hasDensityOne_exists_shortIter_lt} & 2 & \file{Collatz/TerrasDensity.lean} & \lab{P} & rwst/lean-code, vendored in \file{Terras/} (CC0; four files Apache-2.0)\\
+CST conjecture & \lean{coefficientStoppingTime} & 1 & -- (open) & \lab{O} & open (Terras Conj.\ 2.9)\\
+CST $\Rightarrow$ no other cycle & \lean{noNontrivialCycle_of_coefficientStoppingTime} & 1 & \file{Collatz/StoppingTime.lean} & \lab{O} & hyp.\ CST; Terras, Lagarias\\
+CST for $2\le n\le 10^5$ & \lean{coefficientStoppingTime_of_le} & 1 & \file{Collatz/StoppingTime.lean} & \lab{K} & Terras, Garner (kernel check)\\
+CST for $j<301{,}994$ & \lean{coefficientStoppingTime_of_length_lt_301994} & 4 & \file{Range/Cycles.lean} & \lab{P} & LeanPool (Apache-2.0), from visvirial (MIT)\\
+\multicolumn{6}{@{}l}{\emph{Section~\ref{sec:paradoxical}: paradoxical sequences}}\\
+Theorem 2.4, remainder bounds & \lean{shortIter_remainder_bounds} & 1 & \file{Collatz/ParadoxFinite.lean} & \lab{K} & RT Thm 2.4\\
+Start below $3^j$ & \lean{isParadoxical_lt_three_pow} & 1 & \file{Collatz/ParadoxFinite.lean} & \lab{N} & from Thm 2.4\\
+Finitely many of each length & \lean{finite_isParadoxical_length} & 2 & \file{Collatz/ParadoxFiniteSet.lean} & \lab{K} & RT after Cor.\ 4.4\\
+Finite $\Leftrightarrow$ bounded lengths & \lean{finite_isParadoxical_iff} & 2 & \file{Collatz/ParadoxFiniteSet.lean} & \lab{N} & start bound\\
+Census up to $10^4$ & \lean{isParadoxical_le_of_le} & 1 & \file{Collatz/ParadoxCensus.lean} & \lab{K} & RT Sect.\ 5 (kernel check)\\
+Short: a term $\le 10^5$ & \lean{isParadoxical_exists_le_of_length_lt} & 1 & \file{Collatz/ParadoxShort.lean} & \lab{K} & RT proof of Thm 5.3, first step\\
+Short: start $\le 785{,}412{,}368$ & \lean{isParadoxical_le_of_length_lt} & 1 & \file{Collatz/ParadoxShort.lean} & \lab{N} & previous row and excursion record\\
+Excursion record from $n\le 10^5$ & \lean{shortIter_le_of_le} & 1 & \file{Collatz/Excursion.lean} & \lab{K} & Oliveira e Silva's table (kernel check)\\
+Cycle length $\ge 2510$ & \lean{cycle_length_ge} & 1 & \file{Collatz/CycleLength.lean} & \lab{K} & classical~\cite{Crandall,Eliahou}\\
+\multicolumn{6}{@{}l}{\emph{Section~\ref{sec:conjecture}: from paradoxical sequences to the conjecture}}\\
+Cycles give paradoxical sequences & \lean{isParadoxical_of_cycle} & 1 & \file{Collatz/Paradox.lean} & \lab{K} & RT Sect.\ 1\\
+Lemma 3.1, approximation & \lean{RT.exists_infinite_pairs_approx} & -- & \file{RT/Approximation.lean} & \lab{P} & rwst/lean-code (CC0)\\
+Theorem 3.2 & \lean{exists_isParadoxical_of_forall_le} & 1 & \file{Collatz/Paradox.lean} & \lab{K} & RT Thm 3.2\\
+Corollary 3.3, bounded lengths & \lean{conjecture_of_isParadoxical_bounded} & 1 & \file{Collatz/Paradox.lean} & \lab{O} & hyp.\ bounded lengths; RT Cor.\ 3.3\\
+Corollary 3.3, as stated & \lean{conjecture_of_finite_isParadoxical} & 2 & \file{Collatz/ParadoxFiniteSet.lean} & \lab{O} & hyp.\ finiteness; RT Cor.\ 3.3\\
+C1 $\Leftrightarrow$ C3 & \lean{coefficientStoppingTime_iff_isParadoxical} & 1 & \file{Collatz/StoppingTime.lean} & \lab{K} & RT Sect.\ 1\\
+Conj.\ 6.1 $\Rightarrow$ conjecture & \lean{conjecture_of_isParadoxical_le_4614} & 1 & \file{Collatz/ParadoxCensus.lean} & \lab{O} & hyp.\ RT Conj.\ 6.1\\
+Conj.\ 6.1 $\Rightarrow$ CST & \lean{coefficientStoppingTime_of_isParadoxical_le_4614} & 1 & \file{Collatz/StoppingTime.lean} & \lab{O} & hyp.\ RT Conj.\ 6.1\\
+Gap and delay $\Rightarrow$ bounded & \lean{isParadoxical_bounded_of_logGap_of_delay} & 2 & \file{Collatz/ParadoxDelay.lean} & \lab{O} & hyp.\ LogGap, RT Conj.\ 6.2; RT Sect.\ 6\\
+Delay $\Rightarrow$ bounded & \lean{isParadoxical_bounded_of_delay} & 3 & \file{Heavy/ParadoxDelay.lean} & \lab{O} & hyp.\ RT Conj.\ 6.2\\
+Delay $\Rightarrow$ finite & \lean{finite_isParadoxical_of_delay} & 3 & \file{Heavy/ParadoxDelay.lean} & \lab{O} & hyp.\ RT Conj.\ 6.2\\
+LBH $\Rightarrow$ conjecture & \lean{conjecture_of_lowerBoundHypothesis} & 1 & \file{Collatz/LowerBound.lean} & \lab{O} & hyp.\ LBH; Rozier 2017 Lemma 3.1\\
+LBH $\Rightarrow$ log.\ delay & \lean{exists_delay_le_of_lowerBoundHypothesis} & 2 & \file{Collatz/LowerBoundDelay.lean} & \lab{O} & hyp.\ LBH; Rozier 2017 Thm 4.1 (weak)\\
+Gap and LBH $\Rightarrow$ bounded & \lean{isParadoxical_bounded_of_logGap_of_lowerBoundHypothesis} & 2 & \file{Collatz/LowerBoundDelay.lean} & \lab{O} & hyp.\ LogGap, LBH; composition made here\\
+LBH $\Rightarrow$ bounded & \lean{isParadoxical_bounded_of_lowerBoundHypothesis} & 3 & \file{Heavy/LowerBoundDelay.lean} & \lab{O} & hyp.\ LBH; composition made here\\
+LBH $\Rightarrow$ finite & \lean{finite_isParadoxical_of_lowerBoundHypothesis} & 3 & \file{Heavy/LowerBoundDelay.lean} & \lab{O} & hyp.\ LBH\\
+\multicolumn{6}{@{}l}{\emph{Section~\ref{sec:gap}: the gap}}\\
+Inequality \eqref{eq:mult} & \lean{two_pow_mul_iterate_le} & -- & \file{Collatz/Paradox.lean} & \lab{K} & RT proof of Thm 4.2\\
+Least term $\le j^{\mu+1}/(3c)$ & \lean{isParadoxical_min_le_of_logGap} & 2 & \file{Collatz/ParadoxGap.lean} & \lab{O} & hyp.\ LogGap; with RT Thm 4.2\\
+Cycle minimum $\le k^{\mu+1}/(3c)$ & \lean{cycle_min_le_of_logGap} & 2 & \file{Collatz/LogGap.lean} & \lab{O} & hyp.\ LogGap; classical\\
+Descent criterion & \lean{exists_shortIter_lt_of_logGap} & 2 & \file{Collatz/ParadoxGap.lean} & \lab{O} & hyp.\ LogGap\\
+Gap bound, exponent 9 & \lean{logGap_nine} & 3 & \file{Heavy/LogGapNine.lean} & \lab{P} & EvanOman/collatz-lean (MIT)\\
+Gap bound, exponent 8.95 & \lean{logGap_sub_nine} & -- & \file{Heavy/LogGapNine.lean} & \lab{P} & EvanOman's \lean{two_log_power_bound_sub_nine} (MIT)\\
+Best constant & \lean{le_log_four_thirds_of_logGap} & -- & \file{Heavy/LogGapNine.lean} & \lab{N} & $K=1$, $L=2$\\
+$\mathrm{LogGap}(1/4, 9)$ & \lean{logGap_quarter_nine} & -- & \file{Heavy/LogGapNine.lean} & \lab{N} & \lean{logGap_nine}\\
+Other sign of the gap & \lean{linearForm_lower_bound_neg_nine} & -- & \file{Heavy/LogGapNine.lean} & \lab{N} & EvanOman's absolute bound\\
+Gap bound from Matveev & \lean{logGap_matveev} & 3 & \file{Heavy/Matveev.lean} & \lab{N} & jcobosmeta/lean-matveev-theorem (Apache-2.0)\\
+A term $\le 4j^{10}/3$ & \lean{isParadoxical_min_le_poly} & 3 & \file{Heavy/MCycles.lean} & \lab{N} & list 2 and \lean{logGap_nine}\\
+Descent if $4j^{10}<3n$ & \lean{exists_shortIter_lt_poly} & 3 & \file{Heavy/MCycles.lean} & \lab{N} & list 2 and \lean{logGap_nine}\\
+Cycle minimum $\le 4k^{10}/3$ & \lean{cycle_min_le_poly} & 3 & \file{Heavy/MCycles.lean} & \lab{N} & list 2 and \lean{logGap_nine}\\
+\multicolumn{6}{@{}l}{\emph{Section~\ref{sec:bursts}: runs of odd terms}}\\
+Run identity & \lean{odd_run} & -- & \file{Collatz/Circuit.lean} & \lab{K} & elementary\\
+One-run inequality & \lean{Bursts.run_growth} & -- & \file{Collatz/Bursts.lean} & \lab{K} & Simons--de Weger; Hercher Lemma 14; Musson\\
+Growth over $b$ runs \eqref{eq:growth} & \lean{Bursts.growth} & -- & \file{Collatz/Bursts.lean} & \lab{K} & same method\\
+Window growth & \lean{shortIter_growth_of_shortBursts_le} & 1 & \file{Collatz/Bursts.lean} & \lab{N} & one-run inequality, split at the least term\\
+Length from any term & \lean{two_pow_le_of_shortBursts_le} & 1 & \file{Collatz/Bursts.lean} & \lab{N} & window growth, count of runs\\
+Length, with a gap & \lean{isParadoxical_length_of_logGap_of_shortBursts_le} & 2 & \file{Collatz/BurstsGap.lean} & \lab{O} & hyp.\ LogGap\\
+Start, with a gap & \lean{isParadoxical_start_of_logGap_of_shortBursts_le} & 2 & \file{Collatz/BurstsGap.lean} & \lab{O} & hyp.\ LogGap\\
+Length with $\le R$ runs & \lean{isParadoxical_length_of_shortBursts_le} & 3 & \file{Heavy/Bursts.lean} & \lab{N} & length bound, \lean{isParadoxical_min_le_poly}\\
+Start with $\le R$ runs & \lean{isParadoxical_start_of_shortBursts_le} & 3 & \file{Heavy/Bursts.lean} & \lab{N} & window growth, \lean{isParadoxical_min_le_poly}\\
+Bounded for each $R$ & \lean{isParadoxical_bounded_of_shortBursts_le} & 3 & \file{Heavy/Bursts.lean} & \lab{N} & previous rows\\
+Finite for each $R$ & \lean{finite_isParadoxical_of_shortBursts_le} & 3 & \file{Heavy/Bursts.lean} & \lab{N} & previous row, start bound\\
+Least-term inequality & \lean{succ_mul_sub_le_of_shortBursts} & -- & \file{Collatz/BurstsLeast.lean} & \lab{N} & Simons--de Weger (cycles); Polik9000 Prop.\ 3.1 (paper, weaker); Musson \lean{run_orbit} (stronger)\\
+Excursion of the least term & \lean{exists_le_shortIter_of_min} & -- & \file{Collatz/BurstsLeast.lean} & \lab{N} & RT proof of Thm 5.3, cut at the first descent\\
+At most 3 runs: the five of 8 steps & \lean{isParadoxical_and_shortBursts_le_three_iff} & 3 & \file{Heavy/FewBursts.lean} & \lab{N} & bounds above, two lemmas, kernel census\\
+None with $\le 2$ runs & \lean{not_isParadoxical_of_shortBursts_le_two} & -- & \file{Heavy/FewBursts.lean} & \lab{N} & corollary of the previous row\\
+CST with $\le 3$ runs & \lean{coefficientStoppingTime_of_shortBursts_le_three} & -- & \file{Heavy/FewBursts.lean} & \lab{N} & corollary of the classification\\
+Steiner's theorem & \lean{circuit_eq_one} & 3 & \file{Heavy/Circuits.lean} & \lab{K} & Steiner 1978\\
+Lemma A.1 & \lean{not_isParadoxical_of_circuit} & 3 & \file{Heavy/Circuits.lean} & \lab{K} & RT Lemma A.1\\
+Lemma B.2, near-cycles & \lean{isParadoxical_of_shortIter_eq_add_one} & 3 & \file{Heavy/NearCycles.lean} & \lab{K} & RT Lemma B.2\\
+\multicolumn{6}{@{}l}{\emph{Section~\ref{sec:uniform}: finite versus uniformly bounded}}\\
+Finite $\Leftrightarrow$ bounded runs & \lean{finite_isParadoxical_iff_shortBursts_bounded} & 3 & \file{Heavy/Bursts.lean} & \lab{N} & finiteness for each $R$\\
+No cycle with $\le 91$ minima & \lean{not_isMCycle_of_le_91} & 3 & \file{Heavy/MCycles.lean} & \lab{O} & hyp.\ search to $2^{71}$; Hercher (93 with no hypothesis in duyvt6663/collatz)\\
+The Collatz conjecture & \lean{conjecture} & 1 & -- (open) & \lab{O} & open\\
+\end{longtable}
+}

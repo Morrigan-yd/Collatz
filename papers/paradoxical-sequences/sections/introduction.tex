@@ -1,0 +1,208 @@
+\section{Introduction}\label{sec:intro}
+
+\subsection{The conjecture, and what this text is}
+
+Start from a positive integer. If it is even, halve it; if it is odd, triple it and add one.
+The Collatz conjecture says that every such trajectory reaches~$1$. It is open. In the Lean
+files it is the statement \lean{conjecture} of the first list (\file{Challenge.lean}), in the
+part of that file whose statements nobody has proved.
+
+This text is a report on a formalization and an exposition of the mathematics that the
+formalization checks. It is not a research announcement. It follows one chain of results: the
+paradoxical sequences of Rozier and Terracol~\cite{RT}, the reduction of the conjecture to their
+finiteness, the bounds that a lower bound on $L\log 2 - K\log 3$ gives, and what can be said
+about paradoxical sequences with a fixed number of runs of odd terms. The formal statements are
+part of a larger list of statements; results on residue classes, on densities and on the
+patterns with one even term are in the same lists and are not discussed here beyond one sentence
+each (Section~\ref{sec:obstacles}).
+
+Three kinds of reader may use it. A number theorist can check the mathematics on the page,
+where every short elementary step is proved in full and every longer one is sketched with its
+source. A reader who wants to check that the formal statements mean what the prose says can
+follow the pointers into the Lean files (Section~\ref{sec:pointers}). And a reader who wants to
+know what, if anything, is new can read Section~\ref{sec:adds} and the labels.
+
+\subsection{What is known, and what is not done here}
+
+Almost all of the mathematics below is known. The shortcut map, parity vectors, the coefficient
+$3^q/2^j$, the periodicity theorem and the coefficient stopping time conjecture are
+Terras's~\cite{Terras} (with Everett~\cite{Everett} for periodicity). Paradoxical sequences,
+the bounds on the remainder, the reduction of the conjecture to their finiteness, the census of
+the $593$ known ones, the conjectures that there are no others and that the delay is
+logarithmic, the exclusion of the single-maximum pattern and the lemma on near-cycles are Rozier
+and Terracol's~\cite{RT}. The method of bounding trajectories with few runs of odd terms is
+Simons and de Weger's~\cite{SimonsDeWeger} for cycles, and the key inequality is in
+Hercher~\cite{Hercher} and in the Lean development of M.~Musson~\cite{Musson}. Its transfer to
+paradoxical sequences is on paper in Polik9000~\cite{Polik} (not refereed), and to sequences up to
+their coefficient stopping time in Said Duran's preprint~\cite{SaidDuran}. The exclusion of
+circuits is Steiner's~\cite{Steiner}. The lower bound hypothesis is Rozier's~\cite{Rozier2017}.
+
+Several of the formal statements are not proved anew: they are ported from other Lean
+developments and built and checked here. Among those that this text uses: the approximation lemma
+behind the reduction (from R.~Stephan's formalization of Rozier and Terracol~\cite{Stephan}), the
+gap bound with exponent~$9$ (from EvanOman/collatz-lean~\cite{EvanOman}), the periodicity
+theorem (from smangano/numlogic~\cite{Numlogic}) and the coefficient stopping time conjecture for
+short coefficient stopping times (from LeanPool~\cite{LeanPool}, adapted from
+visvirial/collatz-conjecture-lean~\cite{Visvirial}). Many statements have earlier or stronger
+formal versions elsewhere, and some have stronger versions on paper; each statement below says
+so where the doc comment of its Lean statement or the repository's README says so. Those
+other developments were read in source, not built or checked here, unless the text says they
+were ported.
+
+Nothing here proves the conjecture, or finiteness of the paradoxical sequences, or any
+statement that is known to imply either. The conditional statements of
+Sections~\ref{sec:conjecture} to~\ref{sec:bursts} are proved with their hypotheses. Those
+hypotheses are open, except the gap hypothesis of Section~\ref{sec:gap}, which is a theorem for
+suitable constants; most of the open ones are stronger than the conjecture, and none is known to
+follow from it.
+
+\subsection{What the repository adds}\label{sec:adds}
+
+Put plainly, little here is new. All results are proved for one set of definitions, rest on no
+unformalized input, and are checked by Lean's kernel and by every bundled checker of
+Section~\ref{sec:verification}. Beyond that, the following is the complete list of what is done
+here in this chain (the README's section ``Relation to other work'' and the doc comments of
+the lists name the sources we searched). Items~1 and~5 we did not find elsewhere in the form
+given here. Item~4 is published mathematics (\lab{K}), listed because we found no earlier formal
+statement of it. Items~2 and~3 are known on paper, as they say; what is new in them is only the
+form: no unformalized input, every step checked in Lean's kernel. Item~6 lists smaller results,
+each with an earlier or related version named at its statement.
+\begin{enumerate}
+\item A growth inequality for every stretch of a shortcut trajectory that ends at or above its
+  start and has at most $R$ runs of odd terms, bounding every term by every other with the
+  exponent $(8/5)^R$, not $(8/5)^{R+1}$ (Theorem~\ref{thm:window}). The one-run inequality it
+  rests on is known, and so is the split at a small term: Polik9000's unrefereed Theorem~5.2
+  splits a paradoxical sequence the same way, with the better exponent $(\log_2 3)^R$, to bound
+  its start. What is done here is the statement for any window and any two of its terms, and its
+  formal proof.
+\item Bounds on the length and the start of a paradoxical sequence with at most $R$ runs, and
+  finiteness for each $R$, that rest on no unformalized input (the gap bound they use is
+  EvanOman's, built and checked here) and of which every step is checked in Lean's kernel
+  (Theorems~\ref{thm:length-R}--\ref{thm:finite-R}). Earlier versions rest on Rhin's bound: on
+  paper with a better exponent (Polik9000's Corollary~6.1), and in R.~Stephan's Lean reduction
+  with Rhin's bound as an axiom and an excursion hypothesis that is not discharged.
+\item The classification of the paradoxical sequences with at most three runs of odd terms (they
+  are the five of $8$ steps from $7$, $9$, $18$, $19$ and $25$) resting on no unformalized input, by a
+  kernel computation (Theorem~\ref{thm:three-runs}). The list and the method are on paper, in
+  Polik9000's unrefereed Theorem~8.1 (from Rhin's bound and a computation in Python; 38 sequences
+  with at most seven runs). Four runs are not covered here.
+\item A formal statement and proof of Lemma~B.2 of Rozier and Terracol on near-cycles
+  (Theorem~\ref{thm:nearcycle}), by a route that replaces their use of Ellison's bound by the
+  other side of the gap bound.
+\item The composition of Rozier's Theorem~4.1 (2017) with the argument at the end of Section~6 of
+  Rozier and Terracol: the lower bound hypothesis gives finitely many paradoxical sequences
+  (Theorem~\ref{thm:lbh}); neither paper states it, and we found it nowhere else, on paper or formally.
+\item Smaller deductions: the least-term bound from a gap bound (Theorem~\ref{thm:min}, labeled
+  \lab{O} because it assumes the gap bound) and its unconditional instance; the start bound
+  $n < 3^j$ (whose contrapositive is already a lemma of rwst/lean-code, vendored here, though not
+  the proof used); the kernel-checked excursion record used in Theorem~\ref{thm:short} (a published computation,
+  \lab{K}, of which we found no earlier formal statement); and the
+  equivalence of finiteness with a bound on the number of runs (Theorem~\ref{thm:equiv}). Each of
+  these has a related or weaker earlier version, which is named at the statement.
+\end{enumerate}
+The rest is the formalization, for one set of definitions and checked by every checker of
+Section~\ref{sec:verification}, of mathematics that is published, or a port of a formalization
+that exists.
+
+\subsection{The labels}\label{sec:labels}
+
+Every result carries one of four labels, at its statement and in the tables.
+\begin{description}
+\item[\lab{K}] Published mathematics, formalized here. The source is cited at the statement.
+\item[\lab{P}] An existing formalization, ported or vendored here, built and checked here. The
+  source and its license are named.
+\item[\lab{N}] A deduction or combination made here. The statement says what it combines and
+  whether an earlier or stronger version exists.
+\item[\lab{O}] Open, or conditional on a named hypothesis. For a conditional statement the
+  implication is proved; the statement says where the implication comes from and whether its
+  hypothesis is stronger than the conjecture.
+\end{description}
+The labels were decided from the doc comments of the Lean statements and from the README's
+section ``Relation to other work''. A statement that combines a published argument with an
+input proved elsewhere is labeled by what is done in its own proof.
+
+Table~\ref{tab:main} lists the results of the chain. Appendix~\ref{app:table} repeats it with the
+file of each proof and the source of each label.
+
+\begin{table}[p]
+\centering\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}p{0.46\textwidth}p{0.37\textwidth}cc@{}}
+\hline
+Result & Lean name & List & Label\\
+\hline
+Periodicity: $T^j(n+2^jm)=T^j(n)+3^qm$ (Thm.~\ref{thm:periodicity}) & \lean{shortIter_add_two_pow_mul} & 1 & \lab{P}\\
+Parity vectors $\leftrightarrow$ residues mod $2^j$ & \lean{forall_parity_eq_iff_mod_eq} & 1 & \lab{P}\\
+Coefficient stopping time conjecture & \lean{coefficientStoppingTime} & 1 & \lab{O}\\
+\quad it holds for $2\le n\le 10^5$ & \lean{coefficientStoppingTime_of_le} & 1 & \lab{K}\\
+\quad it holds for every $n>1$ at every $j<301{,}994$ & \lean{coefficientStoppingTime_of_length_lt_301994} & 4 & \lab{P}\\
+\quad it is C3: no paradoxical sequence starts at its least term & \lean{coefficientStoppingTime_iff_isParadoxical} & 1 & \lab{K}\\
+Remainder bounds (Thm.~\ref{thm:remainder}) & \lean{shortIter_remainder_bounds} & 1 & \lab{K}\\
+Start bound $n<3^j$ & \lean{isParadoxical_lt_three_pow} & 1 & \lab{N}\\
+Census: $n\le 10^4 \Rightarrow n\le 4614,\ j\le 92$ & \lean{isParadoxical_le_of_le} & 1 & \lab{K}\\
+Cycles give paradoxical sequences & \lean{isParadoxical_of_cycle} & 1 & \lab{K}\\
+No descent $\Rightarrow$ arbitrarily long ones (Thm.~\ref{thm:rt32}) & \lean{exists_isParadoxical_of_forall_le} & 1 & \lab{K}\\
+Bounded lengths $\Rightarrow$ conjecture (Thm.~\ref{thm:rt33}) & \lean{conjecture_of_isParadoxical_bounded} & 1 & \lab{O}\\
+Finitely many $\Rightarrow$ conjecture & \lean{conjecture_of_finite_isParadoxical} & 2 & \lab{O}\\
+Finite $\Leftrightarrow$ bounded lengths & \lean{finite_isParadoxical_iff} & 2 & \lab{N}\\
+Conjecture~6.1 $\Rightarrow$ conjecture & \lean{conjecture_of_isParadoxical_le_4614} & 1 & \lab{O}\\
+Logarithmic delay $\Rightarrow$ bounded lengths & \lean{isParadoxical_bounded_of_delay} & 3 & \lab{O}\\
+Lower bound hypothesis $\Rightarrow$ bounded lengths & \lean{isParadoxical_bounded_of_lowerBoundHypothesis} & 3 & \lab{O}\\
+Gap $\Rightarrow$ a term $\le j^{\mu+1}/(3c)$ (Thm.~\ref{thm:min}) & \lean{isParadoxical_min_le_of_logGap} & 2 & \lab{O}\\
+Gap bound with exponent 9 & \lean{logGap_nine} & 3 & \lab{P}\\
+A term $\le 4j^{10}/3$ & \lean{isParadoxical_min_le_poly} & 3 & \lab{N}\\
+One-run inequality $(x'+1)^5\le(x+1)^8$ (Lemma~\ref{lem:run}) & \lean{Bursts.run_growth} & -- & \lab{K}\\
+Growth over a window with $\le R$ runs (Thm.~\ref{thm:window}) & \lean{shortIter_growth_of_shortBursts_le} & 1 & \lab{N}\\
+Length bound from any term (Thm.~\ref{thm:runs-length}) & \lean{two_pow_le_of_shortBursts_le} & 1 & \lab{N}\\
+Length bound with $\le R$ runs (Thm.~\ref{thm:length-R}) & \lean{isParadoxical_length_of_shortBursts_le} & 3 & \lab{N}\\
+Finitely many with $\le R$ runs & \lean{finite_isParadoxical_of_shortBursts_le} & 3 & \lab{N}\\
+At most 3 runs: exactly the five of 8 steps (Thm.~\ref{thm:three-runs}) & \lean{isParadoxical_and_shortBursts_le_three_iff} & 3 & \lab{N}\\
+Steiner: the only circuit is $1\to2\to1$ & \lean{circuit_eq_one} & 3 & \lab{K}\\
+Near-cycles are paradoxical (Lemma~B.2) & \lean{isParadoxical_of_shortIter_eq_add_one} & 3 & \lab{K}\\
+Finite $\Leftrightarrow$ bounded number of runs (Thm.~\ref{thm:equiv}) & \lean{finite_isParadoxical_iff_shortBursts_bounded} & 3 & \lab{N}\\
+The Collatz conjecture & \lean{conjecture} & 1 & \lab{O}\\
+\hline
+\end{tabular}
+\caption{The main results of the chain. ``List'' is the list of statements (1 to 4) that
+contains the statement; ``--'' marks a library lemma that is on no list. All names are in the
+namespace \texttt{Collatz}. Appendix~\ref{app:table} gives every result mentioned, with its files.}
+\label{tab:main}
+\end{table}
+
+\subsection{How to read the Lean pointers}\label{sec:pointers}
+
+The repository that contains the Lean files and this text is
+\url{https://github.com/Morrigan-yd/Collatz}. The formal statements are kept apart from their
+proofs. They are in four files, the four \emph{lists}:
+\begin{center}\small
+\begin{tabular}{@{}clll@{}}
+\hline
+List & Statements in & Imports & Proofs in\\
+\hline
+1 & \file{Challenge.lean} & nothing & \file{Collatz/}\\
+2 & \file{Challenge/Analytic.lean} & list 1, Mathlib & \file{Collatz/}\\
+3 & \file{Challenge/Heavy.lean} & lists 1 and 2 & \file{Heavy/}\\
+4 & \file{Challenge/Range.lean} & list 1 & \file{Range/}\\
+\hline
+\end{tabular}
+\end{center}
+Every theorem in a list ends in \texttt{sorry}, Lean's placeholder for a missing proof: a list
+says what is claimed, not why. A separate library proves each claimed theorem with exactly the
+statement of the list, and a tool checks that match (Section~\ref{sec:verification}). List~1
+imports nothing, so it can be read on its own; list~2 needs real numbers and finite sets; list~3
+holds statements whose proofs need large vendored developments; list~4 those whose proofs rest
+on a verified range that takes hours to check.
+
+At each result of this text, a line beginning with \emph{Lean:} gives the name of the theorem
+(the list statements and library lemmas of this repository are in the namespace \lean{Collatz};
+vendored and outside declarations are named as their sources name them), the list and the file of its statement, the
+file of its proof and its label. To find a statement, search the list file for
+\texttt{theorem} followed by the name; its doc comment, the text between \texttt{/-{}-} and
+\texttt{-/} above it, gives its sources and the other formalizations known to us. A name with
+a prefix, such as \lean{Bursts.run_growth}, is a library lemma that is on no list; it is in the
+proof file named.
+
+Lean's arithmetic on natural numbers is not the arithmetic of the integers: $a - b$ is $0$ when
+$b > a$, and $a/b$ is the integer part (and $a/0 = 0$). The statements here avoid both, or use
+them where they are exact, and the text says so where it matters. A repository script checks
+every elaborated statement for these and similar silent defaults (Section~\ref{sec:verification}).
