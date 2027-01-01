@@ -69,7 +69,16 @@ theorem cycle_min_le {n k : ℕ} (hn : 0 < n) (hk : 0 < k) (hcyc : iter k n = n)
 /-- The gap hypothesis holds with exponent 48: whenever `K > 0` and `3 ^ K < 2 ^ L`, the gap
 `L * log 2 - K * log 3` is at least `2 ^ (-3583) / K ^ 48`. No hypothesis. The proof is the Padé
 estimate `measure_bound` of hamsade-google/collatz-mcycles-lean. With it,
-`cycle_min_le_of_logGap` gives `cycle_min_le_poly` below. -/
+`cycle_min_le_of_logGap` gives `cycle_min_le_poly` below. Sharper bounds are formalized
+elsewhere: exponent 14 in IgnatiusPang/collatz-lean4-verified
+(`CollatzAnalytic.linear_form_kappa14_tight_small`, better for every `K` by our reading) and
+exponent 58 with constant `2 ^ (-172)` in mmusson/collatz (`Collatz.gap_all59`, better for `K`
+below about `2 ^ 341`). EvanOman/collatz-lean (MIT) proves
+`log (4 / 3) / K ^ 9 ≤ |S * log 2 - K * log 3|` for all `S` and `K ≥ 1`
+(`Collatz.Theory.EffectiveLinearFormsAndPade.two_log_power_bound_nine`), which by our reading
+gives `LogGap (log (4 / 3)) 9`, better for every `K`; its workflow "Lean Build & Axiom Audit"
+passed on 23 December 2026 with this file unchanged since, and every run seen from 25 to 28
+December failed or was canceled. All three were read in source, not built or checked here. -/
 theorem logGap_pade : LogGap ((1 / 2) ^ 3583) 48 := by
   sorry
 
@@ -80,16 +89,31 @@ local minima.
 This is a theorem of Hercher (2023); the formal proof is from
 hamsade-google/collatz-mcycles-lean. The search itself (Bařina, 2025) is a computation outside
 any proof assistant, which is why it stands here as a hypothesis. The definition `IsMCycle` is
-not empty: the known cycle `1 → 2 → 1` of the shortcut map is a cycle with one local minimum. -/
+not empty: the known cycle `1 → 2 → 1` of the shortcut map is a cycle with one local minimum.
+
+Stronger results are formalized, counted in runs of odd terms, in circuits or in local minima.
+jtauber/collatz proves this statement given the search (`Cycles.mcycle_bound_91`), excludes
+cycles with 142 runs or fewer given it (`Five202.runs_ge_143_at_71`) and with 99 or fewer with
+no hypothesis (`Five202.runs_ge_100_at_38`, built outside any continuous integration);
+IgnatiusPang/collatz-lean4-verified excludes nontrivial cycles of at most 34 circuits with no
+hypothesis and of 95 or fewer given the search, and mmusson/collatz cycles with 17 runs or fewer
+with no hypothesis. EvanOman/collatz-lean excludes nontrivial cycles of at most 73 circuits with
+no hypothesis (`seventy_three_circuits_excluded`); given the search to `2 ^ 71`,
+LeeMarshall1113/collatz-m-cycles (Apache-2.0) proves at least 112 local minima
+(`Collatz.Gelfond.main_statement_111_barina_only`) and Polik9000/Collatz-conjecture at least 119
+(`Collatz.no_118_cycle_barina_only`), and Polik9000 at least 30 local minima with no hypothesis
+(`Cycles.MCyc.no_29_cycle`). None of these was built or checked here. -/
 theorem not_isMCycle_of_le_91 (hB : ∀ k : ℕ, 0 < k → k ≤ 2 ^ 71 → ReachesOne k) (m n : ℕ)
     (hm : m ≤ 91) (hn : 2 < n) : ¬ IsMCycle m n := by
   sorry
 
 /-- Every cycle of length `k` contains a number that is at most `2 ^ 3583 * k ^ 49 / 3`. There is
 no hypothesis. The bound is polynomial in the length, where the elementary bound is exponential
-(below `3 ^ k`); it is the smaller of the two for cycles of more than about 3400 steps. It
+(below `3 ^ k`); it is the smaller of the two for cycles of more than 2,610 steps. It
 excludes no cycle that other results do not already exclude. The proof rests on a lower bound for
-`L * log 2 - K * log 3` taken from hamsade-google/collatz-mcycles-lean (`logGap_pade` below). -/
+`L * log 2 - K * log 3` taken from hamsade-google/collatz-mcycles-lean (`logGap_pade` below).
+mmusson/collatz proves the bound `2 ^ 171 * ℓ ^ 59` (`Collatz.C_cycle_min_le_poly59`), which is
+smaller for `ℓ` below about `2 ^ 341`; read in source, not built or checked here. -/
 theorem cycle_min_le_poly {n k : Nat} (hn : 0 < n) (hk : 0 < k) (hcyc : iter k n = n) :
     ∃ j, 3 * iter j n ≤ 2 ^ 3583 * k ^ 49 := by
   sorry
@@ -127,8 +151,14 @@ bibliography (entries 48 and 158), not against the paper itself.
 Steiner's theorem has been formalized before with no hypothesis: in
 visvirial/collatz-conjecture-lean (`Collatz.no_circuit`, without Baker's theorem, from
 EvanOman/collatz-lean's irrationality measure), in IgnatiusPang/collatz-lean4-verified
-(`no_nontrivial_one_circuit_cycles`) and, as part of the exclusion of cycles with at most two runs
-of odd terms, in mmusson/collatz; none of them was built or checked here. R. Stephan's formalization
+(`no_nontrivial_one_circuit_cycles`), as part of the exclusion of cycles with at most two runs
+of odd terms, in mmusson/collatz, and as the case of one run of `Cycles.mcycle_bound_uncond` in
+jtauber/collatz (at least 31 runs); also in EvanOman/collatz-lean
+(`steiner_one_circuit_unconditional`), ericmerle3789/one-obstruction-three-faces-lean
+(CC BY 4.0, `Logs23.steiner_cycle_nh_thm`) and Polik9000/Collatz-conjecture
+(`Cycles.MCyc.steiner`). LeanPool's copy of visvirial's library has only bounded forms
+(`CollatzBig.Circuit.no_circuit`, fewer than 6,586,818,670 odd terms). None of them was built or
+checked here. R. Stephan's formalization
 of Rozier and Terracol (rwst/lean-code, `RT/LocalMaxima.lean`) takes it as an axiom
 (`no_nontrivial_circuit`). The proof here rests on the gap bound already in this repository (the
 Padé estimate behind `logGap_pade`, which leaves fewer than 4208 odd terms) and a kernel
@@ -153,7 +183,9 @@ for the case where it returns to its start, which is `circuit_eq_one` here. R. S
 formalization proves the lemma from the axiom `no_nontrivial_circuit`; this one, in this
 repository's definitions of paradoxical sequences, has no axiom and no hypothesis. The scope is
 the sequences with a single local maximum, a thin family: it says nothing about other
-paradoxical sequences. -/
+paradoxical sequences. Kino1994/collatz-terras-lean (Apache-2.0) proves the case that is not a
+cycle (`rt_lemmaA1`: the pattern `1 ^ q 0 ^ (j - q)` with `3 ^ q < 2 ^ j` gives
+`T ^ j (n) ≤ n`) and leaves out the circuit case; read in source, not built or checked here. -/
 theorem not_isParadoxical_of_circuit {n a b : ℕ}
     (hodd : ∀ i, i < a → shortIter i n % 2 = 1)
     (heven : ∀ i, a ≤ i → i < a + b → shortIter i n % 2 = 0) :

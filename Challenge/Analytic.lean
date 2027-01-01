@@ -76,7 +76,15 @@ What the hypothesis is. With `μ = 13.3` it is a theorem: Rhin (1987) proved
 `|u * log 2 + v * log 3| ≥ max |u| |v| ^ (-13.3)`, which gives `LogGap c 13.3` for an explicit
 `c`. That theorem is not proved in this repository, which is why it stands here as a
 hypothesis; it is proved in the third list, `Challenge/Heavy.lean`, with exponent 48
-(`logGap_pade`) and with a far larger one (`logGap_matveev`). As a bound on the length of a cycle
+(`logGap_pade`) and with a far larger one (`logGap_matveev`). The cycle inequality behind it is
+in mmusson/collatz in integer form (`Collatz.three_min_le_of_cycle`), with a gap bound of
+exponent 58 (`Collatz.gap_all59`) giving the bound `2 ^ 171 * ℓ ^ 59`
+(`Collatz.C_cycle_min_le_poly59`), and IgnatiusPang/collatz-lean4-verified proves a gap bound
+of exponent 14 (`CollatzAnalytic.linear_form_kappa14_tight_small`). EvanOman/collatz-lean (MIT)
+proves `log (4 / 3) / K ^ 9 ≤ |S * log 2 - K * log 3|` for all `S` and `K ≥ 1`
+(`Collatz.Theory.EffectiveLinearFormsAndPade.two_log_power_bound_nine`), which by our reading
+gives `LogGap (log (4 / 3)) 9`. All three were read in source, not built or checked here. As a
+bound on the length of a cycle
 the conclusion says less than `cycle_length_ge`, so this theorem is a link and not a new bound:
 it turns any better lower bound on the gap into a better bound on cycles. A proof that
 `log 3 / log 2` has irrationality exponent 2 would give the hypothesis for every `μ > 1`, with a
@@ -97,7 +105,9 @@ is at most `q / (3 * h)`, where `h` is the harmonic mean of its odd terms. They 
 inequality with Rhin's estimate of the gap only in the heuristic part of their paper, and they
 do not state this bound. It says that a paradoxical sequence cannot stay among large numbers:
 only numbers that are small against the length can get the help they need from the `+ 1` of the
-odd steps. -/
+odd steps. R. Stephan's rwst/lean-code proves the instance for Rhin's exponent, for the least
+odd term, with Rhin's bound as a cited axiom (`Paradoxical.least_odd_poly_bound`: at most
+`j ^ 14.3 / 3`); read in source, not built or checked here. -/
 theorem isParadoxical_min_le_of_logGap {c μ : ℝ} (hc : 0 < c) (hμ : 0 ≤ μ) (h : LogGap c μ)
     {n j : ℕ} (hp : IsParadoxical n j) :
     ∃ i, i < j ∧ (shortIter i n : ℝ) ≤ (j : ℝ) ^ (μ + 1) / (3 * c) := by
@@ -153,7 +163,10 @@ exactly when their lengths are bounded. One direction holds because a finite set
 largest second coordinate, the other because a paradoxical sequence of at most `B` steps starts
 below `3 ^ B` (`isParadoxical_lt_three_pow`). So the hypothesis of
 `conjecture_of_isParadoxical_bounded` in `Challenge.lean` says the same as the hypothesis of the
-corollary of Rozier and Terracol that it comes from. Whether either side holds is open. -/
+corollary of Rozier and Terracol that it comes from. Whether either side holds is open. It is
+also formalized as `bounded_paradoxical_horizon_iff_finite_paradoxicalTrajectories`
+(tomato414941/truth-mines, MIT, a module merged on 12 December 2026 at commit 37a1288 and no
+longer in its current tree; read in source, not built or checked here). -/
 theorem finite_isParadoxical_iff :
     {p : ℕ × ℕ | IsParadoxical p.1 p.2}.Finite ↔ ∃ B, ∀ n j, IsParadoxical n j → j ≤ B := by
   sorry
@@ -165,9 +178,11 @@ positive number reaches 1. This is Corollary 3.3 of Rozier and Terracol (2026) a
 where sequences that differ in their first term or in their length count as different, as they
 do here. It is `conjecture_of_isParadoxical_bounded` combined with `finite_isParadoxical_iff`.
 It has been formalized before in this form, for other definitions of paradoxical sequences, in
-visvirial/collatz-conjecture-lean (`Collatz.RozierTerracol.conjecture_of_finite_paradoxical`)
-and in R. Stephan's rwst/lean-code (`RT.CRoz_cor_33`); both were read in source, not built or
-checked here.
+visvirial/collatz-conjecture-lean (`Collatz.RozierTerracol.conjecture_of_finite_paradoxical`),
+in R. Stephan's rwst/lean-code (`RT.CRoz_cor_33`) and as
+`collatzConjecture_of_finite_paradoxicalTrajectories` in tomato414941/truth-mines (MIT, a module
+merged on 12 December 2026 at commit 37a1288 and no longer in its current tree); all three were
+read in source, not built or checked here.
 
 The hypothesis is open. Rozier and Terracol conjecture that no paradoxical sequence starts above
 4614 (their Conjecture 6.1), which together with `isParadoxical_le_of_le` would give it; they
@@ -276,8 +291,11 @@ It is far from the conjecture, which needs every number above 1 to fall below it
 0 here, and such a set can still be infinite. The formal proof is N. Metchev's in rwst/lean-code,
 on R. Stephan's parity vectors and on density lemmas of I. A. Shaik, vendored in `Terras/`. The
 theorem has also been formalized in visvirial/collatz-conjecture-lean (`Collatz.almost_all_descend`,
-with an explicit tail, `Collatz.density_tail_le`) and in jtauber/collatz (`Terras.terras`); neither
-was built or checked here. -/
+with an explicit tail, `Collatz.density_tail_le`), in jtauber/collatz (`Terras.terras`), in
+lechmazur/terras_density_one (`TerrasDensity.finiteStoppingTime_natDensity_one`, July 2026, no
+license), in marsgwar/collatz (`Collatz.Terras.terras_density_theorem`, MIT) and in
+Polik9000/Collatz-conjecture (`Cycles.TerrasDensity.terras`); none of them was built or checked
+here. -/
 theorem hasDensityOne_exists_shortIter_lt : HasDensityOne {n : ℕ | ∃ j, shortIter j n < n} := by
   sorry
 

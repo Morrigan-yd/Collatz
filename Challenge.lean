@@ -141,7 +141,14 @@ def LowerBoundHypothesis : Prop :=
 
 /-- Every positive number up to `10 ^ 5` reaches 1. The proof is a computation checked inside
 Lean's kernel. (Computer searches outside any proof assistant have gone much further, to
-`2 ^ 71` (Bařina, 2025); this statement is the part that is machine-checked here.) -/
+`2 ^ 71` (Bařina, 2025).) This small range is not the largest that is machine-checked: the
+fourth list proves every positive number below 7,281,311,744 reaches 1 (`reachesOne_of_lt` in
+`Challenge/Range.lean`), and, read in source but not built or checked here, other Lean
+developments check ranges below 293,601,280 in mmusson/collatz, up to `2 ^ 28` in
+IgnatiusPang/collatz-lean4-verified, up to `2 ^ 33` for the shortcut map in
+Polik9000/Collatz-conjecture, below `2 ^ 38` for the shortcut map in jtauber/collatz and below
+`2 ^ 40` in visvirial/collatz-conjecture-lean. The bound of `cycle_length_ge` below is derived
+from this small range. -/
 theorem reachesOne_of_le (n : Nat) (hn : 0 < n) (hle : n ≤ 100000) : ReachesOne n := by
   sorry
 
@@ -167,7 +174,13 @@ theorem iter_two_pow_mul_sub_one (k m : Nat) (hm : 0 < m) :
 that avoids `1, 2, 4` stays above `10 ^ 5`, so with `K` odd steps and `L` halvings it needs
 `3 ^ K < 2 ^ L` and `2 ^ L * 100001 ^ K ≤ 300004 ^ K`, and the first exponents that allow both
 are `K = 971` and `L = 1539`. (Eliahou, 1993, obtains far larger bounds from far larger computer
-searches that are not machine-checked.) -/
+searches that are not machine-checked.) Larger bounds are machine-checked too: 492,531 steps in
+the fourth list (`cycle_length_ge_492531` in `Challenge/Range.lean`), and, read in source but not
+built or checked here, 122,703 in mmusson/collatz and in jtauber/collatz (there as 75,235 steps
+of the shortcut map, 47,468 of them odd) and 27,869,189, Eliahou's bound, in
+visvirial/collatz-conjecture-lean (compiled outside its continuous integration);
+IgnatiusPang/collatz-lean4-verified has the same 2510 from the same range. So 2510 is what the
+small range of `reachesOne_of_le` gives, not the best bound that is machine-checked. -/
 theorem cycle_length_ge (n k : Nat) (hn : 4 < n) (hk : 0 < k) (hcyc : iter k n = n) :
     2510 ≤ k := by
   sorry
@@ -193,7 +206,9 @@ theorem shortIter_eq_iter (j n : Nat) : shortIter j n = iter (j + shortOdd j n) 
 number of odd terms among the first `j` from `n`. (Terras, 1976, in the proof of his Theorem 1.2.
 The decomposition `T ^ j (n) = 3 ^ q / 2 ^ j * n + E`, with a remainder `E` that depends only on
 the parities, is his Theorem 1.1 and equation (2) of Rozier and Terracol, 2026. The proof is
-smangano/numlogic's `iterate_add_pow_mul`.) -/
+smangano/numlogic's `iterate_add_pow_mul`.) Another formal proof, with the statement of
+`shortOdd_add_two_pow_mul` below, is in Kino1994/collatz-terras-lean (Apache-2.0,
+`iterate_T_add`); read in source, not built or checked here. -/
 theorem shortIter_add_two_pow_mul (n m j : Nat) :
     shortIter j (n + 2 ^ j * m) = shortIter j n + 3 ^ shortOdd j n * m := by
   sorry
@@ -208,7 +223,11 @@ theorem shortOdd_add_two_pow_mul (n m j : Nat) :
 /-- **Terras's periodicity theorem.** Two numbers have the same first `j` parities, those of
 `n, shortStep n, …` up to the term before `shortIter j n`, exactly when they agree modulo
 `2 ^ j`. (Terras, 1976, Theorem 1.2, and Everett, 1977; Theorem 2.1 of Rozier, 2017, which states it
-for positive numbers; here 0 is included.) -/
+for positive numbers; here 0 is included.) Other formal proofs are in
+visvirial/collatz-conjecture-lean (`Collatz.parity_inj`, for residues below `2 ^ j`),
+Kino1994/collatz-terras-lean (`terras_modEq`), msharpe248/collatz (`parity_of_modEq`,
+`modEq_of_parity`) and marsgwar/collatz (`parityVec_periodic`, one direction); read in source,
+not built or checked here. -/
 theorem forall_parity_eq_iff_mod_eq (j n m : Nat) :
     (∀ i, i < j → shortIter i n % 2 = shortIter i m % 2) ↔ n % 2 ^ j = m % 2 ^ j := by
   sorry
@@ -217,7 +236,11 @@ theorem forall_parity_eq_iff_mod_eq (j n m : Nat) :
 the theorem below, the numbers below `2 ^ j` and the `2 ^ j` patterns correspond one to one.
 (Terras, 1976, Corollary 1.3; Rozier and Terracol, 2026, Section 2, where it is "every parity
 vector of length `j` occurs for exactly one positive integer `n ≤ 2 ^ j`"; they use
-`1, …, 2 ^ j` where this statement uses `0, …, 2 ^ j - 1`, the same residues.) -/
+`1, …, 2 ^ j` where this statement uses `0, …, 2 ^ j - 1`, the same residues.) Other formal
+proofs are in visvirial/collatz-conjecture-lean (`Collatz.parity_bijective`),
+Kino1994/collatz-terras-lean (`terras_bijective`), msharpe248/collatz
+(`parity_pattern_realized`) and marsgwar/collatz (`parityVec_bijective`); read in source, not
+built or checked here. -/
 theorem exists_lt_two_pow_forall_parity (j : Nat) (p : Nat → Nat) :
     ∃ n, n < 2 ^ j ∧ ∀ i, i < j → shortIter i n % 2 = p i % 2 := by
   sorry
@@ -251,7 +274,10 @@ theorem isParadoxical_of_cycle (n p t : Nat) (hn : 2 < n) (hp : 0 < p) (ht : 0 <
 length: for every `L` there is one with at least `L` steps, starting at a number of the form
 `2 ^ k * n`. (Rozier and Terracol, 2026, Theorem 3.2. No such number is known, and if the
 conjecture holds there is none; the theorem is the step from "some number never comes down" to
-"there are infinitely many paradoxical sequences".) -/
+"there are infinitely many paradoxical sequences".) It is also formalized as
+`infinite_paradoxicalTrajectories_of_infiniteStoppingTime` (tomato414941/truth-mines, MIT, a
+module merged on 12 December 2026 at commit 37a1288 and no longer in its current tree; read in
+source, not built or checked here). -/
 theorem exists_isParadoxical_of_forall_le (n L : Nat) (hn : 1 < n)
     (h : ∀ j, n ≤ shortIter j n) : ∃ k j, L ≤ j ∧ IsParadoxical (2 ^ k * n) j := by
   sorry
@@ -264,7 +290,9 @@ particular this is so if there are only finitely many paradoxical sequences, whi
 The hypothesis is open. It is not known to follow from the conjecture either. The formal proof
 uses R. Stephan's formalization of the approximation lemma behind the result (rwst/lean-code,
 which also has this corollary in its own terms): powers of 3 come arbitrarily close to powers of
-2 from below, in ratio. -/
+2 from below, in ratio. It is also formalized as `collatzConjecture_of_bounded_paradoxical_length`
+(tomato414941/truth-mines, MIT, a module merged on 12 December 2026 at commit 37a1288 and no
+longer in its current tree; read in source, not built or checked here). -/
 theorem conjecture_of_isParadoxical_bounded
     (h : ∃ B, ∀ n j, IsParadoxical n j → j ≤ B) : ∀ n, 0 < n → ReachesOne n := by
   sorry
@@ -275,7 +303,7 @@ bounds are attained: the sequence of 73 steps from 4614 is paradoxical, and so i
 92 steps from 3567. (Rozier and Terracol list all 593 paradoxical sequences in this range and
 prove that no other starts below `2.8 * 10 ^ 19`; that proof uses their own search up to
 `10 ^ 9` and published tables of record trajectories, which are computations outside any proof
-assistant.) -/
+assistant.) The starting numbers of the 593 sequences are OEIS A393502 (R. Stephan, 2026). -/
 theorem isParadoxical_le_of_le (n j : Nat) (hn : n ≤ 10000) (h : IsParadoxical n j) :
     n ≤ 4614 ∧ j ≤ 92 := by
   sorry
@@ -283,7 +311,9 @@ theorem isParadoxical_le_of_le (n j : Nat) (hn : n ≤ 10000) (h : IsParadoxical
 /-- **Conditional on a conjecture of Rozier and Terracol.** If no paradoxical sequence starts
 above 4614, then every positive number reaches 1. The hypothesis is their Conjecture 6.1. It is
 open; by this theorem it implies the Collatz conjecture, and it is not known to follow from it.
-This is the corollary above with the census above supplying the bound on the lengths. -/
+This is the corollary above with the census above supplying the bound on the lengths. Its
+hypothesis is stated without proof in a pull request to google-deepmind/formal-conjectures
+(#9163, open when we looked). -/
 theorem conjecture_of_isParadoxical_le_4614 (h : ∀ n j, IsParadoxical n j → n ≤ 4614) :
     ∀ n, 0 < n → ReachesOne n := by
   sorry
@@ -299,8 +329,10 @@ are equalities. Their theorem also says for which parity patterns the bounds are
 part is not stated here. The theorem has been formalized before, for other definitions: with
 the cases of equality in R. Stephan's rwst/lean-code (`RT.E_bounds`, `RT.E_upper_bound_iff`,
 `RT.E_lower_bound_iff`), and in whole numbers in visvirial/collatz-conjecture-lean
-(`Collatz.RozierTerracol.lower_bound`, `upper_bound`); both were read in source, not built or
-checked here. -/
+(`Collatz.RozierTerracol.lower_bound`, `upper_bound`). Both bounds are also in mmusson/collatz
+for the remainder multiplied by `2 ^ j` (`Collatz.rho_bound`, and `Collatz.rhoW_lower` for the
+parity word), and in Kino1994/collatz-terras-lean (Apache-2.0), in ℝ (`rt_thm24`). All of these
+were read in source, not built or checked here. -/
 theorem shortIter_remainder_bounds (n j : Nat) :
     3 ^ shortOdd j n * n + 3 ^ shortOdd j n ≤ 2 ^ j * shortIter j n + 2 ^ shortOdd j n ∧
     2 ^ shortOdd j n * (2 ^ j * shortIter j n + 2 ^ j) ≤
@@ -313,13 +345,24 @@ the hypothesis of `conjecture_of_isParadoxical_bounded` says the same as "there 
 many paradoxical sequences". The bound is crude but elementary (they bound the harmonic mean of
 the odd terms instead): by their Theorem 2.4 the `+ 1` of the odd steps adds at most
 `(3 ^ q - 2 ^ q) / 2 ^ q` to the result of `j` steps with `q` odd ones, and a paradoxical
-sequence needs it to add at least `n * (2 ^ j - 3 ^ q) / 2 ^ j`. -/
+sequence needs it to add at least `n * (2 ^ j - 3 ^ q) / 2 ^ j`. Its contrapositive follows from
+`CC.descent_of_pow_three_num_odd_steps_lt` of rwst/lean-code (if `3 ^ q < 2 ^ j` and
+`3 ^ j ≤ n` then `T^j(n) < n`), vendored in this repository's `Terras/`;
+visvirial/collatz-conjecture-lean's `Collatz.imp_stopsBy` says the same for `j ≤ k` steps when
+`3 ^ k ≤ n` (read in source, not built or checked here). The bound itself is also formalized in
+tomato414941/truth-mines (MIT, a module merged on 12 December 2026 at commit 37a1288 and no
+longer in its current tree), which proves `(2 ^ j - 3 ^ q) * n ≤ 2 ^ (j - q) * (3 ^ q - 2 ^ q)`
+and `n ≤ 3 ^ j` (`paradoxical_start_upper_bound`, `paradoxical_start_le_pow_three`; read in
+source, not built or checked here). -/
 theorem isParadoxical_lt_three_pow (n j : Nat) (h : IsParadoxical n j) : n < 3 ^ j := by
   sorry
 
 /-- The coefficient stopping time conjecture holds exactly when every paradoxical sequence falls
 below its first term before it ends: the first term is never the least term. This is the
-equivalence of the formulations C1 and C3 of Rozier and Terracol (2026, Section 1). -/
+equivalence of the formulations C1 and C3 of Rozier and Terracol (2026, Section 1). A close
+variant for first crossings only is `Cycles.CoeffExc.terras_iff` of Polik9000/Collatz-conjecture
+(December 2026): the conjecture holds exactly when no `n ≥ 2` is at or above `n` at its
+coefficient stopping time; read in source, not built or checked here. -/
 theorem coefficientStoppingTime_iff_isParadoxical :
     CoefficientStoppingTimeConjecture ↔
       ∀ n j, IsParadoxical n j → ∃ i, i < j ∧ shortIter i n < n := by
@@ -329,7 +372,13 @@ theorem coefficientStoppingTime_iff_isParadoxical :
 positive numbers. The least number of another cycle would be odd and above 2; its shortcut
 trajectory would return to it with a coefficient below 1 and never fall below it. (Terras, 1976,
 p. 252, and Lagarias, 1985, Section 2, with a proof along these lines; also Rozier and Terracol,
-2026, Section 1. Both conjectures are open; this is the implication only.) -/
+2026, Section 1. Both conjectures are open; this is the implication only.) This implication has
+been formalized before: by O. J. Said Duran, graded by the number of runs
+(`OcelotasCiclos.ciclo_exige`, October 2026, no license), by R. H. G. van Tol and M. Winkler
+(`AcceleratedCollatz.no_cycle_of_widthIdentity`, druud/Collatz-but-stop-at-the-drop, MIT,
+October 2026) and in Polik9000/Collatz-conjecture
+(`Cycles.CoeffStopCycles.no_cycle_of_terrasForm_all`, December 2026); read in source, not built
+or checked here. -/
 theorem noNontrivialCycle_of_coefficientStoppingTime (h : CoefficientStoppingTimeConjecture) :
     NoNontrivialCycle := by
   sorry
@@ -366,9 +415,12 @@ visvirial/collatz-conjecture-lean proves in Lean, by kernel computation, that ev
 falls below itself by step `j` whenever `3 ^ q < 2 ^ j` with `j < 17087915`
 (`CollatzBig.Big40.stops_at_coeff_stop`; the form with `j < 301994`,
 `CollatzBig.Ext.stops_at_coeff_stop`, is also in LeanPool). Either contains this statement, as
-the coefficient of every number in this range drops below 1 within 135 steps. R. Stephan's
-rwst/lean-code derives Corollary 5.4 itself, with the computations it rests on as cited axioms
-(`RT.cst_below`). Both were read in source, not built or checked here.) -/
+the coefficient of every number in this range drops below 1 within 135 steps. Larger ranges of
+this statement are kernel-checked too: 2 to 4,912,740 in O. J. Said Duran's repository
+(`OcelotasResiduosFinito.existe_descenso_finito`) and 2 to 583,014 in
+Polik9000/Collatz-conjecture (`Cycles.CoeffStop.small_all`). R. Stephan's rwst/lean-code derives
+Corollary 5.4 itself, with the computations it rests on as cited axioms (`RT.cst_below`). All of
+these were read in source, not built or checked here.) -/
 theorem coefficientStoppingTime_of_le (n j : Nat) (hn : 1 < n) (hle : n ≤ 100000)
     (h : 3 ^ shortOdd j n < 2 ^ j) : ∃ i, i ≤ j ∧ shortIter i n < n := by
   sorry
@@ -389,7 +441,13 @@ positive number avoids them at all; the class 3 is avoided by trajectories that 
 `5, 16, 8, 4, 2, 1, …`. Their proof is automated (termination proofs for string rewriting
 systems by matrix interpretations, found with a SAT solver), and they note that it is not
 difficult by hand; the one here is by hand, from which classes can follow which. The hypothesis
-`r < 4` is needed: for `r ≥ 4` the hypothesis `h` holds for every `n`. -/
+`r < 4` is needed: for `r ≥ 4` the hypothesis `h` holds for every `n`. For the class 1 it is
+contained in H. Nashida's `Collatz.yah_univ2_412a` (harappa/collatz-matrix-interpretation-barriers,
+Apache-2.0; see `reachesOne_of_forall_iter_mod_eight_ne_one_five`; read in source, not built or
+checked here). On paper, K. Monks, K. G. Monks, K. M. Monks and M. Monks (2013, Tables 1 and
+2) have the classes 1 and 2 for divergent trajectories and nontrivial cycles, and the class 3
+for divergent trajectories. We found no earlier formal statement for the classes 0, 2 and 3 in
+the sources we searched. -/
 theorem reachesOne_of_forall_iter_mod_four_ne (n r : Nat) (hn : 0 < n) (hr : r < 4)
     (h : ∀ k, iter k n % 4 ≠ r) : ReachesOne n := by
   sorry
@@ -400,7 +458,9 @@ a trajectory that never reaches 1 cannot avoid any of these classes. For 2 and 4
 no trajectory of a positive number avoids them at all, since `1, 4, 2` repeats; 3 and 6 are
 avoided by trajectories that reach 1, such as that of 5. Their proof is automated; they note that
 it is not difficult by hand. For the classes 0, 1, 5 and 7 the question is open (part "Open";
-the class 0 is not listed there because it follows from the class 5). -/
+the class 0 is not listed there because it follows from the class 5). On paper, Monks et al.
+(2013, Table 2) show that every divergent shortcut trajectory visits 3 and 6 modulo 8. We found
+no earlier formal statement of this theorem in the sources we searched. -/
 theorem reachesOne_of_forall_iter_mod_eight_ne (n r : Nat) (hn : 0 < n)
     (hr : r = 2 ∨ r = 3 ∨ r = 4 ∨ r = 6) (h : ∀ k, iter k n % 8 ≠ r) : ReachesOne n := by
   sorry
@@ -410,7 +470,12 @@ The two classes together are the class 1 modulo 4, so this is Theorem 4.9 of Yol
 Heule (2023) for that class, and a case of `reachesOne_of_forall_iter_mod_four_ne`; they also
 list it, with the pair 1 and 7, in the text before their Conjecture 4.14, as proved by hand and
 automatically. A trajectory that reaches 1 visits 1, so the statement says that no trajectory of
-a positive number avoids both classes. -/
+a positive number avoids both classes. It has been formalized before in a stronger form:
+H. Nashida's harappa/collatz-matrix-interpretation-barriers (Apache-2.0, 2026) proves that the
+shortcut trajectory of an `n ≥ 1` that never reaches 1 visits 5 modulo 8 or 9 modulo 16
+(`Collatz.yah_univ2_412a`), which contains this statement; read in source, not built or checked
+here. On paper it is in Monks et al. (2013, Table 1), through a computed bound on cycle
+lengths. -/
 theorem reachesOne_of_forall_iter_mod_eight_ne_one_five (n : Nat) (hn : 0 < n)
     (h : ∀ k, iter k n % 8 ≠ 1 ∧ iter k n % 8 ≠ 5) : ReachesOne n := by
   sorry
@@ -421,7 +486,11 @@ hand and automatically, without giving the proof. A trajectory that reaches 1 vi
 statement says that no trajectory of a positive number avoids both classes. The proof here: an
 odd term above 1 of such a trajectory is `≡ 3` or `≡ 5 (mod 8)`; one `≡ 5` is below itself three
 steps later, one `≡ 3 (mod 16)` six steps later, and one `≡ 11 (mod 16)` would be followed two
-steps later by a term `≡ 1 (mod 8)`. -/
+steps later by a term `≡ 1 (mod 8)`. It has been formalized before in a stronger form:
+Nashida's `Collatz.yah_univ2_411a` (same repository as for the theorem above): the shortcut
+trajectory of an `n ≥ 1` that never reaches 1 visits 1 modulo 8 or 15 modulo 64; read in
+source, not built or checked here. For divergent trajectories it is on paper in Monks et al.
+(2013, Table 2). -/
 theorem reachesOne_of_forall_iter_mod_eight_ne_one_seven (n : Nat) (hn : 0 < n)
     (h : ∀ k, iter k n % 8 ≠ 1 ∧ iter k n % 8 ≠ 7) : ReachesOne n := by
   sorry
@@ -430,15 +499,22 @@ theorem reachesOne_of_forall_iter_mod_eight_ne_one_seven (n : Nat) (hn : 0 < n)
 every positive `n` whose first `j` shortcut terms have `q` odd ones satisfies
 `n ≥ j ^ (-C) * 2 ^ ((1 - H (q / j)) * j)`, with `H` the binary entropy function, except for
 `n = j = 1` (`LowerBoundHypothesis`). Then every positive number reaches 1. This is Lemma 3.1 of
-O. Rozier (2017); the hypothesis is his Hypothesis 2.3.
+O. Rozier (2017); the hypothesis is his Hypothesis 2.3. A weaker hypothesis suffices, and this
+has been formalized before: O. J. Said Duran (2026, Lean, in a public repository with no license)
+proves that the bound at four fixed proportions of odd terms, 228 out of every 366, 351, 329 or
+294, already implies the conjecture (`CuatroNiveles.desde_lbh`; read in source, not built or
+checked here).
 
 The hypothesis is open. It is much stronger than the conjecture: it bounds how small a number can
 be for its parity pattern, and so, by Rozier's Theorem 4.1, the number of steps a trajectory
 takes to reach 1, by `41.68 * log n + O(log log n)`, which the conjecture alone does not give. So
 we know of no way to derive it from the conjecture. His computations up to `10 ^ 9` need
-`C ≥ 0.98` (at `n = 319804831`, `j = 91`), and it fails for `C = 0` (at `n = 3`, `j = 2`). The
-proof uses it only where `n` is the least term of a trajectory that never reaches 1, so `n ≥ 3`:
-there more than 57 % of the terms are odd, and the bound grows without limit as `j` does. -/
+`C ≥ 0.98` (at `n = 319804831`, `j = 91`); the family with exactly one even term needs
+`C > 1.19` (O. J. Said Duran, 2026: `n = 2 ^ 500108 * A - 1` with `j = 643921`; see
+`entropyBound_one_or_isMuHit` in `Challenge/Analytic.lean`); and it fails for `C = 0` (at
+`n = 3`, `j = 2`). The proof uses it only where `n` is the least term of a trajectory that never
+reaches 1, so `n ≥ 3`: there more than 57 % of the terms are odd, and the bound grows without
+limit as `j` does. -/
 theorem conjecture_of_lowerBoundHypothesis (h : LowerBoundHypothesis) :
     ∀ n, 0 < n → ReachesOne n := by
   sorry
@@ -446,7 +522,9 @@ theorem conjecture_of_lowerBoundHypothesis (h : LowerBoundHypothesis) :
 /-- Rozier (2017), Lemma 2.4, the lower bound: if `q` of the first `j` shortcut terms of a
 positive number `n` are odd, then `2 ^ j ≤ 4 ^ q * n`. For `2 * q ≤ j` this says
 `n ≥ 2 ^ (j - 2 * q)`; for larger `q` it says nothing. The reason: an odd step at most doubles,
-an even step halves, and the term after the `j` steps is at least 1. -/
+an even step halves, and the term after the `j` steps is at least 1. mmusson/collatz proves the
+stronger `2 ^ j * T^j(n) ≤ 4 ^ q * n` (`Collatz.two_pow_mul_T_iter_le`), from which this follows
+since `T^j(n) ≥ 1`; read in source, not built or checked here. -/
 theorem two_pow_le_four_pow_shortOdd_mul (n j : Nat) (hn : 0 < n) :
     2 ^ j ≤ 4 ^ shortOdd j n * n := by
   sorry
@@ -479,7 +557,11 @@ Such an `n` is positive, since 0 is a fixed point, so no hypothesis `n > 0` is n
 
 The terms must be different: from `n = 4` the six steps `4, 2, 1, 2, 1, 2, 1` would violate the
 bound. It is strong only far below the line `3 ^ q = 2 ^ j`; near it, where the patterns that
-matter for the conjecture are, it says little more than `n ≥ j ^ (-1/6)`. -/
+matter for the conjecture are, it says little more than `n ≥ j ^ (-1/6)`. B. Nikzad, K. Frinkle
+and F. Bagherzadeh (2026, preprint hexagonmath.org 2611.00033, not formalized) bound the product
+of `1 + 1 / (3 * m)` over the odd terms `m` of a stretch whose terms before the last are distinct
+and above 1 by `4 / 3` (their Theorem 2.22, whose proof uses a published record of delays below
+`2.8 * 10 ^ 19`); by our reading that gives `n > (3 / 4) * 2 ^ j / 3 ^ q` for such stretches. -/
 theorem two_pow_le_of_distinct (n j : Nat) (hj : 0 < j)
     (hd : ∀ a b, a < b → b ≤ j → shortIter a n ≠ shortIter b n) :
     2 ^ (6 * j) ≤ j * 3 ^ (6 * shortOdd j n) * n ^ 6 := by
@@ -502,7 +584,10 @@ theorem entropy_le_of_distinct (n j : Nat) (hj : 0 < j)
 /-- If the first `j` shortcut terms of `n` are all odd, then `n ≥ 2 ^ j - 1`: each odd step sends
 `n + 1` to `3 * (n + 1) / 2`, so `2 ^ j` divides `n + 1`. The bound is attained: Rozier (2017,
 Section 2.2) notes that `2 ^ j - 1` is the only such number up to `2 ^ j` (that part is not stated
-here). -/
+here). The divisibility is `Paradoxical.two_pow_dvd_succ_of_odd_run` of rwst/lean-code (with
+`p = 0`), and visvirial/collatz-conjecture-lean has the identity
+`2 ^ j * (T^j(n) + 1) = 3 ^ j * (n + 1)` along a run of odd terms (`Collatz.odd_run`); read in
+source, not built or checked here. -/
 theorem two_pow_le_add_one_of_shortOdd_eq (n j : Nat) (h : shortOdd j n = j) :
     2 ^ j ≤ n + 1 := by
   sorry
@@ -572,7 +657,10 @@ computation checked inside Lean's kernel: the trajectory of every number in the 
 until it first falls below its start, every term on the way is compared with the bound, and the
 rest of the trajectory starts from a smaller number. (Tables of record trajectories computed
 outside any proof assistant, which Rozier and Terracol use in their Section 5, go far beyond
-`10 ^ 5`; this statement is the part that is machine-checked here.) -/
+`10 ^ 5`; this statement is the part that is machine-checked here.) The bound agrees with
+T. Oliveira e Silva's table of maximum excursions of the shortcut map (77,671 reaches
+785,412,368; the next record holder is 113,383). We found no earlier machine-checked statement
+of it in the sources we searched. -/
 theorem shortIter_le_of_le (n k : Nat) (hn : n ≤ 100000) : shortIter k n ≤ 785412368 := by
   sorry
 
@@ -580,7 +668,8 @@ theorem shortIter_le_of_le (n k : Nat) (hn : n ≤ 100000) : shortIter k n ≤ 7
 attained: the trajectory of 77671 reaches it after 71 steps. It is twice the bound of the
 shortcut map above, because a term of this trajectory that is not a term of the shortcut
 trajectory is `3 * x + 1` for an odd shortcut term `x`, and half of it is the next shortcut
-term. -/
+term. The bound agrees with OEIS A006884 and A006885, computations outside any proof assistant.
+We found no earlier machine-checked statement of it in the sources we searched. -/
 theorem iter_le_of_le (n k : Nat) (hn : n ≤ 100000) : iter k n ≤ 1570824736 := by
   sorry
 

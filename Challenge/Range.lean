@@ -65,9 +65,12 @@ about 1.2 to 1.5 hours with Lean's kernel and, in one measured run, in 5.2 hours
 bundled checker (`--paranoid`), so it is checked on demand and not with every change.
 
 It is not the largest range checked in a proof assistant: other Lean developments state
-kernel-checked ranges of similar or larger size, visvirial's own repository up to `2 ^ 40` and
-jtauber/collatz up to `2 ^ 38` for the shortcut map; neither was built or checked here. Computer
-searches outside proof assistants have reached `2 ^ 71` (Bařina, 2025). -/
+kernel-checked ranges of similar or larger size, visvirial's own repository below `2 ^ 40` and
+jtauber/collatz below `2 ^ 38` for the shortcut map; neither was built or checked here.
+Polik9000/Collatz-conjecture proves every positive number up to `2 ^ 33` reaches 1 under the
+shortcut map, by a kernel computation (`Cycles.MinBound33.hX33`; read in source, not built or
+checked here). Computer searches outside proof assistants have reached `2 ^ 71` (Bařina,
+2025). -/
 theorem reachesOne_of_lt (n : Nat) (hn : 0 < n) (hlt : n < 7281311744) : ReachesOne n := by
   sorry
 
@@ -88,6 +91,13 @@ check (32 files, `Certificate.cycleReplay`). The library files carry Vis Virial'
 generated certificate that of the Lean Pool contributors. The port renamed the namespace `Collatz`
 to `LeanPool.Collatz`, narrowed the imports and left out the declarations that the proof does
 not use; it changed no statement and no proof step (`Sieve/PORTING.txt`, section "Second port").
+
+The same bound is also proved with no hypothesis in Polik9000/Collatz-conjecture
+(`Cycles.CycleLengthC.no_short_C_cycle`, and 301,994 shortcut steps in
+`Cycles.CycleLength.cycle_length`) and in EvanOman/collatz-lean
+(`unconditional_frozen_cycle_length_ge_492531`), and jtauber/collatz proves it from its range
+below `2 ^ 38` (`Cycles.cycle_bound_uncond_38`, as 301,994 shortcut steps of which 190,537 are
+odd, outside its default build); read in source, not built or checked here.
 
 visvirial's repository also states 27,869,189 steps (17,087,915 steps of the shortcut map) from
 its range up to `2 ^ 40`, which is compiled outside its continuous integration
@@ -128,7 +138,12 @@ range up to `2 ^ 40`, which is compiled outside its continuous integration
 Theorem 5.3) prove that no paradoxical sequence has from 93 to 301,993 steps, the same limit as
 here, and (Corollary 5.4) the conjecture for every `n` from 2 to `2.8 * 10 ^ 19`, from their own
 search and published tables of record trajectories. Those are computations outside any proof
-assistant; this statement is the part that is machine-checked here. -/
+assistant; this statement is the part that is machine-checked here. With Rozier and Terracol's
+Corollary 5.4 below `2.8 * 10 ^ 19` as a hypothesis, ImanetorX98/collatz-lean-lab (MIT) proves
+the conjecture for coefficient stopping times below 10,439,860,591 (`cst_of_small_tau`), and
+R. H. G. van Tol and M. Winkler (druud/Collatz-but-stop-at-the-drop, MIT) prove it for first
+crossings with at most 10,781,273 odd terms given their range check up to 984,572,779,224
+(`classDropsAt_le_10781273`); read in source, not built or checked here. -/
 theorem coefficientStoppingTime_of_length_lt_301994 (n j : Nat) (hn : 1 < n) (hj : j < 301994)
     (h : 3 ^ shortOdd j n < 2 ^ j) : ∃ i, i ≤ j ∧ shortIter i n < n := by
   sorry
