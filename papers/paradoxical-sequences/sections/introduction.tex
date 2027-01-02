@@ -60,16 +60,16 @@ follow from it.
 
 Put plainly, little here is new. All results are proved for one set of definitions, rest on no
 unformalized input, and are checked by Lean's kernel and by every bundled checker of
-Section~\ref{sec:verification}. Beyond that, the following is the complete list of what is done
-here in this chain (the README's section ``Relation to other work'' and the doc comments of
-the lists name the sources we searched). Items~1, 5, 7 and~8 we did not find elsewhere in the
-form given here; items~5, 7 and~8 are conditional on open hypotheses. Item~4 is published
-mathematics (\lab{K}), listed because we found no earlier formal statement of it. Items~2 and~3 are
-known on paper, as they say; what is new in them is only the form: no unformalized input, every
-step checked in Lean's kernel. Item~6 lists smaller results, each with an earlier or related
-version named at its statement, or a computation. None of the items is progress on the open
-question of Section~\ref{sec:uniform}, a fixed bound on the number of runs of all paradoxical
-sequences.
+Section~\ref{sec:verification}. Beyond that, the following is the complete list of what is done here
+in this chain (the README's section ``Relation to other work'' and the doc comments of the lists
+name the sources we searched). Items~1, 5, 7 and~8 we did not find elsewhere in the form given here;
+items~5, 7 and~8 are conditional on open hypotheses. Item~4 is published mathematics (\lab{K}),
+listed because we found no earlier formal statement of it. Items~2 and~3 are known on paper, as they
+say, and item~9 is known on paper under a hypothesis; what is new in them is only the form: no
+unformalized input, every step checked in Lean's kernel. Item~6 lists smaller results, each with an
+earlier or related version named at its statement, or a computation. None of the items is progress
+on the open question of Section~\ref{sec:uniform}, a fixed bound on the number of runs of all
+paradoxical sequences.
 \begin{enumerate}
 \item A growth inequality for every stretch of a shortcut trajectory that ends at or above its
   start and has at most $R$ runs of odd terms, bounding every term by every other with the
@@ -125,6 +125,11 @@ sequences.
   divergent trajectories and adds nothing to those.
 \item If the starts of the paradoxical sequences are bounded, no trajectory is unbounded
   (Proposition~\ref{prop:starts}), a short step from Rozier and Terracol's Theorem~3.2.
+\item The coefficient stopping time conjecture holds whenever every coefficient before the first
+  crossing is at most $10/3$ (Theorem~\ref{thm:corridor}). This is De Jesús's Theorem~12, proved
+  on paper under an estimate taken from an unrefereed preprint; here the gap bound of
+  Section~\ref{sec:nine} takes its place, and every step is checked in Lean's kernel. The cases it
+  adds to the other results are not known to occur.
 \end{enumerate}
 The rest is the formalization, for one set of definitions and checked by every checker of
 Section~\ref{sec:verification}, of mathematics that is published, or a port of a formalization
@@ -152,7 +157,7 @@ file of each proof and the source of each label.
 
 \begin{table}[p]
 \centering\small
-\renewcommand{\arraystretch}{1.15}
+\renewcommand{\arraystretch}{1.1}
 \begin{tabular}{@{}p{0.46\textwidth}p{0.37\textwidth}cc@{}}
 \hline
 Result & Lean name & List & Label\\
@@ -162,6 +167,7 @@ Parity vectors $\leftrightarrow$ residues mod $2^j$ & \lean{forall_parity_eq_iff
 Coefficient stopping time conjecture & \lean{coefficientStoppingTime} & 1 & \lab{O}\\
 \quad it holds for $2\le n\le 10^5$ & \lean{coefficientStoppingTime_of_le} & 1 & \lab{K}\\
 \quad it holds for every $n>1$ at every $j<301{,}994$ & \lean{coefficientStoppingTime_of_length_lt_301994} & 4 & \lab{P}\\
+\quad it holds when every coefficient before the first crossing is at most $10/3$ & \lean{coefficientStoppingTime_of_coefficient_le_ten_thirds} & 3 & \lab{N}\\
 \quad it is C3: no paradoxical sequence starts at its least term & \lean{coefficientStoppingTime_iff_isParadoxical} & 1 & \lab{K}\\
 Remainder bounds (Thm.~\ref{thm:remainder}) & \lean{shortIter_remainder_bounds} & 1 & \lab{K}\\
 Start bound $n<3^j$ & \lean{isParadoxical_lt_three_pow} & 1 & \lab{N}\\

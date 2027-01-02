@@ -113,6 +113,10 @@ What is proved about it here:
   are computations outside any proof assistant).
 \item It holds for every $n > 1$ at every $j < 301{,}994$: if $1 < n$, $j < 301{,}994$ and
   $3^{q_j(n)} < 2^j$, then $T^i(n) < n$ for some $i \le j$. There is no bound on~$n$.
+\item It holds whenever every coefficient before $j$ is at most $10/3$, with no bound on $n$ or
+  on the runs of odd terms (Theorem~\ref{thm:corridor} in Section~\ref{sec:corridor}); the cases
+  this adds to the previous item and to the descent criterion of Section~\ref{sec:nine} are not
+  known to occur.
 \end{itemize}
 \begin{leanref}
 \lean{coefficientStoppingTime_of_length_lt_301994}, list~4, \file{Challenge/Range.lean}; proof in

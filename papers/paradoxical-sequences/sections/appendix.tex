@@ -33,6 +33,7 @@ CST conjecture & \lean{coefficientStoppingTime} & 1 & -- (open) & \lab{O} & open
 CST $\Rightarrow$ no other cycle & \lean{noNontrivialCycle_of_coefficientStoppingTime} & 1 & \file{Collatz/StoppingTime.lean} & \lab{O} & hyp.\ CST; Terras, Lagarias\\
 CST for $2\le n\le 10^5$ & \lean{coefficientStoppingTime_of_le} & 1 & \file{Collatz/StoppingTime.lean} & \lab{K} & Terras, Garner (kernel check)\\
 CST for $j<301{,}994$ & \lean{coefficientStoppingTime_of_length_lt_301994} & 4 & \file{Range/Cycles.lean} & \lab{P} & LeanPool (Apache-2.0), from visvirial (MIT)\\
+CST, coefficients at most $10/3$ & \lean{coefficientStoppingTime_of_coefficient_le_ten_thirds} & 3 & \file{Heavy/CorridorTen.lean} & \lab{N} & De Jesús Thm 12 (under (P)); \lean{logGap_nine}\\
 \multicolumn{6}{@{}l}{\emph{Section~\ref{sec:paradoxical}: paradoxical sequences}}\\
 Theorem 2.4, remainder bounds & \lean{shortIter_remainder_bounds} & 1 & \file{Collatz/ParadoxFinite.lean} & \lab{K} & RT Thm 2.4\\
 Start below $3^j$ & \lean{isParadoxical_lt_three_pow} & 1 & \file{Collatz/ParadoxFinite.lean} & \lab{N} & from Thm 2.4\\
