@@ -17,3 +17,4 @@ public import Heavy.FewBurstsCheck
 public import Heavy.FewBurstsRuns
 public import Heavy.FewBursts
 public import Heavy.NearCycles
+public import Heavy.ParadoxStart

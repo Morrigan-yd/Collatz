@@ -309,6 +309,44 @@ theorem conjecture_of_isParadoxical_bounded
     (h : ∃ B, ∀ n j, IsParadoxical n j → j ≤ B) : ∀ n, 0 < n → ReachesOne n := by
   sorry
 
+/-- **Conditional on a bound for the starts of the paradoxical sequences.** If no paradoxical
+sequence starts above some `B`, then no trajectory is unbounded, and every number above some bound
+falls below itself. The hypothesis is the qualitative form of Rozier and Terracol's Conjecture 6.1,
+which has `B = 4614`; it is open. The theorem is a short step from their Theorem 3.2
+(`exists_isParadoxical_of_forall_le`): a number above `B + 1` that never fell below itself would,
+multiplied by a power of 2, start a paradoxical sequence above `B`. So every trajectory comes back
+to the numbers up to `B + 1` again and again, and is bounded. We found it stated nowhere in the
+sources we searched. It says nothing about cycles: bounded starts allow cycles through small
+numbers, and the theorem below needs their absence as a separate hypothesis. -/
+theorem noDivergence_of_isParadoxical_start_bounded
+    (h : ∃ B, ∀ n j, IsParadoxical n j → n ≤ B) :
+    NoDivergence ∧ ∃ B, ∀ n, B < n → ∃ k, shortIter k n < n := by
+  sorry
+
+/-- The lengths of the paradoxical sequences are bounded, which by `isParadoxical_lt_three_pow`
+means that there are only finitely many of them, exactly when `1 → 4 → 2 → 1` is the only cycle of
+positive numbers and the starts of the paradoxical sequences are bounded. This restates the
+hypothesis of `conjecture_of_isParadoxical_bounded`; it is not progress on it. The first condition
+on the right is one half of the Collatz conjecture, and the second is the qualitative form of
+Rozier and Terracol's Conjecture 6.1; both are open. From left to right: the Collatz conjecture
+follows (their Corollary 3.3), and a sequence of at most `B` steps starts below `3 ^ B`. From right
+to left: the theorem above and the absence of other cycles give the Collatz conjecture
+(`conjecture_iff_noDivergence_and_noNontrivialCycle`), and a paradoxical sequence from `n` has
+fewer steps than the trajectory of `n` takes to reach 1, since from 1 on it stays at 1 and 2.
+
+The step that is special to `3 * n + 1` is Rozier and Terracol's Theorem 3.2
+(`exists_isParadoxical_of_forall_le`), on which `conjecture_of_isParadoxical_bounded` and the
+theorem above rest. For the map with `3 * n - 1` in place of `3 * n + 1` there are no paradoxical
+sequences at all (from a positive start, every `j` steps with `3 ^ q < 2 ^ j` end below it), so
+the left side holds there, yet that map has other cycles, through 5 and through 17: there 5 never
+falls below itself and no number `2 ^ k * 5` starts a paradoxical sequence. For the map with
+`3 * n + 5`, which has cycles through numbers other than 1, the lengths are unbounded (a cycle
+gives paradoxical sequences of every multiple of its length), consistent with the theorem. -/
+theorem isParadoxical_bounded_iff_noNontrivialCycle_and_start_bounded :
+    (∃ B, ∀ n j, IsParadoxical n j → j ≤ B) ↔
+      NoNontrivialCycle ∧ ∃ B, ∀ n j, IsParadoxical n j → n ≤ B := by
+  sorry
+
 /-- Every paradoxical sequence that starts at a number up to `10 ^ 4` starts at a number up to
 4614 and has at most 92 steps. The proof is a computation checked inside Lean's kernel. Both
 bounds are attained: the sequence of 73 steps from 4614 is paradoxical, and so is the sequence of
@@ -320,6 +358,16 @@ theorem isParadoxical_le_of_le (n j : Nat) (hn : n ≤ 10000) (h : IsParadoxical
     n ≤ 4614 ∧ j ≤ 92 := by
   sorry
 
+/-- Every paradoxical sequence that starts at a number up to `10 ^ 4` has at most 25 bursts
+(maximal runs of odd terms, `shortBursts`). The bound is attained: the sequence of 92 steps from
+3567 has 25 bursts. The proof is a computation checked inside Lean's kernel: by the census above
+such a sequence starts at 4614 or below and has at most 92 steps, and the first 93 terms of every
+trajectory from 3 to 4614 are followed with their bursts. This is a fact about these sequences,
+found by computation; it is not a bound on the bursts of all paradoxical sequences. -/
+theorem shortBursts_le_of_isParadoxical_of_le (n j : Nat) (hn : n ≤ 10000)
+    (h : IsParadoxical n j) : shortBursts j n ≤ 25 := by
+  sorry
+
 /-- **Conditional on a conjecture of Rozier and Terracol.** If no paradoxical sequence starts
 above 4614, then every positive number reaches 1. The hypothesis is their Conjecture 6.1. It is
 open; by this theorem it implies the Collatz conjecture, and it is not known to follow from it.
@@ -328,6 +376,16 @@ hypothesis is stated without proof in a pull request to google-deepmind/formal-c
 (#9163, open when we looked). -/
 theorem conjecture_of_isParadoxical_le_4614 (h : ∀ n j, IsParadoxical n j → n ≤ 4614) :
     ∀ n, 0 < n → ReachesOne n := by
+  sorry
+
+/-- **Conditional on a conjecture of Rozier and Terracol.** If no paradoxical sequence starts above
+4614 (their Conjecture 6.1, which is open), every paradoxical sequence has at most 25 bursts: this
+is the census of bursts above with its hypothesis supplied. Under the same hypothesis the Collatz
+conjecture itself already follows (`conjecture_of_isParadoxical_le_4614`). No argument here bounds
+the bursts of all paradoxical sequences by a fixed number; the theorem says only what value such
+a bound would have if the conjecture holds, where 25 is attained by the sequence from 3567. -/
+theorem shortBursts_le_of_isParadoxical_le_4614 (h : ∀ n j, IsParadoxical n j → n ≤ 4614) :
+    ∀ n j, IsParadoxical n j → shortBursts j n ≤ 25 := by
   sorry
 
 /-- After `j` shortcut steps from `n`, with `q` odd steps among them, the result is `n` times
@@ -367,6 +425,23 @@ longer in its current tree), which proves `(2 ^ j - 3 ^ q) * n ≤ 2 ^ (j - q) *
 and `n ≤ 3 ^ j` (`paradoxical_start_upper_bound`, `paradoxical_start_le_pow_three`; read in
 source, not built or checked here). -/
 theorem isParadoxical_lt_three_pow (n j : Nat) (h : IsParadoxical n j) : n < 3 ^ j := by
+  sorry
+
+/-- The start `n` of a paradoxical sequence of `j` steps, `q` of them odd, satisfies
+`n * (2 ^ j - 3 ^ q) / 2 ^ j ≤ (3 ^ q - 2 ^ q) / 2 ^ q` (exact fractions); the statement is this
+inequality with the denominators cleared. Both subtractions are exact: `3 ^ q < 2 ^ j` by the
+definition, and `2 ^ q ≤ 3 ^ q`. It is Rozier and Terracol's Theorem 2.4 (the remainder `E` of
+`T^j(n) = 3 ^ q / 2 ^ j * n + E` is at most `(3 ^ q - 2 ^ q) / 2 ^ q`) combined with their
+criterion for a paradoxical sequence, `0 < 1 - 3 ^ q / 2 ^ j ≤ E / n`. It keeps the factor
+`2 ^ j - 3 ^ q` that the proof of `isParadoxical_lt_three_pow` above drops, and so implies that
+bound; with the gap between powers of 2 and 3 it gives the much smaller bound
+`isParadoxical_start_lt_gap` of `Challenge/Heavy.lean`. Equality with `3 ^ q < 2 ^ j` would need
+a cycle whose window of `j` terms is all even terms followed by all odd terms. Among positive
+numbers that happens only at `n = 2` (the window `2, 1`), by Steiner's theorem on circuits
+(`circuit_eq_one` in `Challenge/Heavy.lean`), and the definition excludes it. -/
+theorem isParadoxical_mul_gap_le {n j : Nat} (h : IsParadoxical n j) :
+    2 ^ shortOdd j n * n * (2 ^ j - 3 ^ shortOdd j n) ≤
+      2 ^ j * (3 ^ shortOdd j n - 2 ^ shortOdd j n) := by
   sorry
 
 /-- The coefficient stopping time conjecture holds exactly when every paradoxical sequence falls

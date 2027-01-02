@@ -8,6 +8,8 @@
     "Collatz.not_isMCycle_of_le_91",
     "Collatz.cycle_min_le_poly",
     "Collatz.isParadoxical_min_le_poly",
+    "Collatz.isParadoxical_start_lt_gap",
+    "Collatz.isParadoxical_pow_lt",
     "Collatz.exists_shortIter_lt_poly",
     "Collatz.circuit_eq_one",
     "Collatz.not_isParadoxical_of_circuit",

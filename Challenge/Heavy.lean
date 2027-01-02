@@ -158,6 +158,29 @@ theorem isParadoxical_min_le_poly {n j : ℕ} (hp : IsParadoxical n j) :
     ∃ i, i < j ∧ 3 * shortIter i n ≤ 4 * j ^ 10 := by
   sorry
 
+/-- A paradoxical sequence with `q` odd steps starts below `(3 / 2) ^ q * (1 + 4 * q ^ 9)`; more
+precisely, in whole numbers, `2 ^ q * n < (3 ^ q - 2 ^ q) * (1 + 4 * q ^ 9)`. As `3 ^ q < 2 ^ j`,
+`(3 / 2) ^ q` is below `2 ^ (0.3691 * j)`, against `3 ^ j = 2 ^ (1.585 * j)` in
+`isParadoxical_lt_three_pow`. It is `isParadoxical_mul_gap_le` with the gap `LogGap (1 / 4) 9`
+from `logGap_nine`, which gives `2 ^ j < (2 ^ j - 3 ^ q) * (1 + 4 * q ^ 9)`. The bound is explicit
+but weak for small starts. Read as a lower bound on the length, about
+`j > 2.7095 * log₂ n - 24.39 * log₂ (log₂ n) - 24.4`, this form says nothing new for
+`n < 2 ^ 64`, and it excludes more lengths than Rozier and Terracol's Theorem 5.3 (no paradoxical
+sequence has from 93 to 301,993 steps, from computations outside any proof assistant) only when
+`log₂ n` is above about 111,600. -/
+theorem isParadoxical_start_lt_gap {n j : ℕ} (h : IsParadoxical n j) :
+    2 ^ shortOdd j n * n < (3 ^ shortOdd j n - 2 ^ shortOdd j n) * (1 + 4 * shortOdd j n ^ 9) := by
+  sorry
+
+/-- The bound above in terms of the length alone: a paradoxical sequence of `j` steps starts at an
+`n` with `n ^ 27 < 2 ^ (10 * j) * (1 + 4 * j ^ 9) ^ 27`, that is,
+`n < 2 ^ (10 * j / 27) * (1 + 4 * j ^ 9)`. It follows from the theorem above with
+`3 ^ 17 ≤ 2 ^ 27`, which gives `(3 / 2) ^ (27 * q) ≤ 3 ^ (10 * q) < 2 ^ (10 * j)`; `10 / 27 = 0.370`
+is close to the exponent 0.3691 above. -/
+theorem isParadoxical_pow_lt {n j : ℕ} (h : IsParadoxical n j) :
+    n ^ 27 < 2 ^ (10 * j) * (1 + 4 * j ^ 9) ^ 27 := by
+  sorry
+
 /-- If the first `j` shortcut steps from `n` have `3 ^ q < 2 ^ j`, where `q` counts the odd ones,
 and `4 * j ^ 10 < 3 * n`, then `n` falls below itself within those `j` steps. There is no
 hypothesis: this is `exists_shortIter_lt_of_logGap` with the gap `LogGap (1 / 4) 9` from

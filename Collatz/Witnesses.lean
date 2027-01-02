@@ -100,6 +100,11 @@ theorem isParadoxical_3567 : IsParadoxical 3567 92 := by
   unfold IsParadoxical
   decide +kernel
 
+/-- The same sequence has 25 bursts, the most that any paradoxical sequence starting at a number
+up to `10 ^ 4` has (`shortBursts_le_of_isParadoxical_of_le`). -/
+theorem shortBursts_3567 : shortBursts 92 3567 = 25 := by
+  decide +kernel
+
 /-- From `n = 1` the first two shortcut terms are `1, 2`: one odd term out of two, where Rozier's
 bound is attained with `C = 0` (`2 ^ 2 * 1 * 1 = 1 * 1 * 2 ^ 2`). -/
 theorem entropyBound_zero_one_two : EntropyBound 0 1 2 := by

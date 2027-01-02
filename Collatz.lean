@@ -42,3 +42,5 @@ public import Collatz.BurstsGap
 public import Collatz.BurstsChain
 public import Collatz.BurstsLeast
 public import Collatz.NearCycle
+public import Collatz.ParadoxStarts
+public import Collatz.ParadoxBurstCensus

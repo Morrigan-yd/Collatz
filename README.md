@@ -3,8 +3,8 @@
 A machine-checked ladder of results around the Collatz conjecture, in Lean 4 and Mathlib.
 
 **This repository does not contain a proof of the Collatz conjecture.** The conjecture is open,
-and it is stated here as an open statement. What is here: 99 statements in four lists, of which
-91 are proved and 8 are open. A statement counts as proved only when `lake comparator --paranoid`
+and it is stated here as an open statement. What is here: 106 statements in four lists, of which
+98 are proved and 8 are open. A statement counts as proved only when `lake comparator --paranoid`
 accepts its proof: the proof has exactly the statement written in the list, uses no axiom beyond
 `propext`, `Quot.sound` and `Classical.choice`, and is accepted by Lean's kernel and the
 independent checkers bundled with it (see [What "verified" means](#what-verified-means)).
@@ -83,9 +83,9 @@ libraries supply the proofs, and a comparator file names the proved ones.
 
 | List | File | Imports | Proofs in | Comparator file | Statements |
 |---|---|---|---|---|---|
-| 1 | [`Challenge.lean`](Challenge.lean) | nothing | `Collatz` | `comparator.json` | 47 proved, 8 open |
+| 1 | [`Challenge.lean`](Challenge.lean) | nothing | `Collatz` | `comparator.json` | 52 proved, 8 open |
 | 2 | [`Challenge/Analytic.lean`](Challenge/Analytic.lean) | list 1, Mathlib | `Collatz` | `comparator-analytic.json` | 16 proved |
-| 3 | [`Challenge/Heavy.lean`](Challenge/Heavy.lean) | lists 1 and 2 | `Heavy` | `comparator-heavy.json` | 25 proved |
+| 3 | [`Challenge/Heavy.lean`](Challenge/Heavy.lean) | lists 1 and 2 | `Heavy` | `comparator-heavy.json` | 27 proved |
 | 4 | [`Challenge/Range.lean`](Challenge/Range.lean) | list 1 | `Range` | `comparator-range.json` | 3 proved |
 
 List 1 can be read and judged without the rest of the repository. List 2 holds statements that
@@ -170,10 +170,13 @@ def CoefficientStoppingTimeConjecture : Prop :=
 | `isParadoxical_of_cycle` | 1 | An n > 2 with T^p(n) = n, p > 0, starts a paradoxical sequence of p·t steps for every t > 0 |
 | `exists_isParadoxical_of_forall_le` | 1 | If n > 1 never falls below itself, then for every L some 2^k·n starts a paradoxical sequence of at least L steps (Rozier and Terracol, Theorem 3.2) |
 | `conjecture_of_isParadoxical_bounded` | 1 | **If** the lengths of the paradoxical sequences are bounded, every positive number reaches 1 (their Corollary 3.3) |
+| `noDivergence_of_isParadoxical_start_bounded` | 1 | **If** the starts of the paradoxical sequences are bounded: no trajectory is unbounded, and every n above some bound falls below itself |
+| `isParadoxical_bounded_iff_noNontrivialCycle_and_start_bounded` | 1 | The lengths are bounded exactly when 1 → 4 → 2 → 1 is the only cycle of positive numbers and the starts are bounded |
 | `conjecture_of_finite_isParadoxical` | 2 | **If** there are finitely many paradoxical sequences (pairs (n, j)), every positive number reaches 1 (Corollary 3.3 as stated) |
 | `finite_isParadoxical_length` | 2 | For each j, only finitely many n start a paradoxical sequence of j steps |
 | `finite_isParadoxical_iff` | 2 | There are finitely many paradoxical sequences exactly when their lengths are bounded |
 | `isParadoxical_lt_three_pow` | 1 | A paradoxical sequence of j steps starts below 3^j |
+| `isParadoxical_mul_gap_le` | 1 | A paradoxical sequence of j steps from n, q of them odd, has 2^q·n·(2^j − 3^q) ≤ 2^j·(3^q − 2^q) (their Theorem 2.4 with their criterion) |
 | `shortIter_remainder_bounds` | 1 | With T^j(n) = 3^q·n/2^j + E: (3^q − 2^q)/2^j ≤ E ≤ (3^q − 2^q)/2^q, denominators cleared (their Theorem 2.4) |
 | `isParadoxical_le_of_le` | 1 | A paradoxical sequence that starts at n ≤ 10,000 has n ≤ 4,614 and at most 92 steps (kernel computation; both bounds attained) |
 | `conjecture_of_isParadoxical_le_4614` | 1 | **If** no paradoxical sequence starts above 4,614 (their Conjecture 6.1), every positive number reaches 1 |
@@ -181,6 +184,8 @@ def CoefficientStoppingTimeConjecture : Prop :=
 | `isParadoxical_le_of_length_lt` | 1 | A paradoxical sequence of fewer than 1,539 steps starts at most at 785,412,368 |
 | `isParadoxical_min_le_of_logGap` | 2 | **If** `LogGap c μ`: a paradoxical sequence of j steps has a term at most j^(μ+1)/(3c) among its first j |
 | `isParadoxical_min_le_poly` | 3 | A paradoxical sequence of j steps has a term at most 4·j^10/3 among its first j |
+| `isParadoxical_start_lt_gap` | 3 | A paradoxical sequence with q odd steps has 2^q·n < (3^q − 2^q)·(1 + 4·q^9) |
+| `isParadoxical_pow_lt` | 3 | A paradoxical sequence of j steps has n^27 < 2^(10j)·(1 + 4·j^9)^27 |
 | `isParadoxical_bounded_of_logGap_of_delay` | 2 | **If** `LogGap c μ` and every n ≥ 2 reaches 1 within α·log n steps of T: the lengths are bounded |
 | `isParadoxical_bounded_of_delay` | 3 | **If** every n ≥ 2 reaches 1 within α·log n steps of T: the lengths are bounded |
 | `finite_isParadoxical_of_delay` | 3 | **If** the same: there are finitely many paradoxical sequences |
@@ -203,12 +208,16 @@ def CoefficientStoppingTimeConjecture : Prop :=
 | `finite_isParadoxical_of_shortBursts_le` | 3 | For each R, there are finitely many with at most R bursts |
 | `finite_isParadoxical_iff_shortBursts_bounded` | 3 | There are finitely many paradoxical sequences exactly when their numbers of bursts are bounded |
 | `isParadoxical_and_shortBursts_le_five_iff` | 3 | A paradoxical sequence has at most five bursts exactly when it is one of the five of 8 steps from 7, 9, 18, 19 and 25; so none has one, two, four or five (kernel computation) |
+| `shortBursts_le_of_isParadoxical_of_le` | 1 | A paradoxical sequence that starts at n ≤ 10,000 has at most 25 bursts (kernel computation; attained from 3567) |
+| `shortBursts_le_of_isParadoxical_le_4614` | 1 | **If** no paradoxical sequence starts above 4,614 (their Conjecture 6.1), every one has at most 25 bursts |
 
 Scope: the 593 known paradoxical sequences have from 3 to 25 bursts, and the only ones with at
 most five are the five of 8 steps from 7, 9, 18, 19 and 25, with three (recomputed for this
 README, outside Lean). For at most five bursts there are no others at all
-(`isParadoxical_and_shortBursts_le_five_iff`). For six or more the bounds say nothing about the
-known sequences, and a bound on the bursts of all paradoxical sequences is the same as finiteness
+(`isParadoxical_and_shortBursts_le_five_iff`), and every one that starts at a number up to 10,000
+has at most 25 (`shortBursts_le_of_isParadoxical_of_le`). For six or more bursts the bounds on
+the length and the start in this table say nothing about the known sequences, and a bound on
+the bursts of all paradoxical sequences is the same as finiteness
 (`finite_isParadoxical_iff_shortBursts_bounded`).
 
 ### Cycles and powers of 2 and 3

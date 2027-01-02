@@ -154,4 +154,24 @@ theorem isParadoxical_lt_three_pow (n j : Nat) (h : IsParadoxical n j) : n < 3 ^
     _ ≤ 3 ^ d * 3 ^ q := Nat.mul_le_mul_right _ h23
     _ = 3 ^ q * 3 ^ d := Nat.mul_comm _ _
 
+/-- The start of a paradoxical sequence with `q` odd steps among its `j` satisfies
+`2 ^ q * n * (2 ^ j - 3 ^ q) ≤ 2 ^ j * (3 ^ q - 2 ^ q)`: the upper bound of Theorem 2.4 of Rozier
+and Terracol with `n ≤ T^j(n)`. -/
+theorem isParadoxical_mul_gap_le {n j : Nat} (h : IsParadoxical n j) :
+    2 ^ shortOdd j n * n * (2 ^ j - 3 ^ shortOdd j n) ≤
+      2 ^ j * (3 ^ shortOdd j n - 2 ^ shortOdd j n) := by
+  obtain ⟨_, hlt, hle⟩ := h
+  have hup := shortIter_remainder_upper j n
+  have h23 : 2 ^ shortOdd j n ≤ 3 ^ shortOdd j n := Nat.pow_le_pow_left (by omega) _
+  generalize shortOdd j n = q at hup hlt h23 ⊢
+  generalize shortIter j n = x at hup hle
+  generalize 3 ^ q = A at hup hlt h23 ⊢
+  generalize 2 ^ q = B at hup h23 ⊢
+  generalize 2 ^ j = C at hup hlt ⊢
+  obtain ⟨D, rfl⟩ : ∃ D, C = A + D := ⟨C - A, by omega⟩
+  obtain ⟨E, rfl⟩ : ∃ E, A = B + E := ⟨A - B, by omega⟩
+  rw [Nat.add_sub_cancel_left, Nat.add_sub_cancel_left]
+  have h1 : B * (B + E + D) * n ≤ B * (B + E + D) * x := Nat.mul_le_mul_left _ hle
+  grind
+
 end Collatz
