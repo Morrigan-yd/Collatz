@@ -3,8 +3,8 @@
 A machine-checked ladder of results around the Collatz conjecture, in Lean 4 and Mathlib.
 
 **This repository does not contain a proof of the Collatz conjecture.** The conjecture is open,
-and it is stated here as an open statement. What is here: 93 statements in four lists, of which
-85 are proved and 8 are open. A statement counts as proved only when `lake comparator --paranoid`
+and it is stated here as an open statement. What is here: 96 statements in four lists, of which
+88 are proved and 8 are open. A statement counts as proved only when `lake comparator --paranoid`
 accepts its proof: the proof has exactly the statement written in the list, uses no axiom beyond
 `propext`, `Quot.sound` and `Classical.choice`, and is accepted by Lean's kernel and the
 independent checkers bundled with it (see [What "verified" means](#what-verified-means)).
@@ -83,9 +83,9 @@ libraries supply the proofs, and a comparator file names the proved ones.
 
 | List | File | Imports | Proofs in | Comparator file | Statements |
 |---|---|---|---|---|---|
-| 1 | [`Challenge.lean`](Challenge.lean) | nothing | `Collatz` | `comparator.json` | 46 proved, 8 open |
+| 1 | [`Challenge.lean`](Challenge.lean) | nothing | `Collatz` | `comparator.json` | 47 proved, 8 open |
 | 2 | [`Challenge/Analytic.lean`](Challenge/Analytic.lean) | list 1, Mathlib | `Collatz` | `comparator-analytic.json` | 16 proved |
-| 3 | [`Challenge/Heavy.lean`](Challenge/Heavy.lean) | lists 1 and 2 | `Heavy` | `comparator-heavy.json` | 20 proved |
+| 3 | [`Challenge/Heavy.lean`](Challenge/Heavy.lean) | lists 1 and 2 | `Heavy` | `comparator-heavy.json` | 22 proved |
 | 4 | [`Challenge/Range.lean`](Challenge/Range.lean) | list 1 | `Range` | `comparator-range.json` | 3 proved |
 
 List 1 can be read and judged without the rest of the repository. List 2 holds statements that
@@ -220,13 +220,16 @@ known sequences, and a bound on the bursts of all paradoxical sequences is the s
 | `not_isMCycle_of_le_91` | 3 | **If** every n ≤ 2^71 reaches 1: no n > 2 lies on a cycle of T with 91 or fewer local minima (Hercher, 2023) |
 | `circuit_eq_one` | 3 | A cycle of T that is a > 0 odd terms followed by b even terms is 1 → 2 → 1 (Steiner, 1978) |
 | `not_isParadoxical_of_circuit` | 3 | No paradoxical sequence has the parity pattern 1^a 0^b (Rozier and Terracol, Lemma A.1) |
+| `no_one_return_cycle` | 3 | For b ≥ 1, 8^b·u = 3^a·w + 1 and 9^b·u = 4^a·w + 1 have no solution in natural numbers: the map H of the next section has no cycle made of one run of (9v + 1)/8 steps and one run of 3v/4 steps (kernel computation for 207 pairs) |
+| `iter_ne_of_one_return` | 3 | Its Collatz form: if n + 7 = 8^(b+1)·u, 9^b·u = 4^a·w + 1 and b ≥ 1, step 5b + 3a of the trajectory of n is 8·3^a·w + 1, which is not n |
 
 Scope: these bounds exclude no cycle that the cycle length bounds do not already exclude. Every
 number on a cycle of length k is below 3^k; that elementary bound is smaller than the one of
 `cycle_min_le_poly` for 2 ≤ k ≤ 31 and than the one of `cycle_min_le` for k up to about 1.4·10^10
 (exact and high-precision computations, outside Lean). The circuit results concern one family of
 parity patterns only; their proofs and that of the near-cycle statement use the gap bound in the
-weaker form 2^(−3583)/K^48, for which their kernel computations are sized.
+weaker form 2^(−3583)/K^48, for which their kernel computations are sized. `no_one_return_cycle`
+also concerns one family only: cycles of H with one run of each of its two steps.
 
 ### Residue classes
 
@@ -236,6 +239,7 @@ weaker form 2^(−3583)/K^48, for which their kernel computations are sized.
 | `reachesOne_of_forall_iter_mod_eight_ne` | 1 | … that avoids one of the classes 2, 3, 4, 6 modulo 8 reaches 1 (their Theorem 4.10) |
 | `reachesOne_of_forall_iter_mod_eight_ne_one_five` | 1 | … that avoids both classes 1 and 5 modulo 8 reaches 1 |
 | `reachesOne_of_forall_iter_mod_eight_ne_one_seven` | 1 | … that avoids both classes 1 and 7 modulo 8 reaches 1 |
+| `fiveSeven_iff_yahHStep` | 1 | The open case of both classes 5 and 7 modulo 8 holds exactly when the partial map H (v ↦ 3v/4 for v ≡ 0 mod 4, v ↦ (9v + 1)/8 for v ≡ 7 mod 8, `YahHStep`) has no infinite orbit from a positive start (their Proposition 4.15) |
 
 ### Rozier's lower bound hypothesis
 
@@ -539,8 +543,14 @@ A006885); `reachesOne_of_forall_iter_mod_eight_ne` and the classes 0, 2 and 3 of
   instead: the one behind `logGap_nine`, in the weaker form 2^(−3583)/q^48.
 - *Residue classes.* H. Nashida's harappa/collatz-matrix-interpretation-barriers (Apache-2.0)
   proves one-class weakenings that by our reading contain both proved pairs and the class 1 of
-  the modulo-4 theorem. On paper, K. Monks, K. G. Monks, K. M. Monks and M. Monks (2013) have
-  several of the classes for divergent trajectories and cycles.
+  the modulo-4 theorem. The reduction of the pair 5 and 7 to the map H is Proposition 4.15 of
+  Yolcu, Aaronson and Heule, with a sketched proof. O. J. Said Duran's files (no license) define
+  H in Lean, characterize its graph by the same pair of conditions as `YahHStep`, and prove the
+  runs of each branch and the return map of H with one run of each step. Nashida's
+  harappa/collatz-termination-certificate-dichotomy proves that H halts on positive starts once
+  three consecutive (9v + 1)/8 steps are cut off, which by our reading excludes the cycles of
+  `no_one_return_cycle` with b ≤ 2. On paper, K. Monks, K. G. Monks, K. M. Monks and M. Monks
+  (2013) have several of the classes for divergent trajectories and cycles.
 - *The lower bound hypothesis.* Said Duran's public repository (no license) proves the
   conjecture from the bound at four fixed proportions of odd terms, an explicit logarithmic delay
   from the bound at three (stronger than `exists_delay_le_of_lowerBoundHypothesis`), the

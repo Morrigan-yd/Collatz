@@ -39,6 +39,8 @@ TRAP|zero_pow_zero|Collatz.entropy_le_of_distinct|j ^ j :: the hypothesis `0 < j
 WITNESS|Collatz.EntropyBound|Collatz.entropyBound_zero_one_two
 COUNTER|Collatz.EntropyBound|Collatz.not_entropyBound_zero_three_two
 CLOSED|Collatz.LowerBoundHypothesis :: Rozier's lower bound hypothesis (2017, Hypothesis 2.3), the hypothesis of `conjecture_of_lowerBoundHypothesis`. It is open, so it has no witness; `not_forall_entropyBound_zero` shows that it fails with `C = 0`, and `not_entropyBound_one_one` that its exception `n = j = 1` is needed for every `C`. If it were false, that theorem would say nothing, and the README says that it is conditional on it
+WITNESS|Collatz.YahHStep|Collatz.yahHStep_four_three
+COUNTER|Collatz.YahHStep|Collatz.not_yahHStep_one_one
 
 TRAP|zero_pow_zero|Collatz.shortIter_growth_of_shortBursts_le|(Collatz.shortIter k n + 1) ^ 5 ^ R :: the base is at least 1 and the exponent `5 ^ R` is at least 1 for every `R`, so `0 ^ 0` never occurs; `R = 0` is allowed and gives `y + 1 ≤ y' + 1`, which is right for a stretch without bursts (tested with exact integers on all n ≤ 20000, j ≤ 120)
 TRAP|zero_pow_zero|Collatz.shortIter_growth_of_shortBursts_le|(Collatz.shortIter i n + 1) ^ 8 ^ R :: the base is at least 1 and the exponent `8 ^ R` is at least 1 for every `R`, so `0 ^ 0` never occurs

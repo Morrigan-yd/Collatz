@@ -224,6 +224,63 @@ theorem not_isParadoxical_of_circuit {n a b : ℕ}
     ¬ IsParadoxical n (a + b) := by
   sorry
 
+/-- The partial map `H` of Yolcu, Aaronson and Heule (2023; `YahHStep` in the first list,
+`v ↦ 3 * v / 4` for `v ≡ 0 (mod 4)`, `v ↦ (9 * v + 1) / 8` for `v ≡ 7 (mod 8)`) has no cycle made of
+one run of steps of the second kind followed by one run of steps of the first kind. Such a cycle,
+with `b` steps of the second kind from `v` and then `a` of the first, needs `v + 1 = 8 ^ b * u`,
+`9 ^ b * u = 4 ^ a * w + 1` after the first run and `v = 3 ^ a * w` after the second: the two
+equations below. The statement is that for `b ≥ 1` they have no solution in natural numbers.
+Through `n = 8 * v + 1` (`fiveSeven_iff_yahHStep`) this is a statement about Collatz cycles that
+avoid 5 and 7 modulo 8; `iter_ne_of_one_return` below is that form.
+
+The hypothesis `b ≥ 1` is needed: for `b = 0`, `u = 1` and `w = 0` solve both equations for every
+`a` (the fixed point `v = 0`, which is `n = 1`). No hypothesis on `a` is needed in the natural
+numbers: for `a = 0` the equations force `u = 0` and then `w + 1 = 0`. Over the integers `a = 0` has
+the solution `u = 0`, `w = -1`, `v = -1` for every `b`, which is the cycle
+`-5 → -14 → -7 → -20 → -10 → -5` of the Collatz map through `n = -7`; so the sign of `w` is where
+that cycle is excluded.
+
+The proof: eliminating `w` and `u` gives `(4 ^ a * 8 ^ b - 3 ^ a * 9 ^ b) * u = 4 ^ a - 3 ^ a` and
+`(4 ^ a * 8 ^ b - 3 ^ a * 9 ^ b) * w = 9 ^ b - 8 ^ b`, so the difference
+`2 ^ (2 * a + 3 * b) - 3 ^ (a + 2 * b)` is positive, below `4 ^ a` and at most `9 ^ b - 8 ^ b`. The
+last bound gives `a ≤ b + 2`; the gap bound `logGap_nine`, in the form `LogGap (1 / 4) 9`, then
+gives `b ≤ 18`, and a computation in Lean's kernel checks the 207 remaining pairs. O. J. Said
+Duran's files (a public repository with no license; read in source, nothing copied) define `H` in
+Lean as an option-valued function with its iteration, characterize its graph by the same pair of
+conditions as `YahHStep` (a theorem `caracterizacion`), and prove the runs of each branch and the
+affine identity of the return map with one run of each kind, with the same `u` and `w`; they have no
+analysis of its fixed points. H. Nashida's harappa/collatz-termination-certificate-dichotomy
+(Apache-2.0; read, not built here) proves that `H` with the class `511 (mod 512)` made undefined
+halts from every positive start (`gH2_halts`, with `tripleB_iff`); by our reading this excludes
+every cycle of `H` whose runs of steps of the second kind have length at most 2, so the cases
+`b ≤ 2` of this statement. Steiner's circuit theorem (`circuit_eq_one`) is the analog for the
+shortcut map, one run of odd terms and one run of even terms; neither implies the other. A cycle of
+`H` with `ℓ` steps is a cycle of the shortcut map with `ℓ` local minima, so `not_isMCycle_of_le_91`
+excludes, given the search to `2 ^ 71`, those with at most 91 steps, and the results named there
+exclude short ones without it; they do not bound `a` and `b`. We found no earlier statement of this
+one, formal or on paper, in the sources we searched (January 2027). The scope is one family of
+itineraries: it says nothing about cycles of `H` with two or more runs of each kind, or about
+infinite orbits. -/
+theorem no_one_return_cycle (a b u w : Nat) (hb : 1 ≤ b) :
+    ¬ (8 ^ b * u = 3 ^ a * w + 1 ∧ 9 ^ b * u = 4 ^ a * w + 1) := by
+  sorry
+
+/-- The Collatz form of `no_one_return_cycle`. If `n + 7 = 8 ^ (b + 1) * u`, that is `n = 8 * v + 1`
+with `v + 1 = 8 ^ b * u`, and `9 ^ b * u = 4 ^ a * w + 1` with `b ≥ 1`, then the trajectory of `n`
+runs through `b` blocks of five steps with the classes `1, 4, 6, 3, 2` modulo 8 and then `a` blocks
+of three steps with the classes `1, 4, 2`, is at `8 * 3 ^ a * w + 1` after `5 * b + 3 * a` steps,
+and that number is not `n`. A cycle of positive numbers that avoids 5 and 7 modulo 8 and whose odd
+terms, once around the cycle, have the classes `1, 3` modulo 8 `b` times in a row and then `1`
+another `a` times would pass through such an `n`, the odd term just before the first 3 of that
+stretch; so there is none with `b ≥ 1`. The hypothesis `b ≥ 1` is needed: `b = 0`, `u = 1`, `w = 0`
+is `n = 1`, whose trajectory is back at 1 after every `3 * a` steps. The proof runs the trajectory
+block by block with the run lemmas of `Collatz/FiveSeven.lean`, the file that proves
+`fiveSeven_iff_yahHStep`, and applies `no_one_return_cycle`. -/
+theorem iter_ne_of_one_return (n a b u w : Nat) (hb : 1 ≤ b)
+    (hu : n + 7 = 8 ^ (b + 1) * u) (hw : 9 ^ b * u = 4 ^ a * w + 1) :
+    iter (5 * b + 3 * a) n = 8 * 3 ^ a * w + 1 ∧ iter (5 * b + 3 * a) n ≠ n := by
+  sorry
+
 /-- **Conditional on a logarithmic bound on the delay.** If every `n ≥ 2` reaches 1 within
 `α * log n` shortcut steps (natural logarithm), then the lengths of the paradoxical sequences
 are bounded. This is `isParadoxical_bounded_of_logGap_of_delay` with the gap supplied by

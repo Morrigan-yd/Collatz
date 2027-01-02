@@ -25,6 +25,7 @@ public import Collatz.ParadoxFinite
 public import Collatz.ParadoxFiniteSet
 public import Collatz.StoppingTime
 public import Collatz.Residues
+public import Collatz.FiveSeven
 public import Collatz.Circuit
 public import Collatz.HalfOdd
 public import Collatz.LowerBound

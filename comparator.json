@@ -32,6 +32,7 @@
     "Collatz.reachesOne_of_forall_iter_mod_eight_ne",
     "Collatz.reachesOne_of_forall_iter_mod_eight_ne_one_five",
     "Collatz.reachesOne_of_forall_iter_mod_eight_ne_one_seven",
+    "Collatz.fiveSeven_iff_yahHStep",
     "Collatz.conjecture_of_lowerBoundHypothesis",
     "Collatz.two_pow_le_four_pow_shortOdd_mul",
     "Collatz.shortOdd_two_pow",

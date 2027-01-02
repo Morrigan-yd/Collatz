@@ -8,6 +8,7 @@ public import Heavy.LogGapNine
 public import Heavy.Matveev
 public import Heavy.MCycles
 public import Heavy.Circuits
+public import Heavy.OneReturn
 public import Heavy.ParadoxDelay
 public import Heavy.LowerBoundDelay
 public import Heavy.Bursts

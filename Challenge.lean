@@ -139,6 +139,15 @@ constant exists exactly when a whole one does. -/
 def LowerBoundHypothesis : Prop :=
   ∃ C, ∀ n j, 0 < n → 0 < j → ¬ (n = 1 ∧ j = 1) → EntropyBound C n j
 
+/-- `YahHStep v w`: the partial map `H` of Yolcu, Aaronson and Heule (2023, before their
+Proposition 4.15) is defined at `v` and sends it to `w`. `H` sends `v` to `3v/4` if
+`v ≡ 0 (mod 4)` and to `(9v + 1)/8` if `v ≡ 7 (mod 8)`, and is undefined at every other `v`; the
+relation states both branches without division. For example `YahHStep 4 3` and `YahHStep 7 8`,
+and `YahHStep 1 w` for no `w`. Through `n = 8 * v + 1`, one step of `H` is three steps (first
+branch) or five steps (second branch) of the trajectory of `n`. -/
+def YahHStep (v w : Nat) : Prop :=
+  (v % 4 = 0 ∧ 3 * v = 4 * w) ∨ (v % 8 = 7 ∧ 9 * v + 1 = 8 * w)
+
 /-! ## Proved here -/
 
 /-- Every positive number up to `10 ^ 5` reaches 1. The proof is a computation checked inside
@@ -507,6 +516,42 @@ source, not built or checked here. For divergent trajectories it is on paper in 
 (2013, Table 2). -/
 theorem reachesOne_of_forall_iter_mod_eight_ne_one_seven (n : Nat) (hn : 0 < n)
     (h : ∀ k, iter k n % 8 ≠ 1 ∧ iter k n % 8 ≠ 7) : ReachesOne n := by
+  sorry
+
+/-- The open statement for the classes 5 and 7 modulo 8 (Conjecture 4.14 of Yolcu, Aaronson and
+Heule, `reachesOne_of_forall_iter_mod_eight_ne_five_seven` in the part "Open", here with its
+variables bound) holds exactly when the partial map `H` of the same authors (`YahHStep`:
+`v ↦ 3v/4` for `v ≡ 0 (mod 4)`, `v ↦ (9v + 1)/8` for `v ≡ 7 (mod 8)`, undefined otherwise) has
+no infinite orbit from a positive start: there is no sequence `f 0, f 1, …` with `f 0 > 0` in
+which `H` sends each term to the next. This is the convergence of `H` in the sense of the paper.
+It is their Proposition 4.15, whose proof there is a sketch; the proof here is complete. Through
+`n = 8 * v + 1`, a step `v ↦ 3v/4` is three steps of the trajectory of `n`, through the classes
+`1, 4, 2` modulo 8, and a step `v ↦ (9v + 1)/8` is five, through `1, 4, 6, 3, 2`; where `H` is
+undefined the trajectory meets 5 or 7 within five steps. A trajectory of a positive number that
+avoids 5 and 7 halves down to its odd part, which is `≡ 1` or `≡ 3 (mod 8)`, and from `≡ 3` two
+steps lead to a term `≡ 1 (mod 8)`; so it reaches a term `8 * v + 1`, which is 1 if `v = 0`, and
+otherwise `H` is defined along the whole orbit of `v`. Conversely, an infinite orbit from
+`v > 0` makes the trajectory of `8 * v + 1` avoid 5 and 7 without ever reaching 1.
+
+The hypothesis `0 < f 0` is needed: the constant sequence 0 is an infinite orbit (`0` is a fixed
+point of `H`, the cycle `1 → 4 → 2 → 1` seen through `n = 8 * v + 1`). The right side is not true
+for a trivial reason either: from `4 ^ N` there is an orbit of `N` steps,
+`4 ^ N ↦ 3 * 4 ^ (N - 1) ↦ … ↦ 3 ^ N`, for every `N`; and orbits do stop, for example `7 ↦ 8 ↦ 6`.
+The avoidance hypothesis includes the start (`k = 0`), as in the open statement. Read on the
+integers, both sides fail, and at the same place: `H (-1) = -1`, and `n = -7` lies on the cycle
+`-5 → -14 → -7 → -20 → -10 → -5`, which avoids 5 and 7 modulo 8 without reaching 1; so a proof of
+either side must use that the numbers are positive. O. J. Said Duran's files (a public repository
+with no license; read in source, nothing copied) define `H` in Lean as an option-valued function
+with its iteration, characterize its graph by the same pair of conditions as `YahHStep` (a theorem
+`caracterizacion`), and prove the runs of each branch and the affine identity of the return map with
+one run of each kind; they have no equivalence with the statement for 5 and 7. H. Nashida reports
+following every orbit of `H` from a start below `2 ^ 88`
+(harappa/collatz-matrix-interpretation-barriers; read, not checked here). We found no earlier formal
+proof of the equivalence in the sources we searched. It says nothing about whether the orbits of `H`
+are finite; the statement for 5 and 7 stays open. -/
+theorem fiveSeven_iff_yahHStep :
+    (∀ n, 0 < n → (∀ k, iter k n % 8 ≠ 5 ∧ iter k n % 8 ≠ 7) → ReachesOne n) ↔
+      ∀ f : Nat → Nat, 0 < f 0 → ¬ ∀ k, YahHStep (f k) (f (k + 1)) := by
   sorry
 
 /-- **Conditional on Rozier's lower bound hypothesis.** Suppose there is a constant `C` such that

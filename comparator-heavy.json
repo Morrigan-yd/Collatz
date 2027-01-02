@@ -11,6 +11,8 @@
     "Collatz.exists_shortIter_lt_poly",
     "Collatz.circuit_eq_one",
     "Collatz.not_isParadoxical_of_circuit",
+    "Collatz.no_one_return_cycle",
+    "Collatz.iter_ne_of_one_return",
     "Collatz.isParadoxical_bounded_of_delay",
     "Collatz.finite_isParadoxical_of_delay",
     "Collatz.isParadoxical_bounded_of_lowerBoundHypothesis",

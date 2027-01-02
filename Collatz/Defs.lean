@@ -118,4 +118,13 @@ constant exists exactly when a whole one does. -/
 def LowerBoundHypothesis : Prop :=
   ∃ C, ∀ n j, 0 < n → 0 < j → ¬ (n = 1 ∧ j = 1) → EntropyBound C n j
 
+/-- `YahHStep v w`: the partial map `H` of Yolcu, Aaronson and Heule (2023, before their
+Proposition 4.15) is defined at `v` and sends it to `w`. `H` sends `v` to `3v/4` if
+`v ≡ 0 (mod 4)` and to `(9v + 1)/8` if `v ≡ 7 (mod 8)`, and is undefined at every other `v`; the
+relation states both branches without division. For example `YahHStep 4 3` and `YahHStep 7 8`,
+and `YahHStep 1 w` for no `w`. Through `n = 8 * v + 1`, one step of `H` is three steps (first
+branch) or five steps (second branch) of the trajectory of `n`. -/
+def YahHStep (v w : Nat) : Prop :=
+  (v % 4 = 0 ∧ 3 * v = 4 * w) ∨ (v % 8 = 7 ∧ 9 * v + 1 = 8 * w)
+
 end Collatz
