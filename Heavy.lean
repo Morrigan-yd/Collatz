@@ -11,6 +11,7 @@ public import Heavy.Circuits
 public import Heavy.OneReturn
 public import Heavy.ParadoxDelay
 public import Heavy.LowerBoundDelay
+public import Heavy.StoppingTime
 public import Heavy.Bursts
 public import Heavy.FewBurstsCheck
 public import Heavy.FewBurstsRuns

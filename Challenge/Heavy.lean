@@ -337,6 +337,74 @@ theorem finite_isParadoxical_of_lowerBoundHypothesis (hL : LowerBoundHypothesis)
     {p : ℕ × ℕ | IsParadoxical p.1 p.2}.Finite := by
   sorry
 
+/-- **Conditional on a polylogarithmic bound on stopping times.** Suppose that every number
+`y ≥ 2` that ever falls below itself under the shortcut map does so within `A * (log y) ^ K`
+shortcut steps (natural logarithm; some real `A` and natural `K`). Then there is `J` such that in
+every paradoxical sequence of length `j > J` the least of its first `j` terms never falls below
+itself: no later term of its trajectory is smaller. The proof follows the record lows of the
+trajectory from the start down to that least term, assuming that it does fall below itself. While
+a record is at least a threshold of order `F ^ 10`, where `F` bounds the number of steps that the
+hypothesis gives for the numbers up to the start, the gap bound `logGap_nine` makes the next
+record smaller by a fixed factor; below the threshold the records are distinct whole numbers.
+With the least-term bound of `isParadoxical_min_le_poly` (the proof uses its form
+`isParadoxical_min_le_of_logGap` with `logGap_nine`, `j ^ 10 / (3 * log (4 / 3))`), this bounds
+`j` by a polynomial in `log j`, which fails for large `j`.
+
+The hypothesis restricts only the numbers that do fall below themselves; it says nothing about a
+number that never does. It follows from the logarithmic bound on the delay of
+`isParadoxical_bounded_of_delay` (a number above 1 that reaches 1 has fallen below itself by
+then) and is open; it is not known to imply the Collatz conjecture, and as far as is known it is
+consistent with a nontrivial cycle or a divergent trajectory. For `K = 1` it needs `A ≥ 17.9`:
+27 first falls below itself after 59 steps. The bound `J` is only claimed to exist, and the one
+the argument gives is astronomically large: for `K = 1` and `A = 18` it reaches a contradiction
+only for lengths above about `10 ^ 61`. The statement is qualitative.
+
+The argument uses the `+ 1` of the odd steps only through sizes. It holds as well for the map
+`3x + 5` with the analogous hypothesis, conclusion included, and there long paradoxical sequences
+do exist: in computations up to `4 * 10 ^ 6` they sit on least terms that never fall below
+themselves, numbers on the cycles of that map or leading into them. So this theorem hands the
+question of long paradoxical sequences over to the cycle and divergence problems and adds nothing
+to them. For the map `3x - 1` there are no paradoxical sequences at all. The ingredients, the
+chain of record lows and the gap bound, are standard; we found no earlier statement of the
+theorem in the sources we searched. -/
+theorem isParadoxical_min_stays_of_stoppingTime {A : ℝ} {K : ℕ}
+    (hs : ∀ y : ℕ, 1 < y → (∃ s, shortIter s y < y) →
+      ∃ s : ℕ, (s : ℝ) ≤ A * Real.log y ^ K ∧ shortIter s y < y) :
+    ∃ J, ∀ n j, IsParadoxical n j → J < j →
+      ∃ i, i < j ∧ (∀ t, t < j → shortIter i n ≤ shortIter t n) ∧
+        ∀ s, shortIter i n ≤ shortIter s (shortIter i n) := by
+  sorry
+
+/-- **Conditional on a polylogarithmic bound on stopping times.** Under the hypothesis of the
+theorem above, the lengths of the paradoxical sequences are bounded exactly when every positive
+number reaches 1. One direction needs no hypothesis: it is `conjecture_of_isParadoxical_bounded`
+(Rozier and Terracol's Corollary 3.3). For the other, under the Collatz conjecture every number
+above 2 falls below itself, so by the theorem above no paradoxical sequence is longer than its
+`J`; without a hypothesis of this kind it is not known whether the conjecture bounds the lengths.
+The hypothesis is open and not known to imply the conjecture. The theorem does not bring either
+side closer: under the hypothesis they are the same open problem, which by the remarks on `3x + 5`
+above is a problem about cycles and divergent trajectories. The bound is only claimed to exist. We
+found no earlier statement of the theorem in the sources we searched. -/
+theorem isParadoxical_bounded_iff_conjecture_of_stoppingTime {A : ℝ} {K : ℕ}
+    (hs : ∀ y : ℕ, 1 < y → (∃ s, shortIter s y < y) →
+      ∃ s : ℕ, (s : ℝ) ≤ A * Real.log y ^ K ∧ shortIter s y < y) :
+    (∃ B, ∀ n j, IsParadoxical n j → j ≤ B) ↔ ∀ n, 0 < n → ReachesOne n := by
+  sorry
+
+/-- **Conditional on a polylogarithmic bound on the delay.** If every `n ≥ 2` reaches 1 within
+`A * (log n) ^ K` shortcut steps (natural logarithm; some real `A` and natural `K`), then the
+lengths of the paradoxical sequences are bounded. For `K = 1` this is
+`isParadoxical_bounded_of_delay` (take `K := 1`; `x ^ 1 = x`). It is Rozier and Terracol's
+argument (2026, end of Section 6) with a polynomial in the logarithm in place of a linear
+function. Here it follows from the theorem above: the hypothesis gives the Collatz conjecture, and
+it gives the stopping-time hypothesis with the same `A` and `K`. The hypothesis is open and
+implies the Collatz conjecture by itself, so this theorem does not reduce the conjecture to
+anything weaker. The bound is only claimed to exist. -/
+theorem isParadoxical_bounded_of_polylog_delay {A : ℝ} {K : ℕ}
+    (hd : ∀ n : ℕ, 1 < n → ∃ k : ℕ, (k : ℝ) ≤ A * Real.log n ^ K ∧ shortIter k n = 1) :
+    ∃ B, ∀ n j, IsParadoxical n j → j ≤ B := by
+  sorry
+
 /-- A paradoxical sequence of length `j` with at most `R` bursts (maximal runs of odd terms among
 its first `j` terms, `shortBursts`) satisfies `2 ^ (j * 5 ^ R) ≤ (4 * j ^ 10) ^ ((2 * R + 1)
 * 8 ^ R)`. There is no hypothesis. The left side grows exponentially in `j` and the right side

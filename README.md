@@ -3,8 +3,8 @@
 A machine-checked ladder of results around the Collatz conjecture, in Lean 4 and Mathlib.
 
 **This repository does not contain a proof of the Collatz conjecture.** The conjecture is open,
-and it is stated here as an open statement. What is here: 96 statements in four lists, of which
-88 are proved and 8 are open. A statement counts as proved only when `lake comparator --paranoid`
+and it is stated here as an open statement. What is here: 99 statements in four lists, of which
+91 are proved and 8 are open. A statement counts as proved only when `lake comparator --paranoid`
 accepts its proof: the proof has exactly the statement written in the list, uses no axiom beyond
 `propext`, `Quot.sound` and `Classical.choice`, and is accepted by Lean's kernel and the
 independent checkers bundled with it (see [What "verified" means](#what-verified-means)).
@@ -85,7 +85,7 @@ libraries supply the proofs, and a comparator file names the proved ones.
 |---|---|---|---|---|---|
 | 1 | [`Challenge.lean`](Challenge.lean) | nothing | `Collatz` | `comparator.json` | 47 proved, 8 open |
 | 2 | [`Challenge/Analytic.lean`](Challenge/Analytic.lean) | list 1, Mathlib | `Collatz` | `comparator-analytic.json` | 16 proved |
-| 3 | [`Challenge/Heavy.lean`](Challenge/Heavy.lean) | lists 1 and 2 | `Heavy` | `comparator-heavy.json` | 22 proved |
+| 3 | [`Challenge/Heavy.lean`](Challenge/Heavy.lean) | lists 1 and 2 | `Heavy` | `comparator-heavy.json` | 25 proved |
 | 4 | [`Challenge/Range.lean`](Challenge/Range.lean) | list 1 | `Range` | `comparator-range.json` | 3 proved |
 
 List 1 can be read and judged without the rest of the repository. List 2 holds statements that
@@ -184,6 +184,9 @@ def CoefficientStoppingTimeConjecture : Prop :=
 | `isParadoxical_bounded_of_logGap_of_delay` | 2 | **If** `LogGap c μ` and every n ≥ 2 reaches 1 within α·log n steps of T: the lengths are bounded |
 | `isParadoxical_bounded_of_delay` | 3 | **If** every n ≥ 2 reaches 1 within α·log n steps of T: the lengths are bounded |
 | `finite_isParadoxical_of_delay` | 3 | **If** the same: there are finitely many paradoxical sequences |
+| `isParadoxical_min_stays_of_stoppingTime` | 3 | **If** every y ≥ 2 that falls below itself does so within A·(log y)^K steps of T: in every long enough paradoxical sequence the least of the first j terms never falls below itself |
+| `isParadoxical_bounded_iff_conjecture_of_stoppingTime` | 3 | **If** the same: the lengths are bounded exactly when every positive number reaches 1 |
+| `isParadoxical_bounded_of_polylog_delay` | 3 | **If** every n ≥ 2 reaches 1 within A·(log n)^K steps of T: the lengths are bounded |
 | `isParadoxical_of_shortIter_eq_add_one` | 3 | If T^j(n) = n + 1 with n ≠ 1 and (n, j) ≠ (3, 3), the j steps from n are paradoxical (their Lemma B.2) |
 
 ### Paradoxical sequences with few bursts
