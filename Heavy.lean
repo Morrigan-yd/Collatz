@@ -9,11 +9,14 @@ public import Heavy.Matveev
 public import Heavy.MCycles
 public import Heavy.Circuits
 public import Heavy.OneReturn
+public import Heavy.TwoReturn
 public import Heavy.ParadoxDelay
 public import Heavy.LowerBoundDelay
 public import Heavy.StoppingTime
 public import Heavy.Bursts
 public import Heavy.FewBurstsCheck
+public import Heavy.FewBurstsBudget
+public import Heavy.FewBurstsSearch
 public import Heavy.FewBurstsRuns
 public import Heavy.FewBursts
 public import Heavy.NearCycles

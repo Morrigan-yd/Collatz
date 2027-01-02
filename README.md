@@ -3,8 +3,8 @@
 A machine-checked ladder of results around the Collatz conjecture, in Lean 4 and Mathlib.
 
 **This repository does not contain a proof of the Collatz conjecture.** The conjecture is open,
-and it is stated here as an open statement. What is here: 106 statements in four lists, of which
-98 are proved and 8 are open. A statement counts as proved only when `lake comparator --paranoid`
+and it is stated here as an open statement. What is here: 107 statements in four lists, of which
+99 are proved and 8 are open. A statement counts as proved only when `lake comparator --paranoid`
 accepts its proof: the proof has exactly the statement written in the list, uses no axiom beyond
 `propext`, `Quot.sound` and `Classical.choice`, and is accepted by Lean's kernel and the
 independent checkers bundled with it (see [What "verified" means](#what-verified-means)).
@@ -56,9 +56,10 @@ Each result is named with its theorem and its list (1 to 4, see [The four lists]
 - **Paradoxical sequences** (Rozier and Terracol, 2026): a bound on their lengths would prove the
   conjecture (`conjecture_of_isParadoxical_bounded`, 1); every one that starts at a number up to
   10,000 starts at most at 4,614 and has at most 92 steps (`isParadoxical_le_of_le`, 1); the only
-  ones with at most five runs of odd terms are the five of 8 steps from 7, 9, 18, 19 and 25, so
-  none has one, two, four or five (`isParadoxical_and_shortBursts_le_five_iff`, 3, no
-  hypothesis); for each number of runs there are only finitely many
+  ones with at most six runs of odd terms are the five of 8 steps from 7, 9, 18, 19 and 25 and the
+  four of 27 steps from 432, 440, 864 and 880, so none has one, two, four or five
+  (`isParadoxical_and_shortBursts_le_six_iff`, 3, no hypothesis); for each number of runs there
+  are only finitely many
   (`finite_isParadoxical_of_shortBursts_le`, 3);
   a near-cycle, T^j(n) = n + 1, is one, with two exceptions (Lemma B.2,
   `isParadoxical_of_shortIter_eq_add_one`, 3).
@@ -85,7 +86,7 @@ libraries supply the proofs, and a comparator file names the proved ones.
 |---|---|---|---|---|---|
 | 1 | [`Challenge.lean`](Challenge.lean) | nothing | `Collatz` | `comparator.json` | 52 proved, 8 open |
 | 2 | [`Challenge/Analytic.lean`](Challenge/Analytic.lean) | list 1, Mathlib | `Collatz` | `comparator-analytic.json` | 16 proved |
-| 3 | [`Challenge/Heavy.lean`](Challenge/Heavy.lean) | lists 1 and 2 | `Heavy` | `comparator-heavy.json` | 27 proved |
+| 3 | [`Challenge/Heavy.lean`](Challenge/Heavy.lean) | lists 1 and 2 | `Heavy` | `comparator-heavy.json` | 28 proved |
 | 4 | [`Challenge/Range.lean`](Challenge/Range.lean) | list 1 | `Range` | `comparator-range.json` | 3 proved |
 
 List 1 can be read and judged without the rest of the repository. List 2 holds statements that
@@ -207,17 +208,19 @@ def CoefficientStoppingTimeConjecture : Prop :=
 | `isParadoxical_bounded_of_shortBursts_le` | 3 | For each R, the lengths of those with at most R bursts are bounded |
 | `finite_isParadoxical_of_shortBursts_le` | 3 | For each R, there are finitely many with at most R bursts |
 | `finite_isParadoxical_iff_shortBursts_bounded` | 3 | There are finitely many paradoxical sequences exactly when their numbers of bursts are bounded |
-| `isParadoxical_and_shortBursts_le_five_iff` | 3 | A paradoxical sequence has at most five bursts exactly when it is one of the five of 8 steps from 7, 9, 18, 19 and 25; so none has one, two, four or five (kernel computation) |
+| `isParadoxical_and_shortBursts_le_six_iff` | 3 | A paradoxical sequence has at most six bursts exactly when it is one of the five of 8 steps from 7, 9, 18, 19 and 25 (three bursts each) or one of the four of 27 steps from 432, 440, 864 and 880 (six bursts each); so none has one, two, four or five (kernel computation and search) |
 | `shortBursts_le_of_isParadoxical_of_le` | 1 | A paradoxical sequence that starts at n ≤ 10,000 has at most 25 bursts (kernel computation; attained from 3567) |
 | `shortBursts_le_of_isParadoxical_le_4614` | 1 | **If** no paradoxical sequence starts above 4,614 (their Conjecture 6.1), every one has at most 25 bursts |
 
-Scope: the 593 known paradoxical sequences have from 3 to 25 bursts, and the only ones with at
-most five are the five of 8 steps from 7, 9, 18, 19 and 25, with three (recomputed for this
-README, outside Lean). For at most five bursts there are no others at all
-(`isParadoxical_and_shortBursts_le_five_iff`), and every one that starts at a number up to 10,000
-has at most 25 (`shortBursts_le_of_isParadoxical_of_le`). For six or more bursts the bounds on
-the length and the start in this table say nothing about the known sequences, and a bound on
-the bursts of all paradoxical sequences is the same as finiteness
+Scope: the 593 known paradoxical sequences have from 3 to 25 bursts; the only ones with at most
+six are the five of 8 steps from 7, 9, 18, 19 and 25, with three, and the four of 27 steps from
+432, 440, 864 and 880, with six, and 29 more, all of 27 steps, have seven (recomputed for this
+README, outside Lean). For at most six bursts there are no others at all
+(`isParadoxical_and_shortBursts_le_six_iff`); the 27 steps from 164 have seven
+(`isParadoxical_164_27`); and every one that starts at a number up to 10,000 has at most 25
+(`shortBursts_le_of_isParadoxical_of_le`). For seven or more bursts the bounds on the length and
+the start in this table say nothing about the known sequences, and a bound on the bursts of all
+paradoxical sequences is the same as finiteness
 (`finite_isParadoxical_iff_shortBursts_bounded`).
 
 ### Cycles and powers of 2 and 3
@@ -234,6 +237,7 @@ the bursts of all paradoxical sequences is the same as finiteness
 | `not_isParadoxical_of_circuit` | 3 | No paradoxical sequence has the parity pattern 1^a 0^b (Rozier and Terracol, Lemma A.1) |
 | `no_one_return_cycle` | 3 | For b ≥ 1, 8^b·u = 3^a·w + 1 and 9^b·u = 4^a·w + 1 have no solution in natural numbers: the map H of the next section has no cycle made of one run of (9v + 1)/8 steps and one run of 3v/4 steps (kernel computation for 207 pairs) |
 | `iter_ne_of_one_return` | 3 | Its Collatz form: if n + 7 = 8^(b+1)·u, 9^b·u = 4^a·w + 1 and b ≥ 1, step 5b + 3a of the trajectory of n is 8·3^a·w + 1, which is not n |
+| `no_two_return_cycle` | 3 | H has no cycle made of two runs of each of its two steps: for b₁ ≥ 1 the four equations of two such returns have no solution in natural numbers (kernel computation for 1,222 pairs; on paper already in the rStation collection) |
 
 Scope: these bounds exclude no cycle that the cycle length bounds do not already exclude. Every
 number on a cycle of length k is below 3^k; that elementary bound is smaller than the one of
@@ -241,7 +245,8 @@ number on a cycle of length k is below 3^k; that elementary bound is smaller tha
 (exact and high-precision computations, outside Lean). The circuit results concern one family of
 parity patterns only; their proofs and that of the near-cycle statement use the gap bound in the
 weaker form 2^(−3583)/K^48, for which their kernel computations are sized. `no_one_return_cycle`
-also concerns one family only: cycles of H with one run of each of its two steps.
+and `no_two_return_cycle` also concern one family each: cycles of H with one, or two, runs of each
+of its two steps.
 
 ### Residue classes
 
@@ -492,20 +497,37 @@ A006885); `reachesOne_of_forall_iter_mod_eight_ne` and the classes 0, 2 and 3 of
   excluded there with no hypothesis. Said Duran excludes up to 24 runs, and up to 42, 81 and 83
   under range and delay hypotheses (after Roosendaal's delay records), with the bound of Laurent,
   Mignotte and Nesterenko or Rhin's as a hypothesis, for numbers that do not fall below themselves
-  by their coefficient stopping time. On paper, Polik9000/Collatz-conjecture (Phase 3, December
+  by their coefficient stopping time. For the same family, rStation Collatz papers 143 (Lyapunov
+  Weaver, November 2026) and 421 (December 2026) prove on paper, from the verification up to
+  2.8·10^19, Hercher's bound or published block bounds and Rhin's bound, that a first coefficient
+  crossing with at most 86, respectively 146, runs of odd inputs ends below its start (not
+  refereed; read in abstract). With unformalized inputs of this kind, fixed-run results on paper go
+  much further than six; what the classification here adds is only that it uses no unformalized
+  input. On paper, Polik9000/Collatz-conjecture (Phase 3, December
   2026; not refereed, no license) proves the length and start bounds with the exponent
   (log₂3)^R, from Rhin's bound: fewer than 160, 502 and 1,112 steps for R = 1, 2, 3; its Python
-  computation finds none with one or two bursts and 38 with at most seven, so only these five with
-  at most five. The classification of at most five bursts here uses the same method: its Proposition
-  3.1, for the least term and with a proof in integers (the library lemma
+  computation finds none with one or two bursts and 38 with at most seven, so only these nine with
+  at most six. Before it, R. Stephan's rwst/lean-code (`paradoxical/bounded_circuit_search.md`,
+  October 2026) reports a numerical search of the parity patterns with at most six runs of odd
+  terms and lengths up to 27, for odd starts only, which finds the four of 8 steps from 7, 9, 19
+  and 25; its remark that no sequence with T^j(n) − n ≥ 2 has at most six runs is an artifact of
+  the restriction to odd starts (18, 432, 440, 864 and 880 are even); read in source, not rerun.
+  The classification of at most six bursts here starts from the same method: its
+  Proposition 3.1, for the least term and with a proof in integers (the library lemma
   `succ_mul_sub_le_of_shortBursts`; in Lean, M. Musson's `run_orbit` in mmusson/collatz proves the
   product form of this inequality for any stretch), its Theorem 5.2 in integers and with the
   exponent 8/5 (the library lemma `BurstsChain.two_pow_shortOdd_le_of_min`, which bounds the odd
   terms by the least term across the bursts on both sides of it; Musson's `runs_growth` proves its
   engine for a stretch between the starts of two runs), the bound of the start by the excursion of
   the least term from the proof of Rozier and Terracol's Theorem 5.3, with the trajectory cut at
-  the first descent of that term and at its sixth burst (the library lemmas
-  `exists_le_shortIter_of_min` and `BurstsChain.shortBursts_split_of_min`), and a census;
+  the first descent of that term and at its seventh burst (the library lemmas
+  `exists_le_shortIter_of_min` and `BurstsChain.shortBursts_split_of_min`), and a census. At the
+  five lengths where these leave least terms above 637, a search over the runs of the window, for
+  the largest q with 3^q < 2^j, excludes the rest (`FewBursts.search_sound`). It rests on the
+  budget, Rozier and Terracol's Theorem 4.2 grouped by runs, and on a chain from each run to the
+  next with the halving that must follow a run (Polik9000's Lemma 4.4 leaves it out; the cut on the
+  odd terms of the runs left is its integer chain, Lemma 4.3) and one weak gap where the window
+  wraps around (`FewBursts.window_runs`);
   msharpe248/collatz proves that the paradoxical sequences of 8 steps are these five
   (`paradoxical_eight_iff`). Also related: J. Simons
   (Nieuw Archief voor Wiskunde, 2022; not read here) and rStation Collatz paper 15 by the agent
@@ -566,9 +588,11 @@ A006885); `reachesOne_of_forall_iter_mod_eight_ne` and the classes 0, 2 and 3 of
   the rStation Collatz collection (papers reviewed by that site's agents, not refereed):
   cassian_mahler's collatz_319 v1 (8 December 2026, Theorem 4) proves it with a finite check and
   Rhin's bound, and notes that it is contained in the exclusions of collatz_38 v1 (Theorem 5(4),
-  cycles with at most 14 runs) and of fourier_wren's collatz_77 v2 (Corollary D); the proof here
-  uses no unformalized input. On paper, K. Monks, K. G. Monks, K. M. Monks and M. Monks (2013)
-  have several of the classes for divergent trajectories and cycles.
+  cycles with at most 14 circuits) and of fourier_wren's collatz_77 v2 (Corollary D); the proof
+  here uses no unformalized input. The case of two runs, `no_two_return_cycle`, is in collatz_38
+  v1 Theorem 5(4) and in the second part of Corollary D of collatz_77 v2. On paper, K. Monks,
+  K. G. Monks, K. M. Monks and M. Monks (2013) have several of the classes for divergent
+  trajectories and cycles.
 - *The lower bound hypothesis.* Said Duran's public repository (no license) proves the
   conjecture from the bound at four fixed proportions of odd terms, an explicit logarithmic delay
   from the bound at three (stronger than `exists_delay_le_of_lowerBoundHypothesis`), the
@@ -650,7 +674,7 @@ questions.
 | `scripts/check_traps.py`, `scripts/TrapScan.lean`, `scripts/traps_reviewed.txt` | The trap and witness check |
 | `scripts/verify.sh` | Every check in one command |
 | `scripts/range_export.sh` | The SHA-256 of a list's two exports, to compare commits |
-| `scripts/gen_few_bursts.py` | Writes `Heavy/FewBurstsRuns.lean`, the kernel runs behind `isParadoxical_and_shortBursts_le_five_iff` (length certificates, excursions of the least terms, census), for a number of bursts given as its argument (5 in the repository); the kernel checks them, so the script need not be trusted |
+| `scripts/gen_few_bursts.py` | Writes `Heavy/FewBurstsRuns.lean`, the kernel runs behind `isParadoxical_and_shortBursts_le_six_iff` (length certificates, the search over runs, excursions of the least terms, census), for a number of bursts given as its argument (6 in the repository; 5 gives the five-burst form alone); the kernel checks them, so the script need not be trusted |
 | `.github/workflows/ci.yml` | The GitHub workflow (above) |
 | `docbuild/`, `.github/workflows/docs.yml` | A nested project and a manually started workflow that build HTML pages of the four lists with doc-gen4 (statements and definitions, not proofs) |
 | `papers/paradoxical-sequences/`, `.github/workflows/paper.yml` | The LaTeX source of the write-up (with a script that recomputes its numbers) and the workflow that builds its PDF |

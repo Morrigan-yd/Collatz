@@ -32,12 +32,15 @@ with small numbers only and a step by `bernoulli`).
 
 **Lengths.** For each length `j < J0`, with `q*` the largest `q` with `3 ^ q < 2 ^ j`, a
 certificate (`certOk`, checked length by length by `certRun`) shows that the first two
-inequalities exclude the length or leave `m + 2 ≤ M1` (`cert_sound`).
+inequalities exclude the length or leave `m + 2 ≤ M1` (`cert_sound`). Where it does neither, the
+search over runs of `Heavy/FewBurstsSearch.lean` takes over (`lengthOk_of_search`).
 
 **Start.** From every `m` with `3 ≤ m ≤ M1 - 2`, every term before the trajectory first falls
 below `m`, and before `R + 1` bursts have begun, is at most a bound `tb` (`tailRange`,
 `tailRange_sound`); so `n ≤ tb` by the third fact. (A least term `m ≤ 2` is impossible: the
-trajectory of such an `m` stays at most 2.) All of this is `start_le_of_data`.
+trajectory of such an `m` stays at most 2.) All of this is `start_le_of_data`, with certificates
+only, and `start_le_of_budget` (`Heavy/FewBurstsSearch.lean`), with the search where they do not
+suffice.
 
 **Census.** Every trajectory from `3 ≤ n ≤ tb` is followed, with its number of odd terms, its
 power of 2 and its bursts, until it reaches 1 or 2 or an `(R + 1)`-th burst begins (`census`,

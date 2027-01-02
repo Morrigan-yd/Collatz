@@ -46,7 +46,7 @@ place of `8 / 5`.
 Core Lean only, like `Collatz/BurstsLeast.lean`, on which it builds. The counting lemmas of the
 first section were moved here from `Collatz/Bursts.lean`, which imports this file. None of these
 is a statement of the lists; the chain inequality is used in the proof of
-`isParadoxical_and_shortBursts_le_five_iff` (`Heavy/FewBursts.lean`).
+`isParadoxical_and_shortBursts_le_six_iff` (`Heavy/FewBursts.lean`).
 -/
 
 @[expose] public section
