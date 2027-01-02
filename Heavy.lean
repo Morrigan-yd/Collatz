@@ -22,3 +22,8 @@ public import Heavy.FewBurstsRuns
 public import Heavy.FewBursts
 public import Heavy.NearCycles
 public import Heavy.ParadoxStart
+public import Heavy.CorridorCount
+public import Heavy.Corridor
+public import Heavy.CorridorDescent
+public import Heavy.CorridorTenRuns
+public import Heavy.CorridorTen

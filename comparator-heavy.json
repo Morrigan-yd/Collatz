@@ -29,7 +29,8 @@
     "Collatz.finite_isParadoxical_of_shortBursts_le",
     "Collatz.finite_isParadoxical_iff_shortBursts_bounded",
     "Collatz.isParadoxical_and_shortBursts_le_seven_iff",
-    "Collatz.isParadoxical_of_shortIter_eq_add_one"
+    "Collatz.isParadoxical_of_shortIter_eq_add_one",
+    "Collatz.coefficientStoppingTime_of_coefficient_le_ten_thirds"
   ],
   "definition_names": [],
   "permitted_axioms": [

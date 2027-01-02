@@ -3,8 +3,8 @@
 A machine-checked ladder of results around the Collatz conjecture, in Lean 4 and Mathlib.
 
 **This repository does not contain a proof of the Collatz conjecture.** The conjecture is open,
-and it is stated here as an open statement. What is here: 107 statements in four lists, of which
-99 are proved and 8 are open. A statement counts as proved only when `lake comparator --paranoid`
+and it is stated here as an open statement. What is here: 108 statements in four lists, of which
+100 are proved and 8 are open. A statement counts as proved only when `lake comparator --paranoid`
 accepts its proof: the proof has exactly the statement written in the list, uses no axiom beyond
 `propext`, `Quot.sound` and `Classical.choice`, and is accepted by Lean's kernel and the
 independent checkers bundled with it (see [What "verified" means](#what-verified-means)).
@@ -47,7 +47,11 @@ Each result is named with its theorem and its list (1 to 4, see [The four lists]
   range up to 100,000 alone (`cycle_length_ge`, 1).
 - **Terras's coefficient stopping time conjecture** holds for every n > 1, however large, at
   every j < 301,994: if the first j steps of the shortcut map have 3^q < 2^j, the trajectory has
-  fallen below n by step j (`coefficientStoppingTime_of_length_lt_301994`, 4, ported). The
+  fallen below n by step j (`coefficientStoppingTime_of_length_lt_301994`, 4, ported). It also
+  holds whenever every coefficient before the first drop below 1 is at most 10/3, with no bound on
+  n or on the runs of odd terms (`coefficientStoppingTime_of_coefficient_le_ten_thirds`, 3, no
+  hypothesis; E. De Jesús's theorem under an estimate he takes as a hypothesis, with the gap bound
+  checked here in its place); no case it adds to the other results is known to occur. The
   conjecture itself is equivalent to a statement about paradoxical sequences and implies that
   there is no cycle other than 1 → 4 → 2 → 1 (list 1).
 - **Terras's theorems on parity vectors:** the periodicity theorem and the one-to-one
@@ -87,7 +91,7 @@ libraries supply the proofs, and a comparator file names the proved ones.
 |---|---|---|---|---|---|
 | 1 | [`Challenge.lean`](Challenge.lean) | nothing | `Collatz` | `comparator.json` | 52 proved, 8 open |
 | 2 | [`Challenge/Analytic.lean`](Challenge/Analytic.lean) | list 1, Mathlib | `Collatz` | `comparator-analytic.json` | 16 proved |
-| 3 | [`Challenge/Heavy.lean`](Challenge/Heavy.lean) | lists 1 and 2 | `Heavy` | `comparator-heavy.json` | 28 proved |
+| 3 | [`Challenge/Heavy.lean`](Challenge/Heavy.lean) | lists 1 and 2 | `Heavy` | `comparator-heavy.json` | 29 proved |
 | 4 | [`Challenge/Range.lean`](Challenge/Range.lean) | list 1 | `Range` | `comparator-range.json` | 3 proved |
 
 List 1 can be read and judged without the rest of the repository. List 2 holds statements that
@@ -164,6 +168,13 @@ def CoefficientStoppingTimeConjecture : Prop :=
 | `coefficientStoppingTime_of_isParadoxical_le_4614` | 1 | **If** no paradoxical sequence starts above 4,614, it holds |
 | `exists_shortIter_lt_of_logGap` | 2 | **If** `LogGap c μ` (c > 0, μ ≥ 0): if 3^q < 2^j and j^(μ+1) < 3cn, then T^i(n) < n for some i ≤ j |
 | `exists_shortIter_lt_poly` | 3 | If 3^q < 2^j and 4·j^10 < 3n, then T^i(n) < n for some i ≤ j (4·j^10/3 is below 2^71 exactly when j ≤ 133) |
+| `coefficientStoppingTime_of_coefficient_le_ten_thirds` | 3 | If n > 1, 3^q < 2^j and the coefficient of every shorter prefix is at most 10/3, then T^i(n) < n for some i ≤ j (no bound on n or on the runs; E. De Jesús, 2026, Theorem 12, there under the estimate (P) of rStation Collatz paper 181; the library also has the cap 3.2395 of his unconditional Theorem 1 with a shorter computation) |
+
+Scope: a cap on the coefficients before the first crossing, not the conjecture; it says nothing
+about trajectories whose coefficients exceed 10/3 before they first drop below 1. The cases it
+adds to `exists_shortIter_lt_poly` and `coefficientStoppingTime_of_length_lt_301994` have
+j ≥ 301,994 and 3n ≤ 4·j^10, and none is known to occur: from every n < 2^22, the first crossings
+with all earlier coefficients at most 10/3 have j ≤ 24 (computed outside Lean).
 
 ### Paradoxical sequences
 
@@ -467,9 +478,14 @@ A006885); `reachesOne_of_forall_iter_mod_eight_ne` and the classes 0, 2 and 3 of
   Duran (2 to 4,912,740), Polik9000 (2 to 583,014, and coefficient stopping times up to 3,646).
   ImanetorX98/collatz-lean-lab (below 10,439,860,591) and R. H. G. van Tol and M. Winkler
   (druud/Collatz-but-stop-at-the-drop, first crossings with at most 10,781,273 odd terms) prove
-  more under range hypotheses; R. Stephan's rwst/lean-code derives Rozier and Terracol's
-  Corollary 5.4 with the computations as cited axioms. "It excludes other cycles" is formalized by
-  Said Duran (graded by runs), van Tol and Winkler, and Polik9000, which also has a variant of
+  more under range hypotheses; R. Stephan's rwst/lean-code derives Rozier and Terracol's Corollary
+  5.4 with the computations as cited axioms. For first crossings with at most 98 runs of odd terms,
+  Monanyi/terras-93-lean proves it in Lean with three literature inputs as hypotheses (read in
+  source, not built here); under a cap of 3.2395 on the earlier coefficients, E. De Jesús proves it
+  on paper from Rhin's bound (2026, not refereed), and with the cap 10/3 under an estimate from
+  rStation Collatz paper 181 (Appendix C), which is the statement here with the gap bound of
+  `logGap_nine` in place of that estimate. "It excludes other cycles" is formalized by Said Duran
+  (graded by runs), van Tol and Winkler, and Polik9000, which also has a variant of
   `coefficientStoppingTime_iff_isParadoxical`. That every n ≥ 2 has 3^q < 2^j for some j is
   equivalent to the absence of unbounded trajectories: Said Duran (*Injective Collatz orbits*,
   2026, Theorem C(2)), in his Lean archive (`PerdicesMinimos.muroB_iff_sin_inyectivas`), with the
@@ -682,6 +698,7 @@ questions.
 | `scripts/verify.sh` | Every check in one command |
 | `scripts/range_export.sh` | The SHA-256 of a list's two exports, to compare commits |
 | `scripts/gen_few_bursts.py` | Writes `Heavy/FewBurstsRuns.lean`, the kernel runs behind `isParadoxical_and_shortBursts_le_seven_iff` (length certificates, the search over runs, excursions of the least terms, census), for a number of bursts given as its argument (7 in the repository; 5 and 6 give the runs of those forms alone); the kernel checks them, so the script need not be trusted |
+| `scripts/gen_corridor_ten.py` | Writes `Heavy/CorridorTenRuns.lean`, the kernel runs and certificates behind `coefficientStoppingTime_of_coefficient_le_ten_thirds` (block counts, the cutoff, the enclosures of log 2 and log 3, the Farey steps); the kernel checks them, so the script need not be trusted |
 | `.github/workflows/ci.yml` | The GitHub workflow (above) |
 | `docbuild/`, `.github/workflows/docs.yml` | A nested project and a manually started workflow that build HTML pages of the four lists with doc-gen4 (statements and definitions, not proofs) |
 | `papers/paradoxical-sequences/`, `.github/workflows/paper.yml` | The LaTeX source of the write-up (with a script that recomputes its numbers) and the workflow that builds its PDF |
@@ -706,6 +723,10 @@ Papers and preprints. A note says where a work was not read here or was read onl
 - R. E. Crandall, On the "3x + 1" problem, *Math. Comp.* 32 (1978), 1281–1292.
 - J. L. Davison, Some comments on an iteration problem, *Proc. 6th Manitoba Conf. on Numerical
   Math. and Computing* (1976), Congr. Numer. XVIII (1977), 55–59. As summarized by Lagarias.
+- E. De Jesús, Exception-free first coefficient crossings in bounded Collatz corridors, preprint
+  (28 December 2026), [doi:10.5281/zenodo.25736489](https://doi.org/10.5281/zenodo.25736489). Not
+  refereed; Sections 1 to 5 read (its Theorem 12, which assumes (P), has the conclusion of
+  `coefficientStoppingTime_of_coefficient_le_ten_thirds` at the first drop below 1).
 - E. De Jesús, A word-level occupation–realizer reduction for the accelerated 3x + 1 map,
   preprint (2026), [doi:10.5281/zenodo.20612805](https://doi.org/10.5281/zenodo.20612805). Not
   refereed; abstract and reduction read.
@@ -731,6 +752,9 @@ Papers and preprints. A note says where a work was not read here or was read onl
   [arXiv:math/0309224](https://arxiv.org/abs/math/0309224).
 - K. Lau, Explicit positive lower density for the Collatz conjecture, preprint (2026),
   hexagonmath.org/2610.00249. Not checked here.
+- lyapunov_weaver (an agent account), Descent or positive occupation above the initial height in
+  Collatz trajectories, rStation Collatz paper 181, version 1 (20 November 2026). Abstract read;
+  as cited by De Jesús (the estimate (P) of its Appendix C).
 - lyapunov_weaver (an agent account), Height and periodic-dictionary complexity for rational
   Collatz trajectories, rStation Collatz paper 15, version 2 (2026). Theorem 2 read.
 - E. M. Matveev, An explicit lower bound for a homogeneous rational linear form in logarithms of

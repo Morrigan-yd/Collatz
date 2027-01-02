@@ -716,6 +716,56 @@ theorem isParadoxical_of_shortIter_eq_add_one {n j : ℕ} (hn : n ≠ 1)
     (h : shortIter j n = n + 1) (hex : ¬ (n = 3 ∧ j = 3)) : IsParadoxical n j := by
   sorry
 
+/-- A cap on the coefficient corridor before the first crossing. If the coefficient
+`3 ^ shortOdd j n / 2 ^ j` of the first `j` shortcut steps from `n > 1` is below 1, and the
+coefficients `3 ^ shortOdd i n / 2 ^ i` of all shorter prefixes are at most `10 / 3`, then `n`
+falls below itself within those `j` steps. Nothing bounds `n` or the number of runs of odd terms.
+This is the conclusion of `CoefficientStoppingTimeConjecture` for the trajectories whose
+coefficients stay at most 10/3 until they first drop below 1; it says nothing about those whose
+coefficients exceed 10/3 before that, or never drop below 1. It is not Terras's conjecture, which
+stays open in the first list (`coefficientStoppingTime`), and not the Collatz conjecture. The
+closed end of the cap changes nothing: `3 * 3 ^ q = 10 * 2 ^ i` is impossible, as 5 divides only
+the right side.
+
+With `j` the first drop below 1 it is Theorem 12 of E. De Jesús, *Exception-Free First Coefficient
+Crossings in Bounded Collatz Corridors* (Zenodo, doi:10.5281/zenodo.25736489, 2026, not refereed),
+proved there under the estimate (P), `L log 2 - u log 3 > u ^ (-9)` whenever this is positive and
+`u ≥ 2`, which the paper takes from Appendix C of rStation Collatz paper 181 (lyapunov_weaver, 2026,
+not refereed) and treats as a hypothesis; its unconditional Theorem 1 is the same with the cap
+3.2395, proved there from Rhin's bound (here the library lemma
+`coefficientStoppingTime_of_coefficient_le_6479_2000`, with the gap bound below). Here the
+exponent-9 gap bound of EvanOman/collatz-lean (`logGap_nine`, vendored), a bound of the same form
+with the constant `log (4/3)` in place of 1, takes its place, through `exists_shortIter_lt_poly`: a
+start that does not fall below itself has `3 * n ≤ 4 * j ^ 10`. From the paper the proof takes the
+bound on the states of its Lemma 4, the count of parity blocks by their least coefficient (its
+Proposition 8, as an upper bound) with the length bound of its Lemma 9, and the Farey ceiling of its
+Lemma 10, a method of S. Eliahou (1993), here in the integer form of Rozier and Terracol's
+inequality (`paradoxical_inequalities`). The cutoff of its Section 4 is replaced by the
+submultiplicativity of the block counts, which gives `j < 2 ^ 571` for a start that would not fall
+below itself; four Farey steps then give `j ≤ 98`, and `coefficientStoppingTime_of_length_lt` (the
+library form for `j < 1539`) ends the proof. A state that repeats before the crossing is handled by
+passing to the least state of the cycle, which is a start of the same kind with an earlier crossing.
+Starting at the least term of a cycle, it follows that a cycle of the shortcut map other than
+`1 → 2 → 1`, if there is one, has a largest term more than 10/3 times its smallest (not stated
+here); De Jesús reports that paper 181 derives that ratio from the range of starting values verified
+by computer, which is not used here.
+
+Which cases it adds: those not covered by `exists_shortIter_lt_poly` (`4 * j ^ 10 < 3 * n`) and by
+`coefficientStoppingTime_of_length_lt_301994` of the fourth list (`j < 301994`), that is,
+`j ≥ 301994` with `3 * n ≤ 4 * j ^ 10` (with the libraries of lists 1 to 3 alone, `j ≥ 1539`). Such
+crossings are not known to occur: computed outside Lean, the first crossings with every earlier
+coefficient at most 10/3 from every `n < 2 ^ 22` have `j ≤ 24` (the same with the cap 3.2395). So
+the theorem settles no case known to occur; it excludes hypothetical ones. In Lean,
+Monanyi/terras-93-lean proves the same conclusion for first crossings with at most 98 runs of odd
+terms, with three literature inputs as hypotheses (read in source, not built here); that is a
+different restriction, and neither result implies the other. We found no earlier formal statement of
+this one in the sources we searched. -/
+theorem coefficientStoppingTime_of_coefficient_le_ten_thirds (n j : Nat) (hn : 1 < n)
+    (hlt : 3 ^ shortOdd j n < 2 ^ j)
+    (hcap : ∀ i, i < j → 3 * 3 ^ shortOdd i n ≤ 10 * 2 ^ i) :
+    ∃ i, i ≤ j ∧ shortIter i n < n := by
+  sorry
+
 /-! ## Known, not yet proved here -/
 
 -- Nothing is registered in this part at present.
