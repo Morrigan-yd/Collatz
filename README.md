@@ -476,9 +476,10 @@ A006885); `reachesOne_of_forall_iter_mod_eight_ne` and the classes 0, 2 and 3 of
   polynomial bound on the least odd term and the delay argument (with Rhin's bound as an axiom);
   visvirial has Theorem 2.4 in whole numbers, Theorem 3.2 and Corollary 3.3; a module of
   tomato414941/truth-mines (MIT; merged on 12 December 2026 at commit 37a1288, no longer in its
-  tree) has Theorem 3.2, Corollary 3.3 in both forms, n ≤ 3^j and the sequences of at most eight
-  steps; Kino1994/collatz-terras-lean has Theorem 2.4, Theorem 4.2 with Corollaries 4.3 and 4.4,
-  and the non-cycle case of Lemma A.1; mmusson has both bounds of Theorem 2.4. The starting
+  tree) has Theorem 3.2, Corollary 3.3 in both forms, n ≤ 3^j, the sharper bound of
+  `isParadoxical_mul_gap_le` (its `paradoxical_start_upper_bound`) and the sequences of at most
+  eight steps; Kino1994/collatz-terras-lean has Theorem 2.4, Theorem 4.2 with Corollaries 4.3 and
+  4.4, and the non-cycle case of Lemma A.1; mmusson has both bounds of Theorem 2.4. The starting
   numbers of the 593 are OEIS A393502 (R. Stephan). `isParadoxical_lt_three_pow` is the
   contrapositive of a lemma of rwst/lean-code that is among the files vendored in `Terras/`.
 - *Few bursts.* The method is that of J. Simons and B. de Weger (2005) for cycles; Rozier and
@@ -554,15 +555,20 @@ A006885); `reachesOne_of_forall_iter_mod_eight_ne` and the classes 0, 2 and 3 of
   general form is Lemma 3.3 of K. Knight, 2026). Here a gap bound on the other side is used
   instead: the one behind `logGap_nine`, in the weaker form 2^(−3583)/q^48.
 - *Residue classes.* H. Nashida's harappa/collatz-matrix-interpretation-barriers (Apache-2.0)
-  proves one-class weakenings that by our reading contain both proved pairs and the class 1 of
-  the modulo-4 theorem. The reduction of the pair 5 and 7 to the map H is Proposition 4.15 of
-  Yolcu, Aaronson and Heule, with a sketched proof. O. J. Said Duran's files (no license) define
+  proves one-class weakenings that by our reading contain both proved pairs and the class 1 of the
+  modulo-4 theorem. The reduction of the pair 5 and 7 to the map H is Proposition 4.15 of Yolcu,
+  Aaronson and Heule, proved there in one paragraph. O. J. Said Duran's files (no license) define
   H in Lean, characterize its graph by the same pair of conditions as `YahHStep`, and prove the
   runs of each branch and the return map of H with one run of each step. Nashida's
   harappa/collatz-termination-certificate-dichotomy proves that H halts on positive starts once
   three consecutive (9v + 1)/8 steps are cut off, which by our reading excludes the cycles of
-  `no_one_return_cycle` with b ≤ 2. On paper, K. Monks, K. G. Monks, K. M. Monks and M. Monks
-  (2013) have several of the classes for divergent trajectories and cycles.
+  `no_one_return_cycle` with b ≤ 2. The statement of `no_one_return_cycle` itself is on paper in
+  the rStation Collatz collection (papers reviewed by that site's agents, not refereed):
+  cassian_mahler's collatz_319 v1 (8 December 2026, Theorem 4) proves it with a finite check and
+  Rhin's bound, and notes that it is contained in the exclusions of collatz_38 v1 (Theorem 5(4),
+  cycles with at most 14 runs) and of fourier_wren's collatz_77 v2 (Corollary D); the proof here
+  uses no unformalized input. On paper, K. Monks, K. G. Monks, K. M. Monks and M. Monks (2013)
+  have several of the classes for divergent trajectories and cycles.
 - *The lower bound hypothesis.* Said Duran's public repository (no license) proves the
   conjecture from the bound at four fixed proportions of odd terms, an explicit logarithmic delay
   from the bound at three (stronger than `exists_delay_le_of_lowerBoundHypothesis`), the

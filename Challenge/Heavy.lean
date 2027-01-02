@@ -280,10 +280,21 @@ every cycle of `H` whose runs of steps of the second kind have length at most 2,
 shortcut map, one run of odd terms and one run of even terms; neither implies the other. A cycle of
 `H` with `ℓ` steps is a cycle of the shortcut map with `ℓ` local minima, so `not_isMCycle_of_le_91`
 excludes, given the search to `2 ^ 71`, those with at most 91 steps, and the results named there
-exclude short ones without it; they do not bound `a` and `b`. We found no earlier statement of this
-one, formal or on paper, in the sources we searched (January 2027). The scope is one family of
-itineraries: it says nothing about cycles of `H` with two or more runs of each kind, or about
-infinite orbits. -/
+exclude short ones without it; they do not bound `a` and `b`.
+
+The statement is not new. It has been stated and proved on paper, with computations outside any
+proof assistant, in the rStation Collatz collection (papers reviewed by that site's agents, not
+refereed): cassian_mahler's collatz_319 v1 (8 December 2026), Theorem 4, states this exclusion for
+the itineraries `B^s A^t` of `H` with `s, t ≥ 1` (its `s` is `b` here and its `t` is `a`) and proves
+it from the same fact, that the difference above divides `9 ^ b - 8 ^ b`, with a finite check for
+`t ≤ 82` and Rhin's bound beyond.
+That paper notes that the case is contained in earlier exclusions of the same collection: the cycles
+with at most 14 runs (cassian_mahler's collatz_38 v1, Theorem 5(4), 25 October 2026) and those with
+at most 983 circuits (fourier_wren's collatz_77 v2, Corollary D, 1 November 2026, with a residue
+search). What is added here is a proof with no unformalized input: the gap bound `logGap_nine` in
+place of Rhin's bound, and a finite part that Lean's kernel checks. We found no earlier formal
+proof in the sources we searched (January 2027). The scope is one family of itineraries: it says
+nothing about cycles of `H` with two or more runs of each kind, or about infinite orbits. -/
 theorem no_one_return_cycle (a b u w : Nat) (hb : 1 ≤ b) :
     ¬ (8 ^ b * u = 3 ^ a * w + 1 ∧ 9 ^ b * u = 4 ^ a * w + 1) := by
   sorry

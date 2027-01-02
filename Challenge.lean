@@ -438,7 +438,11 @@ bound; with the gap between powers of 2 and 3 it gives the much smaller bound
 `isParadoxical_start_lt_gap` of `Challenge/Heavy.lean`. Equality with `3 ^ q < 2 ^ j` would need
 a cycle whose window of `j` terms is all even terms followed by all odd terms. Among positive
 numbers that happens only at `n = 2` (the window `2, 1`), by Steiner's theorem on circuits
-(`circuit_eq_one` in `Challenge/Heavy.lean`), and the definition excludes it. -/
+(`circuit_eq_one` in `Challenge/Heavy.lean`), and the definition excludes it. It has been
+formalized before as `paradoxical_start_upper_bound` of tomato414941/truth-mines (MIT, a module
+merged on 12 December 2026 at commit 37a1288 and no longer in its current tree), which proves
+`(2 ^ j - 3 ^ q) * n ≤ 2 ^ (j - q) * (3 ^ q - 2 ^ q)`, the same inequality divided by `2 ^ q`; read
+in source, not built or checked here. -/
 theorem isParadoxical_mul_gap_le {n j : Nat} (h : IsParadoxical n j) :
     2 ^ shortOdd j n * n * (2 ^ j - 3 ^ shortOdd j n) ≤
       2 ^ j * (3 ^ shortOdd j n - 2 ^ shortOdd j n) := by
@@ -599,7 +603,7 @@ variables bound) holds exactly when the partial map `H` of the same authors (`Ya
 `v ↦ 3v/4` for `v ≡ 0 (mod 4)`, `v ↦ (9v + 1)/8` for `v ≡ 7 (mod 8)`, undefined otherwise) has
 no infinite orbit from a positive start: there is no sequence `f 0, f 1, …` with `f 0 > 0` in
 which `H` sends each term to the next. This is the convergence of `H` in the sense of the paper.
-It is their Proposition 4.15, whose proof there is a sketch; the proof here is complete. Through
+It is their Proposition 4.15, which they prove in one paragraph; the proof here is formal. Through
 `n = 8 * v + 1`, a step `v ↦ 3v/4` is three steps of the trajectory of `n`, through the classes
 `1, 4, 2` modulo 8, and a step `v ↦ (9v + 1)/8` is five, through `1, 4, 6, 3, 2`; where `H` is
 undefined the trajectory meets 5 or 7 within five steps. A trajectory of a positive number that
@@ -621,9 +625,12 @@ with its iteration, characterize its graph by the same pair of conditions as `Ya
 `caracterizacion`), and prove the runs of each branch and the affine identity of the return map with
 one run of each kind; they have no equivalence with the statement for 5 and 7. H. Nashida reports
 following every orbit of `H` from a start below `2 ^ 88`
-(harappa/collatz-matrix-interpretation-barriers; read, not checked here). We found no earlier formal
-proof of the equivalence in the sources we searched. It says nothing about whether the orbits of `H`
-are finite; the statement for 5 and 7 stays open. -/
+(harappa/collatz-matrix-interpretation-barriers; read, not checked here), and freelan_lab's
+collatz_186 v2 in the rStation Collatz collection (23 November 2026; reviewed by that site's agents,
+not refereed) reports a computation by which the trajectory of every start below `2 ^ 129` reaches 1
+or meets the class 7 modulo 8. We found no earlier formal proof of the equivalence in the sources we
+searched. It says nothing about whether the orbits of `H` are finite; the statement for 5 and 7
+stays open. -/
 theorem fiveSeven_iff_yahHStep :
     (∀ n, 0 < n → (∀ k, iter k n % 8 ≠ 5 ∧ iter k n % 8 ≠ 7) → ReachesOne n) ↔
       ∀ f : Nat → Nat, 0 < f 0 → ¬ ∀ k, YahHStep (f k) (f (k + 1)) := by

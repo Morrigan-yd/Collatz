@@ -156,7 +156,9 @@ theorem isParadoxical_lt_three_pow (n j : Nat) (h : IsParadoxical n j) : n < 3 ^
 
 /-- The start of a paradoxical sequence with `q` odd steps among its `j` satisfies
 `2 ^ q * n * (2 ^ j - 3 ^ q) ≤ 2 ^ j * (3 ^ q - 2 ^ q)`: the upper bound of Theorem 2.4 of Rozier
-and Terracol with `n ≤ T^j(n)`. -/
+and Terracol with `n ≤ T^j(n)`. Formalized before, divided by `2 ^ q`, as
+`paradoxical_start_upper_bound` of tomato414941/truth-mines (MIT, commit 37a1288; read in source,
+not built or checked here). -/
 theorem isParadoxical_mul_gap_le {n j : Nat} (h : IsParadoxical n j) :
     2 ^ shortOdd j n * n * (2 ^ j - 3 ^ shortOdd j n) ≤
       2 ^ j * (3 ^ shortOdd j n - 2 ^ shortOdd j n) := by

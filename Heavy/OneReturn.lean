@@ -44,6 +44,11 @@ proves that `H` with the class `511 (mod 512)` made undefined halts from every p
 (`gH2_halts`, with `tripleB_iff`); by our reading this excludes the cases `b ≤ 2`. Steiner's
 circuit theorem (`circuit_eq_one`, `Heavy/Circuits.lean`) is the analog for the shortcut map, and
 this file follows the structure of its proof; neither statement implies the other.
+
+The statement is on paper in the rStation Collatz collection (not refereed): cassian_mahler's
+collatz_319 v1 (8 December 2026), Theorem 4, with the same divisibility argument, a finite check
+and Rhin's bound; it is contained in the earlier exclusions of collatz_38 v1 (Theorem 5(4)) and
+collatz_77 v2 (Corollary D) of that collection. The proof here uses no unformalized input.
 -/
 
 @[expose] public section
