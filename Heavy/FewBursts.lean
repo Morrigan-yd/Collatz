@@ -7,46 +7,109 @@ module
 public import Heavy.FewBurstsRuns
 
 /-!
-# The paradoxical sequences with at most six bursts
+# The paradoxical sequences with at most seven bursts
 
-`isParadoxical_and_shortBursts_le_six_iff`: a paradoxical sequence has at most six bursts
-exactly when it is one of the five sequences of 8 steps from 7, 9, 18, 19 and 25, or one of the
-four sequences of 27 steps from 432, 440, 864 and 880.
+`isParadoxical_and_shortBursts_le_seven_iff`: a paradoxical sequence has at most seven bursts
+exactly when it is one of the five sequences of 8 steps from 7, 9, 18, 19 and 25, or one of 33
+sequences of 27 steps (from 432, 440, 864 and 880 with six bursts, and from 29 other starts with
+seven).
 
-A sequence of 33,370 steps or more with at most six bursts is not paradoxical by
-`isParadoxical_length_of_shortBursts_le` and `FewBursts.poly_lt`. Up to 33,369 steps the chain
+A sequence of 65,230 steps or more with at most seven bursts is not paradoxical by
+`isParadoxical_length_of_shortBursts_le` and `FewBursts.poly_lt`. Up to 65,229 steps the chain
 inequality (`BurstsChain.two_pow_shortOdd_le_of_min`) and the certificates of
-`Heavy/FewBurstsRuns.lean` leave only least terms `m ≤ 637`, except at five lengths, where, for
+`Heavy/FewBurstsRuns.lean` leave only least terms `m ≤ 637`, except at eight lengths, where, for
 the largest `q` with `3 ^ q < 2 ^ j`, the search over the runs of the window
-(`Heavy/FewBurstsSearch.lean`, on the facts of `Heavy/FewBurstsBudget.lean`) excludes the larger
-least terms that the chain inequality leaves; the tail check bounds the start by 19,682, and the
-census finds the nine (`FewBursts.listedSix_of_shortBursts_le`).
+(`Heavy/FewBurstsSearch7.lean`, on the exact facts of `FewBursts.window_runs7`) excludes the
+larger least terms that the two inequalities leave; the tail check bounds the start by 19,682,
+and the census finds the 38 (`FewBursts.listedSeven_of_shortBursts_le`).
 
-Corollaries: each of the nine has exactly three or exactly six bursts
-(`shortBursts_eq_three_or_six_of_isParadoxical_of_le_six`); the list of the five of 8 steps for
-at most five, four and three bursts (`isParadoxical_and_shortBursts_le_five_iff` was the
-statement of the third list before, and `isParadoxical_and_shortBursts_le_three_iff` before
-that), none has one, two, four or five (`not_isParadoxical_of_shortBursts_le_two`), and the
-coefficient stopping time conjecture for stretches with at most six bursts
-(`coefficientStoppingTime_of_shortBursts_le_six`). Six cannot be replaced by seven: the 27 steps
-from 164 are paradoxical with exactly seven bursts (`isParadoxical_164_27`).
+Corollaries: the nine with at most six bursts (`isParadoxical_and_shortBursts_le_six_iff`, the
+statement of the third list before), each with exactly three or exactly six; the list of the five
+of 8 steps for at most five, four and three bursts; none has one, two, four or five
+(`not_isParadoxical_of_shortBursts_le_two`); and the coefficient stopping time conjecture for
+stretches with at most seven bursts (`coefficientStoppingTime_of_shortBursts_le_seven`). Seven
+cannot be replaced by eight: the 27 steps from 250 are paradoxical with exactly eight bursts
+(`isParadoxical_250_27`).
 -/
 
 @[expose] public section
 
 namespace Collatz
 
+/-- A paradoxical sequence has at most seven bursts exactly when it is one of the five sequences
+of 8 steps from 7, 9, 18, 19 and 25, or one of the 33 sequences of 27 steps from the starts in the
+second disjunct (four of them with six bursts, the other 29 with seven,
+`shortBursts_27_of_mem`). -/
+theorem isParadoxical_and_shortBursts_le_seven_iff {n j : ℕ} :
+    IsParadoxical n j ∧ shortBursts j n ≤ 7 ↔
+      (j = 8 ∧ n ∈ [7, 9, 18, 19, 25]) ∨
+      (j = 27 ∧ n ∈ [164, 165, 166, 231, 248, 328, 330, 332, 347, 376, 390, 391, 432, 436, 437, 440,
+        442, 582, 584, 586, 587, 588, 656, 660, 661, 664, 864, 872, 874, 880, 881, 884, 885]) := by
+  constructor
+  · rintro ⟨hp, h⟩
+    have := FewBursts.listedSeven_of_shortBursts_le hp h
+    simpa only [FewBursts.listedSeven, Bool.or_eq_true, decide_eq_true_eq] using this
+  · have h8 : ∀ n ∈ [7, 9, 18, 19, 25], (2 < n ∧ 3 ^ shortOdd 8 n < 2 ^ 8 ∧
+        n ≤ shortIter 8 n) ∧ shortBursts 8 n ≤ 7 := by decide +kernel
+    have h27 : ∀ n ∈ [164, 165, 166, 231, 248, 328, 330, 332, 347, 376, 390, 391, 432, 436, 437, 440,
+        442, 582, 584, 586, 587, 588, 656, 660, 661, 664, 864, 872, 874, 880, 881, 884, 885], (2 < n ∧ 3 ^ shortOdd 27 n < 2 ^ 27 ∧ n ≤ shortIter 27 n) ∧
+        shortBursts 27 n ≤ 7 := by decide +kernel
+    rintro (⟨rfl, h⟩ | ⟨rfl, h⟩)
+    · exact h8 n h
+    · exact h27 n h
+
+/-- The starts of the 33 paradoxical sequences of 27 steps with at most seven bursts: those with
+at most six bursts are 432, 440, 864 and 880, with exactly six, and the 29 others have exactly
+seven. -/
+theorem shortBursts_27_of_mem {n : ℕ} (h : n ∈ [164, 165, 166, 231, 248, 328, 330, 332, 347, 376, 390, 391, 432, 436, 437, 440,
+        442, 582, 584, 586, 587, 588, 656, 660, 661, 664, 864, 872, 874, 880, 881, 884, 885]) :
+    ((n = 432 ∨ n = 440 ∨ n = 864 ∨ n = 880) ∧ shortBursts 27 n = 6) ∨
+      (¬ (n = 432 ∨ n = 440 ∨ n = 864 ∨ n = 880) ∧ shortBursts 27 n = 7) := by
+  have key : ∀ n ∈ [164, 165, 166, 231, 248, 328, 330, 332, 347, 376, 390, 391, 432, 436, 437, 440,
+        442, 582, 584, 586, 587, 588, 656, 660, 661, 664, 864, 872, 874, 880, 881, 884, 885],
+      ((n = 432 ∨ n = 440 ∨ n = 864 ∨ n = 880) ∧ shortBursts 27 n = 6) ∨
+        (¬ (n = 432 ∨ n = 440 ∨ n = 864 ∨ n = 880) ∧ shortBursts 27 n = 7) := by
+    decide +kernel
+  exact key n h
+
+/-- Each of the 38 paradoxical sequences with at most seven bursts has exactly three, six or
+seven. -/
+theorem shortBursts_eq_three_six_or_seven_of_isParadoxical_of_le_seven {n j : ℕ}
+    (hp : IsParadoxical n j) (h : shortBursts j n ≤ 7) :
+    shortBursts j n = 3 ∨ shortBursts j n = 6 ∨ shortBursts j n = 7 := by
+  rcases isParadoxical_and_shortBursts_le_seven_iff.mp ⟨hp, h⟩ with ⟨rfl, hn⟩ | ⟨rfl, hn⟩
+  · left
+    have key : ∀ n ∈ [7, 9, 18, 19, 25], shortBursts 8 n = 3 := by decide +kernel
+    exact key n hn
+  · right
+    rcases shortBursts_27_of_mem hn with ⟨-, h6⟩ | ⟨-, h7⟩
+    · exact Or.inl h6
+    · exact Or.inr h7
+
+/-- Seven bursts cannot be replaced by eight in `isParadoxical_and_shortBursts_le_seven_iff`: the
+27 steps from 250 form a paradoxical sequence with exactly eight bursts. -/
+theorem isParadoxical_250_27 : IsParadoxical 250 27 ∧ shortBursts 27 250 = 8 :=
+  ⟨by unfold IsParadoxical; decide, by decide⟩
+
 /-- A paradoxical sequence has at most six bursts exactly when it is one of the five sequences
 of 8 steps from 7, 9, 18, 19 and 25, or one of the four sequences of 27 steps from 432, 440, 864
-and 880. -/
+and 880 (the statement of the third list before the seven-burst one replaced it): the 29 other
+sequences of 27 steps of `isParadoxical_and_shortBursts_le_seven_iff` have seven bursts. -/
 theorem isParadoxical_and_shortBursts_le_six_iff {n j : ℕ} :
     IsParadoxical n j ∧ shortBursts j n ≤ 6 ↔
       (j = 8 ∧ (n = 7 ∨ n = 9 ∨ n = 18 ∨ n = 19 ∨ n = 25)) ∨
       (j = 27 ∧ (n = 432 ∨ n = 440 ∨ n = 864 ∨ n = 880)) := by
   constructor
   · rintro ⟨hp, h⟩
-    simpa [FewBursts.listedSix, FewBursts.listed, or_assoc] using
-      FewBursts.listedSix_of_shortBursts_le hp h
+    rcases isParadoxical_and_shortBursts_le_seven_iff.mp ⟨hp, by omega⟩ with ⟨rfl, hn⟩ | ⟨rfl, hn⟩
+    · left
+      refine ⟨rfl, ?_⟩
+      simpa only [List.mem_cons, List.not_mem_nil, or_false] using hn
+    · right
+      refine ⟨rfl, ?_⟩
+      rcases shortBursts_27_of_mem hn with ⟨h6, -⟩ | ⟨-, h7⟩
+      · exact h6
+      · omega
   · rintro (⟨rfl, h⟩ | ⟨rfl, h⟩)
     · rcases h with rfl | rfl | rfl | rfl | rfl <;>
         exact ⟨by unfold IsParadoxical; decide, by decide⟩
@@ -63,20 +126,21 @@ theorem shortBursts_eq_three_or_six_of_isParadoxical_of_le_six {n j : ℕ} (hp :
     rcases hn with rfl | rfl | rfl | rfl <;> decide
 
 /-- Six bursts cannot be replaced by seven in `isParadoxical_and_shortBursts_le_six_iff`: the 27
-steps from 164 form a paradoxical sequence with exactly seven bursts. -/
+steps from 164, one of the 29 sequences of 27 steps with seven bursts in
+`isParadoxical_and_shortBursts_le_seven_iff`, form a paradoxical sequence with exactly seven
+bursts. -/
 theorem isParadoxical_164_27 : IsParadoxical 164 27 ∧ shortBursts 27 164 = 7 :=
   ⟨by unfold IsParadoxical; decide, by decide⟩
 
-/-- The 27 steps from 432, one of the four sequences of 27 steps in
+/-- The 27 steps from 432, one of the four sequences of 27 steps with six bursts in
 `isParadoxical_and_shortBursts_le_six_iff`, form a paradoxical sequence with exactly six bursts;
 so five cannot be replaced by six in `isParadoxical_and_shortBursts_le_five_iff`. -/
 theorem isParadoxical_432_27 : IsParadoxical 432 27 ∧ shortBursts 27 432 = 6 :=
   ⟨by unfold IsParadoxical; decide, by decide⟩
 
 /-- A paradoxical sequence has at most five bursts exactly when it is one of the five sequences
-of 8 steps from 7, 9, 18, 19 and 25 (the statement of the third list before the six-burst one
-replaced it): the four sequences of 27 steps of `isParadoxical_and_shortBursts_le_six_iff` have
-six bursts. -/
+of 8 steps from 7, 9, 18, 19 and 25: the four sequences of 27 steps of
+`isParadoxical_and_shortBursts_le_six_iff` have six bursts. -/
 theorem isParadoxical_and_shortBursts_le_five_iff {n j : ℕ} :
     IsParadoxical n j ∧ shortBursts j n ≤ 5 ↔
       j = 8 ∧ (n = 7 ∨ n = 9 ∨ n = 18 ∨ n = 19 ∨ n = 25) := by
@@ -160,6 +224,38 @@ theorem coefficientStoppingTime_of_shortBursts_le_six {n j : ℕ} (hn : 1 < n)
     · exact absurd (hc 4 (by omega)) (by decide)
     · exact absurd (hc 2 (by omega)) (by decide)
   · rcases hn' with rfl | rfl | rfl | rfl <;> exact absurd (hc 1 (by omega)) (by decide)
+
+/-- The coefficient stopping time conjecture for stretches with at most seven bursts: if `n > 1`,
+`3 ^ q < 2 ^ j` for the `q` odd terms among the first `j` and there are at most seven bursts
+among them, the trajectory falls below `n` within those `j` steps. Otherwise the `j` steps from
+`n` would be paradoxical (or `n = 2`, which falls at once), hence one of the 38, and each of the
+38 falls below its start within 27 steps. -/
+theorem coefficientStoppingTime_of_shortBursts_le_seven {n j : ℕ} (hn : 1 < n)
+    (hlt : 3 ^ shortOdd j n < 2 ^ j) (h : shortBursts j n ≤ 7) :
+    ∃ i, i ≤ j ∧ shortIter i n < n := by
+  have hj1 : 1 ≤ j := StoppingTime.pos_of_three_pow_lt hlt
+  by_contra hc'
+  have hc : ∀ i, i ≤ j → n ≤ shortIter i n := fun i hi =>
+    Nat.le_of_not_lt (fun h' => hc' ⟨i, hi, h'⟩)
+  rcases Nat.lt_or_ge n 3 with h2 | h3
+  · have := hc 1 hj1
+    rw [show n = 2 by omega] at this
+    exact absurd this (by decide)
+  have hfall : ∀ j' n', (j' = 8 ∧ n' ∈ [7, 9, 18, 19, 25]) ∨ (j' = 27 ∧ n' ∈ [164, 165, 166, 231, 248, 328, 330, 332, 347, 376, 390, 391, 432, 436, 437, 440,
+        442, 582, 584, 586, 587, 588, 656, 660, 661, 664, 864, 872, 874, 880, 881, 884, 885]) →
+      ((List.range (j' + 1)).any fun i => decide (shortIter i n' < n')) = true := by
+    have k8 : ∀ n' ∈ [7, 9, 18, 19, 25],
+        ((List.range 9).any fun i => decide (shortIter i n' < n')) = true := by decide +kernel
+    have k27 : ∀ n' ∈ [164, 165, 166, 231, 248, 328, 330, 332, 347, 376, 390, 391, 432, 436, 437, 440,
+        442, 582, 584, 586, 587, 588, 656, 660, 661, 664, 864, 872, 874, 880, 881, 884, 885],
+        ((List.range 28).any fun i => decide (shortIter i n' < n')) = true := by decide +kernel
+    rintro j' n' (⟨rfl, h⟩ | ⟨rfl, h⟩)
+    · exact k8 n' h
+    · exact k27 n' h
+  have := hfall j n (isParadoxical_and_shortBursts_le_seven_iff.mp ⟨⟨h3, hlt, hc j le_rfl⟩, h⟩)
+  simp only [List.any_eq_true, List.mem_range, decide_eq_true_eq] at this
+  obtain ⟨i, hi, hlt'⟩ := this
+  exact absurd (hc i (by omega)) (by omega)
 
 /-- The coefficient stopping time conjecture for stretches with at most five bursts
 (`coefficientStoppingTime_of_shortBursts_le_six`). -/

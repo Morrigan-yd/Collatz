@@ -17,6 +17,7 @@ public import Heavy.Bursts
 public import Heavy.FewBurstsCheck
 public import Heavy.FewBurstsBudget
 public import Heavy.FewBurstsSearch
+public import Heavy.FewBurstsSearch7
 public import Heavy.FewBurstsRuns
 public import Heavy.FewBursts
 public import Heavy.NearCycles
