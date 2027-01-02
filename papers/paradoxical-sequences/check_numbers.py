@@ -273,82 +273,144 @@ assert 242 + 1 > 31 + 1
 assert bursts(27, 8) == 2 and T_iter(27, 8) == 242 and (242 + 1) ** 5 > (27 + 1) ** 8
 show("examples 31 and 27", "checked")
 
-# --- At most five bursts: the route of Heavy/FewBurstsCheck.lean -------------------------------
-# W_R: W_0 = 0, W_(b+1) = 8^b + 5 W_b, so that 3 W_R = 8^R - 5^R; for R = 5, 5 W_5 = 49,405.
+# --- At most six bursts: the route of Heavy/FewBursts*.lean ------------------------------------
+# W_R: W_0 = 0, W_(b+1) = 8^b + 5 W_b, so that 3 W_R = 8^R - 5^R; for R = 6, 5 W_6 = 410,865.
 W = [0]
 for b in range(30):
     W.append(8 ** b + 5 * W[-1])
 assert all(3 * W[R] == 8 ** R - 5 ** R for R in range(31))
 assert all(W[a + b] == 8 ** b * W[a] + 5 ** a * W[b] for a in range(5) for b in range(5))
-assert 5 ** 5 == 3125 and 5 * W[5] == 49405 and (2 * 5 + 1) * 8 ** 5 == 360448
-assert Fraction(5 * W[5], 5 ** 5) > Fraction(158, 10) and Fraction(5 * W[5], 5 ** 5) < Fraction(159, 10)
+assert 5 ** 6 == 15625 and 5 * W[6] == 410865 and (2 * 6 + 1) * 8 ** 6 == 3407872
+assert Fraction(262, 10) < Fraction(5 * W[6], 5 ** 6) < Fraction(264, 10)     # about 26.3
 # The chain inequality on the census windows (a cross-check, not a proof), compared in logarithms
-# with 60-digit decimals: 5^b q log 2 <= 5 W_b log(m + 1), with b the number of bursts
 for (n, j, q, x), b in zip(census, burst_counts):
     m = min(T_iter(n, i) for i in range(j))
     assert 5 ** b * q * LN2 <= 5 * W[b] * Decimal(m + 1).ln()
-# (1) Lengths from 16,379 on: root-form base case and the Bernoulli step.
-assert 4 * 16379 ** 10 < 2 ** 142 and 142 * 360448 <= 16379 * 3125
-assert 10 * 360448 == 7040 * 512 and 512 <= 3125 and 2 * 7040 <= 16379
-# (2) Certificates for j <= 16,378 with R1 = 6, A = 3125, E = 49405, M1 = 827.
-def cert_lengths(M1):
-    p2, p3, q, second, ok = 1, 1, 0, [], True
-    for j in range(1, 16379):
-        p2 *= 2
-        while 3 * p3 < p2:
-            p3 *= 3
-            q += 1
-        d = p2 - p3
-        first = 6 * p2 < 2 ** ((3125 * q) // 49405) * d
-        if not first:
-            second.append(j)
-            if not 6 * p2 < M1 * d:
-                ok = False
-    return ok, second
-ok, second = cert_lengths(827)
-assert ok and len(second) == 122 and max(second) == 233
-assert not cert_lengths(826)[0]                     # 827 is the least bound that works
-assert 3 * 6 < 2 * 827
-show("R = 5 certificates: second disjunct at, largest", (len(second), max(second)))
-# (3) The tail: from each m in 3..825 until a term below m or a sixth burst begins; every term
-#     looked at (the first term of that burst included) is at most 38,546; 3,422 steps.
-tail_max, tail_steps = 0, 0
-for m in range(3, 826):
+# (1) Lengths from 33,370 on: root-form base case and the Bernoulli step; 33,369 is allowed.
+assert 4 * 33370 ** 10 < 2 ** 153 and 153 * 3407872 <= 33370 * 15625
+assert 10 * 3407872 == 16640 * 2048 and 2048 <= 15625 and 2 * 16640 <= 33370
+def len_ok6(j):   # 2^(15625 j) <= (4 j^10)^3407872, in 60-digit logarithms (margins checked)
+    lhs = 15625 * j * LN2
+    rhs = 3407872 * Decimal(4 * j ** 10).ln()
+    assert abs(lhs - rhs) > Decimal(1)
+    return lhs <= rhs
+assert len_ok6(33192) and not any(len_ok6(j) for j in range(33193, 33400))
+show("R = 6: largest length allowed", 33192)   # the base case of the kernel proof starts at 33,370
+# (2) Certificates for j < 33,370 with R1 = 7, A = 15625, E = 410865, M1 = 639: they fail exactly at
+#     the five lengths of the search; there q*, and the least terms the two inequalities leave.
+need_search, p2, p3, qq = [], 1, 1, 0
+info = {}
+for j in range(1, 33370):
+    p2 *= 2
+    while 3 * p3 < p2:
+        p3 *= 3
+        qq += 1
+    d = p2 - p3
+    if not (7 * p2 < 2 ** ((15625 * qq) // 410865) * d or 7 * p2 < 639 * d):
+        need_search.append(j)
+        mhi = (7 * p2) // d - 1                      # largest m with (m + 1) d <= 7 * 2^j
+        mlo = max(638, 2 ** ((15625 * qq) // 410865) - 1)
+        info[j] = (qq, mlo, mhi)
+assert need_search == [149, 233, 317, 401, 485]
+assert info == {149: (94, 638, 749), 233: (147, 638, 963), 317: (200, 638, 1349),
+                401: (253, 638, 2253), 485: (306, 2047, 6850)}, info
+assert 3 * 7 < 2 * 639 and 33369 - 5 == 33364
+show("lengths the certificates leave to the search, with q* and the m-intervals", info)
+# The search itself and its node counts (18, 1,329, 7,320, 1,161, 24; 9,852 in all) are NOT
+# recomputed here: they are read from Heavy/FewBurstsRuns.lean. Only their sum is checked.
+assert 18 + 1329 + 7320 + 1161 + 24 == 9852
+# The run list of a window (Lemma run list): F1 to F4 on every window with n <= 2000, j <= 60 and
+# n <= T^j(n), in the cyclic order from the least term.
+def run_list(n, j):
+    ys = [n]
+    for _ in range(j):
+        ys.append(T(ys[-1]))
+    m = min(ys[:j]); p = ys.index(m)
+    runs = []          # (start index, length) of maximal odd blocks inside [0, j)
+    i = 0
+    while i < j:
+        if ys[i] % 2 == 1:
+            k = i
+            while k < j and ys[k] % 2 == 1:
+                k += 1
+            runs.append((i, k - i)); i = k
+        else:
+            i += 1
+    tail = [r for r in runs if r[0] >= p]
+    head = [r for r in runs if r[0] < p]
+    return ys, m, p, tail + head, len(tail)
+checked_windows = 0
+for n in range(3, 2001):
+    for j in range(1, 61):
+        ys, m, p, L, nt = run_list(n, j)
+        if ys[j] < n:
+            continue
+        checked_windows += 1
+        assert m % 2 == 1 and (p == 0 or ys[p - 1] % 2 == 0)
+        assert L and L[0][0] == p and len(L) == bursts(n, j)
+        Bs = [ys[s] + 1 for (s, a) in L]
+        As = [a for (s, a) in L]
+        assert sum(As) == sum(y % 2 for y in ys[:j])                    # F4
+        assert all(B % 2 ** a == 0 and B >= m + 1 for B, a in zip(Bs, As))   # F1
+        weak = 0
+        for idx in range(len(L)):
+            a, B = As[idx], Bs[idx]
+            B2 = Bs[(idx + 1) % len(L)]
+            if 2 ** (a + 1) * B2 <= 3 ** a * B + 2 ** a:
+                continue
+            assert 2 ** a * B2 <= 3 ** a * B                              # F2, weak gap
+            weak += 1
+            assert idx == nt - 1 or (nt == len(L) and idx == len(L) - 1)  # at the wrap
+        assert weak <= 1
+        lhs = 2 ** j * ys[j]
+        rhs = n
+        for B, a in zip(Bs, As):
+            lhs *= B - 1
+            rhs *= 3 ** a * B - 2 ** a
+        assert lhs == rhs                                                  # F3, the identity
+show("run list F1-F4 checked on windows", checked_windows)
+# (3) The tail: from each m in 3..637 until a term below m or a seventh burst begins; every term
+#     looked at (the first term of that burst included) is at most 19,682, attained from 447.
+tail_max, tail_arg, tail_steps = 0, None, 0
+for m in range(3, 638):
     y, b, l, k = m, 0, 0, 0
     while True:
         k += 1
         if y < m:
             break
-        tail_max = max(tail_max, y)
+        if y > tail_max:
+            tail_max, tail_arg = y, m
         b2 = b + (y % 2) * (1 - l)
-        if b2 > 5:
+        if b2 > 6:
             break
         b, l, y = b2, y % 2, T(y)
     tail_steps += k
-assert tail_max == 38546 and tail_steps == 3422
-show("R = 5 tail bound, steps", (tail_max, tail_steps))
-# (4) The census of the starts 3 to 38,546 until 1 or 2 or a sixth burst begins.
-LISTED = {(7, 8), (9, 8), (18, 8), (19, 8), (25, 8)}
+assert tail_max == 19682 and tail_arg == 447 and tail_steps == 2693
+show("R = 6 tail bound, from, steps", (tail_max, tail_arg, tail_steps))
+# (4) The census of the starts 3 to 19,682 until 1 or 2 or a seventh burst begins.
+LISTED = {(7, 8), (9, 8), (18, 8), (19, 8), (25, 8), (432, 27), (440, 27), (864, 27), (880, 27)}
 found, steps = set(), 0
-for n in range(3, 38547):
+for n in range(3, 19683):
     j, x, p3, p2, b, l = 0, n, 1, 1, 0, 0
     while True:
         steps += 1
         if n <= x and p3 < p2:
             found.add((n, j))
         b2 = b + (x % 2) * (1 - l)
-        if x <= 2 or b2 > 5:
+        if x <= 2 or b2 > 6:
             break
         p3 = p3 if x % 2 == 0 else 3 * p3
         p2, l, b, x, j = 2 * p2, x % 2, b2, T(x), j + 1
-assert found == LISTED and steps == 830614
-assert all(bursts(n, j) == 3 for (n, j) in LISTED)
-show("R = 5 census: paradoxical with <= 5 bursts, steps", (sorted(found), steps))
-# Six bursts: (432, 27) is paradoxical with exactly six
-assert sum(parities(432, 27)) < 27 and 3 ** sum(parities(432, 27)) < 2 ** 27
-assert T_iter(432, 27) >= 432 and bursts(432, 27) == 6
-# Among the 593 known sequences, the five are the only ones with fewer than six bursts
-assert sorted((n, j) for (n, j, q, x), b in zip(census, burst_counts) if b < 6) == sorted(LISTED)
+assert found == LISTED and steps == 489465
+show("R = 6 census: paradoxical with <= 6 bursts, steps", (sorted(found), steps))
+assert all(bursts(n, j) == (3 if j == 8 else 6) for (n, j) in LISTED)
+# The nine by brute force among the 593 (starts up to 10^4), 38 with at most seven bursts,
+# (164, 27) with exactly seven, and the least term 47 of (440, 27) and (880, 27)
+assert sorted((n, j) for (n, j, q, x), b in zip(census, burst_counts) if b <= 6) == sorted(LISTED)
+assert sum(1 for b in burst_counts if b <= 7) == 38
+assert (164, 27) in {(n, j) for (n, j, q, x) in census} and bursts(164, 27) == 7
+assert min(T_iter(440, i) for i in range(27)) == 47 == min(T_iter(880, i) for i in range(27))
+
 # --- What is known not to work (the obstacles section) -------------------------------------
 # The cycle 19 -> 31 -> 49 -> 76 -> 38 -> 19 of x -> (3x+5)/2, x -> x/2: three odd terms in five
 def T5(x):

@@ -101,12 +101,16 @@ Least-term inequality & \lean{succ_mul_sub_le_of_shortBursts} & -- & \file{Colla
 Excursion of the least term & \lean{exists_le_shortIter_of_min} & -- & \file{Collatz/BurstsLeast.lean} & \lab{N} & RT proof of Thm 5.3, cut at the first descent\\
 Stretch lemma & \lean{BurstsChain.stretch_bound} & -- & \file{Collatz/BurstsChain.lean} & \lab{N} & one-run identity, $3^5 \le 2^8$; Musson \lean{runs_growth}\\
 Chain inequality & \lean{BurstsChain.two_pow_shortOdd_le_of_min} & -- & \file{Collatz/BurstsChain.lean} & \lab{N} & stretch lemma, split at the least term; Polik9000 Thm 5.2 (paper); Musson \lean{runs_bound_of_min} (cycles)\\
-At most 5 runs: the five of 8 steps & \lean{isParadoxical_and_shortBursts_le_five_iff} & 3 & \file{Heavy/FewBursts.lean} & \lab{N} & bounds above, three lemmas, kernel census\\
+Run list of a window & \lean{FewBursts.window_runs} & -- & \file{Heavy/FewBurstsBudget.lean} & \lab{N} & RT Thm 4.2 grouped by runs; Hercher Lemma 8; local chain\\
+Search over runs & \lean{FewBursts.search_sound} & -- & \file{Heavy/FewBurstsSearch.lean} & \lab{N} & run list; Polik9000 Lemma 4.3 (reach)\\
+At most 6 runs: nine, of 8 and 27 steps & \lean{isParadoxical_and_shortBursts_le_six_iff} & 3 & \file{Heavy/FewBursts.lean} & \lab{N} & bounds above, search, kernel census\\
+Seven runs from 164 & \lean{isParadoxical_164_27} & -- & \file{Heavy/FewBursts.lean} & \lab{N} & direct computation\\
+At most 5 runs & \lean{isParadoxical_and_shortBursts_le_five_iff} & -- & \file{Heavy/FewBursts.lean} & \lab{N} & corollary of the classification\\
 Six runs from 432 & \lean{isParadoxical_432_27} & -- & \file{Heavy/FewBursts.lean} & \lab{N} & direct computation\\
 At most 3 runs & \lean{isParadoxical_and_shortBursts_le_three_iff} & -- & \file{Heavy/FewBursts.lean} & \lab{N} & corollary of the classification\\
 At most 4 runs & \lean{isParadoxical_and_shortBursts_le_four_iff} & -- & \file{Heavy/FewBursts.lean} & \lab{N} & corollary of the classification\\
 None with $\le 2$ runs & \lean{not_isParadoxical_of_shortBursts_le_two} & -- & \file{Heavy/FewBursts.lean} & \lab{N} & corollary of the classification\\
-CST with $\le 5$ runs & \lean{coefficientStoppingTime_of_shortBursts_le_five} & -- & \file{Heavy/FewBursts.lean} & \lab{N} & corollary of the classification\\
+CST with $\le 6$ runs & \lean{coefficientStoppingTime_of_shortBursts_le_six} & -- & \file{Heavy/FewBursts.lean} & \lab{N} & corollary of the classification\\
 Steiner's theorem & \lean{circuit_eq_one} & 3 & \file{Heavy/Circuits.lean} & \lab{K} & Steiner 1978\\
 Lemma A.1 & \lean{not_isParadoxical_of_circuit} & 3 & \file{Heavy/Circuits.lean} & \lab{K} & RT Lemma A.1\\
 Lemma B.2, near-cycles & \lean{isParadoxical_of_shortIter_eq_add_one} & 3 & \file{Heavy/NearCycles.lean} & \lab{K} & RT Lemma B.2\\
