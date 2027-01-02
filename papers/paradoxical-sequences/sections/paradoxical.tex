@@ -118,6 +118,81 @@ Corollary~\ref{cor:three-pow}; formalized earlier in tomato414941/truth-mines). 
 is about the set $\{(n,j) : \text{\texttt{IsParadoxical n j}}\}$ and its finiteness in Mathlib's
 sense (\lean{Set.Finite}).
 
+\subsection{The size bound}\label{sec:size}
+
+The proof of Corollary~\ref{cor:three-pow} drops a factor that is worth keeping.
+\begin{theorem}[Rozier and Terracol~\cite{RT}, Theorem~2.4 with their criterion]\label{thm:size}
+If the $j$ steps from $n$ form a paradoxical sequence with $q$ odd terms, then
+\[
+  2^q\, n\, (2^j - 3^q) \le 2^j\, (3^q - 2^q),
+  \qquad\text{that is,}\qquad
+  n \Bigl(1 - \frac{3^q}{2^j}\Bigr) \le \Bigl(\frac32\Bigr)^q - 1 .
+\]
+\end{theorem}
+\begin{leanref}
+\lean{isParadoxical_mul_gap_le}, list~1, \file{Challenge.lean}; proof in
+\file{Collatz/ParadoxFinite.lean}. \lab{K}: the upper bound of Rozier and Terracol's
+Theorem~2.4 combined with their criterion $0 < 1 - 3^q/2^j \le E/n$ for a paradoxical sequence.
+Both subtractions are exact. It has been formalized before, divided by $2^q$, as
+\lean{paradoxical_start_upper_bound} of tomato414941/truth-mines~\cite{TruthMines}, which proves
+$(2^j - 3^q)\, n \le 2^{j-q}(3^q - 2^q)$; read in source, not built or checked here. The two forms
+with the gap bound below were not found elsewhere.
+\end{leanref}
+\begin{proof}
+It is the first inequality in the proof of Corollary~\ref{cor:three-pow},
+$n(2^j - 3^q)/2^j \le (3^q - 2^q)/2^q$, multiplied by $2^j 2^q$.
+\end{proof}
+The factor $1 - 3^q/2^j$ is small exactly when the coefficient is close to~$1$, and the gap bound
+of Section~\ref{sec:gap} bounds it from below.
+\begin{corollary}\label{cor:size-gap}
+A paradoxical sequence of $j$ steps with $q$ odd terms starts at an $n$ with
+\[
+  2^q n < (3^q - 2^q)(1 + 4q^9) \qquad\text{and}\qquad n^{27} < 2^{10 j}\, (1 + 4 j^9)^{27},
+\]
+so $n < 2^{10j/27}(1 + 4j^9)$, against $n < 3^j = 2^{1.585 j}$ in Corollary~\ref{cor:three-pow}.
+\end{corollary}
+\begin{leanref}
+\lean{isParadoxical_start_lt_gap} and \lean{isParadoxical_pow_lt}, list~3,
+\file{Challenge/Heavy.lean}; proofs in \file{Heavy/ParadoxStart.lean}. \lab{N}:
+Theorem~\ref{thm:size} with the gap bound $\mathrm{LogGap}(1/4, 9)$ of Section~\ref{sec:nine}.
+\end{leanref}
+\begin{proof}
+Put $L = j \log 2 - q \log 3$; $q \ge 1$ (for $q = 0$ the sequence ends below its start), so
+$L \ge 1/(4q^9)$. Then $1 - 3^q/2^j = 1 - e^{-L} > L/(1 + L)$, so
+$2^j < (2^j - 3^q)(1 + 1/L) \le (2^j - 3^q)(1 + 4q^9)$, and Theorem~\ref{thm:size} gives
+$2^q n (2^j - 3^q) \le 2^j(3^q - 2^q) < (2^j - 3^q)(1 + 4q^9)(3^q - 2^q)$; divide by
+$2^j - 3^q > 0$. For the second form, $n < (3/2)^q (1 + 4q^9)$, and $3^{17} \le 2^{27}$ gives
+$(3/2)^{27q} \le 3^{10q} < 2^{10j}$; also $q \le j$.
+\end{proof}
+Read as a lower bound on the length (on paper), the first form, with $3^q < 2^j$, gives, with $\kappa_1 = 1/(1 - \log_3 2)
+= 2.7095\ldots$,
+\[
+  j > 2.7095 \log_2 n - 24.39 \log_2 \log_2 n - 24.4
+\]
+(approximately; the constants are those of the explicit form
+$j > \kappa_1 \log_2 n - \kappa_1 \log_2\bigl(1 + 4 (\lambda \log_2 n)^9\bigr)$ with
+$\lambda = \log_{3/2} 2 = 1.7095\ldots$). The honest remark is that this says nothing new for small
+starts: the right side is below $3$ for every $n < 2^{64}$. It excludes more lengths than
+Rozier and Terracol's computed bound (no paradoxical sequence has from $93$ to $301{,}993$ steps)
+only when $\log_2 n$ is above about $111{,}600$. On the $593$ known sequences the first inequality
+of Corollary~\ref{cor:size-gap} holds with a wide margin (checked outside Lean).
+
+\paragraph{Counts on paper.} Two counting results that rest on Theorem~\ref{thm:size} were proved
+on paper in the course of this work; they are not formalized, not refereed, and not used
+anywhere in the lists. Let $H$ be the binary entropy function, $\theta = \log_3 2$,
+$\lambda = \theta/(1 - \theta)$, $\kappa_1 = 1/(1 - \theta) = 2.7095\ldots$ and
+$\kappa_0 = (1/2 + \lambda)/\theta = 3.5019\ldots$. (i) For $\kappa_1 \le \kappa < \kappa_0$, the
+numbers up to $N$ that start a paradoxical sequence of at most $\kappa \log_2 n$ steps number at
+most $N^{H(\theta\kappa - \lambda) + o(1)}$; for $\kappa < \kappa_1$ there are only finitely many.
+The exponent is below $1$ (for instance $0.316$ at $\kappa = 2.8$ and $0.988$ at $\kappa = 3.4$).
+(ii) For each $j$, the paradoxical sequences of $j$ steps number at most $2^{0.2908 j + o(j)}$.
+Both use Terras's bijection between residues modulo $2^k$ and parity prefixes of length $k$
+(Theorem~\ref{thm:periodicity}) together with a form of Theorem~\ref{thm:size} for prefixes. They
+cover only short windows: among the $593$ known sequences, the median of $j/\log_2 n$ is about
+$5.4$, and only $51$ have $j < \kappa_0 \log_2 n$. Neither bound gives finiteness, since any count
+with a positive exponent is compatible with infinitely many sequences. Section~\ref{sec:obstacles}
+discusses, partly heuristically, why this method stops at $\kappa_0$.
+
 \subsection{The known paradoxical sequences}\label{sec:census}
 
 Rozier and Terracol searched all starting numbers up to $10^9$ and found exactly $593$
@@ -145,6 +220,26 @@ The Lean statement bounds $n$ and $j$; it does not state the list of $593$ seque
 number. We recomputed the list for $n \le 10^4$ outside Lean (Table~\ref{tab:census}; the script
 is in the same folder as this text): $593$ sequences from $550$ starting numbers, with the seven
 pairs $(j, q)$ of Rozier and Terracol's Table~1.
+
+The same census, with the runs of odd terms (Section~\ref{sec:bursts}) counted, gives a second
+kernel-checked fact.
+\begin{theorem}\label{thm:burst-census}
+If $n \le 10^4$ and the $j$ steps from $n$ form a paradoxical sequence, then it has at most $25$
+runs of odd terms. The bound is attained by the sequence of $92$ steps from $3567$.
+\end{theorem}
+\begin{leanref}
+\lean{shortBursts_le_of_isParadoxical_of_le}, list~1, \file{Challenge.lean}; proof in
+\file{Collatz/ParadoxBurstCensus.lean}, a computation in Lean's kernel (attainment:
+\lean{shortBursts_3567}, \file{Collatz/Witnesses.lean}). \lab{N}: a computation made here.
+Under Rozier and Terracol's Conjecture~6.1 (no paradoxical sequence starts above $4614$) every
+paradoxical sequence has at most $25$ runs (\lean{shortBursts_le_of_isParadoxical_le_4614},
+list~1, same proof file; \lab{O}).
+\end{leanref}
+This is a fact about the known sequences, found by computation; it is not a bound on the runs of
+all paradoxical sequences. A census outside any proof assistant of every start from $3$ to
+$10^{10}$, each followed until it reaches $1$ or $2$, finds the same $593$ sequences, none
+starting above $4614$, and at most $25$ runs (attained by the four sequences of $92$ steps, from
+$3567$, $4491$, $4513$ and $4521$).
 
 \begin{table}[ht]
 \centering\small

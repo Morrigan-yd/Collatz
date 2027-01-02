@@ -9,7 +9,7 @@ development for \lab{P}, what is combined for \lab{N}, the hypothesis for \lab{O
 
 {\small
 \renewcommand{\arraystretch}{1.12}
-\begin{longtable}{@{}>{\raggedright}p{0.16\textwidth}>{\raggedright}p{0.25\textwidth}c>{\raggedright}p{0.19\textwidth}c>{\raggedright\arraybackslash}p{0.18\textwidth}@{}}
+\begin{longtable}{@{}>{\raggedright}p{0.15\textwidth}>{\raggedright}p{0.25\textwidth}c>{\raggedright}p{0.20\textwidth}c>{\raggedright\arraybackslash}p{0.18\textwidth}@{}}
 \hline
 Result & Lean name & List & Proof file & Label & Source of the label\\
 \hline
@@ -36,9 +36,15 @@ CST for $j<301{,}994$ & \lean{coefficientStoppingTime_of_length_lt_301994} & 4 &
 \multicolumn{6}{@{}l}{\emph{Section~\ref{sec:paradoxical}: paradoxical sequences}}\\
 Theorem 2.4, remainder bounds & \lean{shortIter_remainder_bounds} & 1 & \file{Collatz/ParadoxFinite.lean} & \lab{K} & RT Thm 2.4\\
 Start below $3^j$ & \lean{isParadoxical_lt_three_pow} & 1 & \file{Collatz/ParadoxFinite.lean} & \lab{N} & from Thm 2.4\\
+Size bound & \lean{isParadoxical_mul_gap_le} & 1 & \file{Collatz/ParadoxFinite.lean} & \lab{K} & RT Thm 2.4 with their criterion; formalized before in truth-mines\\
+Start bound with the gap & \lean{isParadoxical_start_lt_gap} & 3 & \file{Heavy/ParadoxStart.lean} & \lab{N} & size bound, \lean{logGap_nine}\\
+Start bound in $j$ alone & \lean{isParadoxical_pow_lt} & 3 & \file{Heavy/ParadoxStart.lean} & \lab{N} & previous row, $3^{17} \le 2^{27}$\\
 Finitely many of each length & \lean{finite_isParadoxical_length} & 2 & \file{Collatz/ParadoxFiniteSet.lean} & \lab{K} & RT after Cor.\ 4.4\\
 Finite $\Leftrightarrow$ bounded lengths & \lean{finite_isParadoxical_iff} & 2 & \file{Collatz/ParadoxFiniteSet.lean} & \lab{N} & start bound\\
 Census up to $10^4$ & \lean{isParadoxical_le_of_le} & 1 & \file{Collatz/ParadoxCensus.lean} & \lab{K} & RT Sect.\ 5 (kernel check)\\
+Runs up to $10^4$: at most 25 & \lean{shortBursts_le_of_isParadoxical_of_le} & 1 & \file{Collatz/ParadoxBurstCensus.lean} & \lab{N} & kernel census made here\\
+25 runs from 3567 & \lean{shortBursts_3567} & -- & \file{Collatz/Witnesses.lean} & \lab{N} & direct computation\\
+Conj.\ 6.1 $\Rightarrow$ at most 25 runs & \lean{shortBursts_le_of_isParadoxical_le_4614} & 1 & \file{Collatz/ParadoxBurstCensus.lean} & \lab{O} & hyp.\ RT Conj.\ 6.1\\
 Short: a term $\le 10^5$ & \lean{isParadoxical_exists_le_of_length_lt} & 1 & \file{Collatz/ParadoxShort.lean} & \lab{K} & RT proof of Thm 5.3, first step\\
 Short: start $\le 785{,}412{,}368$ & \lean{isParadoxical_le_of_length_lt} & 1 & \file{Collatz/ParadoxShort.lean} & \lab{N} & previous row and excursion record\\
 Excursion record from $n\le 10^5$ & \lean{shortIter_le_of_le} & 1 & \file{Collatz/Excursion.lean} & \lab{K} & Oliveira e Silva's table (kernel check)\\
@@ -60,6 +66,11 @@ LBH $\Rightarrow$ log.\ delay & \lean{exists_delay_le_of_lowerBoundHypothesis} &
 Gap and LBH $\Rightarrow$ bounded & \lean{isParadoxical_bounded_of_logGap_of_lowerBoundHypothesis} & 2 & \file{Collatz/LowerBoundDelay.lean} & \lab{O} & hyp.\ LogGap, LBH; composition made here\\
 LBH $\Rightarrow$ bounded & \lean{isParadoxical_bounded_of_lowerBoundHypothesis} & 3 & \file{Heavy/LowerBoundDelay.lean} & \lab{O} & hyp.\ LBH; composition made here\\
 LBH $\Rightarrow$ finite & \lean{finite_isParadoxical_of_lowerBoundHypothesis} & 3 & \file{Heavy/LowerBoundDelay.lean} & \lab{O} & hyp.\ LBH\\
+Bounded starts $\Rightarrow$ no divergence & \lean{noDivergence_of_isParadoxical_start_bounded} & 1 & \file{Collatz/ParadoxStarts.lean} & \lab{O} & hyp.\ bounded starts; RT Thm 3.2\\
+Reduction & \lean{isParadoxical_bounded_iff_noNontrivialCycle_and_start_bounded} & 1 & \file{Collatz/ParadoxStarts.lean} & \lab{N} & RT Cor.\ 3.3, start bound, previous row\\
+Polylog.\ stopping time: least term stays & \lean{isParadoxical_min_stays_of_stoppingTime} & 3 & \file{Heavy/StoppingTime.lean} & \lab{O} & hyp.\ polylog.\ stopping time; record lows, \lean{logGap_nine}\\
+Polylog.\ stopping time: bounded $\Leftrightarrow$ conjecture & \lean{isParadoxical_bounded_iff_conjecture_of_stoppingTime} & 3 & \file{Heavy/StoppingTime.lean} & \lab{O} & hyp.\ polylog.\ stopping time\\
+Polylog.\ delay $\Rightarrow$ bounded & \lean{isParadoxical_bounded_of_polylog_delay} & 3 & \file{Heavy/StoppingTime.lean} & \lab{O} & hyp.\ polylog.\ delay; RT Sect.\ 6\\
 \multicolumn{6}{@{}l}{\emph{Section~\ref{sec:gap}: the gap}}\\
 Inequality \eqref{eq:mult} & \lean{two_pow_mul_iterate_le} & -- & \file{Collatz/Paradox.lean} & \lab{K} & RT proof of Thm 4.2\\
 Least term $\le j^{\mu+1}/(3c)$ & \lean{isParadoxical_min_le_of_logGap} & 2 & \file{Collatz/ParadoxGap.lean} & \lab{O} & hyp.\ LogGap; with RT Thm 4.2\\

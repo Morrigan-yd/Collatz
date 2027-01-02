@@ -60,6 +60,17 @@ computation~\cite{Barina} outside any proof assistant). With no hypothesis, duyv
 excludes cycles with $93$ or fewer local minima, for the same definition of local minima
 (\lean{Collatz.MCycles.noMCyclesUpTo_93}); read in source, not built or checked here.
 
+\paragraph{The target, and its conjectural value.} The open question of this text can therefore
+be stated as a target: \emph{find a fixed $R$ such that every paradoxical sequence has at most
+$R$ runs of odd terms.} By Theorem~\ref{thm:equiv} this is the finiteness question itself, and by
+Theorem~\ref{thm:reduction} it is equivalent to the absence of other cycles together with a bound
+on the starts. If there is such an $R$, its least value is at least $25$: the kernel census of
+Theorem~\ref{thm:burst-census} gives $25$ for the starts up to $10^4$, attained by the sequence of
+$92$ steps from $3567$; under Rozier and Terracol's Conjecture~6.1 the least value is exactly $25$
+(\lean{shortBursts_le_of_isParadoxical_le_4614}); and the census outside Lean up to $10^{10}$
+finds nothing more. None of this is progress on the target: it is a reformulation, a reduction
+and a census fact.
+
 \subsection{The runs of the known sequences}
 
 The $593$ known paradoxical sequences have from $3$ to $25$ runs (recomputed outside Lean for

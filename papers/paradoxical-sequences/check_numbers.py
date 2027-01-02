@@ -373,6 +373,124 @@ for a in range(1, 40):
     assert y == x0 and x0 > 0
 show("3x+5 cycle and rational periodic points", "checked")
 
+# --- Around the open target: the size bound, the burst census, the stopping time ---------------
+import math
+# The size bound (Rozier and Terracol's Theorem 2.4 with their criterion) and its forms with the
+# gap bound, on all 593 known sequences
+for (n, j, q, x) in census:
+    assert 2 ** q * n * (2 ** j - 3 ** q) <= 2 ** j * (3 ** q - 2 ** q)
+    assert 2 ** q * n < (3 ** q - 2 ** q) * (1 + 4 * q ** 9)
+    assert n ** 27 < 2 ** (10 * j) * (1 + 4 * j ** 9) ** 27
+assert 3 ** 17 <= 2 ** 27 and 3 ** 10 * 2 ** 27 >= 3 ** 27      # (3/2)^27 <= 3^10
+# The burst census: at most 25 bursts, attained at (3567, 92), by a recount of the bursts
+assert bursts(3567, 92) == 25 and parities(3567, 92).count(1) == 58
+assert max(burst_counts) == 25
+top = sorted((n, j) for (n, j, q, x), b in zip(census, burst_counts) if b == 25)
+assert top == [(3567, 92), (4491, 92), (4513, 92), (4521, 92)]
+show("windows with 25 bursts", top)
+# The explicit length bound j > k1 L - k1 log2(1 + 4 (lam L)^9), L = log2 n
+theta = LN2 / LN3
+k1 = 1 / (1 - theta)
+lam = theta / (1 - theta)
+assert abs(k1 - Decimal("2.709511")) < Decimal("1e-6") and abs(lam - Decimal("1.709511")) < Decimal("1e-6")
+def lower(L):
+    return k1 * L - k1 * (1 + 4 * (lam * L) ** 9).ln() / LN2
+assert lower(Decimal(62)) < 0 < lower(Decimal(63))
+assert all(lower(Decimal(L)) < lower(Decimal(L + 1)) for L in range(20, 2000))  # increasing there
+assert all(lower(Decimal(L)) < 3 for L in range(1, 65))   # below 3 for every n < 2^64: nothing new
+# it beats 301,993 only from log2 n about 111,600 on
+Lx = next(L for L in range(111000, 113000) if lower(Decimal(L)) > 301993)
+assert 111550 <= Lx <= 111650
+show("explicit length bound exceeds 301,993 from log2 n =", Lx)
+# the rounded form: k1 log2(1 + 4 (lam L)^9) <= 24.39 log2 L + 24.4 for L >= 2
+assert all(k1 * (1 + 4 * (lam * L) ** 9).ln() / LN2 <= Decimal("24.39") * Decimal(L).ln() / LN2 + Decimal("24.4")
+           for L in list(range(2, 2000)) + [10 ** 4, 10 ** 5, 10 ** 6])
+# Counts on paper: kappa_0, the exponents H(theta kappa - lambda), beta**
+def Hb(p):
+    p = Decimal(p)
+    if p <= 0 or p >= 1:
+        return Decimal(0)
+    return -(p * p.ln() + (1 - p) * (1 - p).ln()) / LN2
+k0 = (Decimal(1) / 2 + lam) / theta
+assert abs(k0 - Decimal("3.50199")) < Decimal("1e-5")
+assert abs(Hb(theta * Decimal("2.8") - lam) - Decimal("0.316")) < Decimal("0.0005")
+assert abs(Hb(theta * Decimal("3.4") - lam) - Decimal("0.988")) < Decimal("0.0005")
+best = max((Decimal(b) / 100000 * Hb(min(Decimal(1) / 2, theta / (Decimal(b) / 100000) - lam)), b)
+           for b in range(28000, 31000))
+assert abs(best[0] - Decimal("0.29078")) < Decimal("0.00002")
+show("beta** and its beta", (str(best[0])[:7], best[1] / 100000))
+ratios = sorted(Decimal(j) / (Decimal(n).ln() / LN2) for (n, j, q, x) in census)
+assert sum(1 for r in ratios if r < k0) == 51
+med = (ratios[296])
+assert Decimal("5.3") < med < Decimal("5.5")
+show("windows with j < kappa_0 log2 n; median j/log2 n", (51, str(med)[:5]))
+# The stopping-time hypothesis for K = 1: 27 first falls below itself after 59 steps, and
+# 59/ln 27 = 17.90137...; it is the largest ratio sigma(y)/ln y for 2 <= y <= 10^5
+def sigma(y):
+    x, s = y, 0
+    while True:
+        x, s = T(x), s + 1
+        if x < y:
+            return s
+assert sigma(27) == 59
+A27 = Decimal(59) / Decimal(27).ln()
+assert str(A27).startswith("17.90137")
+assert all(Decimal(sigma(y)) / Decimal(y).ln() <= A27 for y in range(2, 10 ** 5 + 1))
+show("least A for K = 1 (2 <= y <= 10^5)", str(A27)[:10])
+# The map 3x - 1 has cycles through 5 and through 17, and no paradoxical windows from a positive start
+def Tm(x):
+    return x // 2 if x % 2 == 0 else (3 * x - 1) // 2
+def orbit_back(f, x, steps):
+    y = x
+    for k in range(1, steps + 1):
+        y = f(y)
+        if y == x:
+            return k
+    return None
+assert orbit_back(Tm, 5, 10) == 3 and orbit_back(Tm, 17, 20) == 11
+# The return criterion, against a direct search, on every word of length at most 16 with
+# 3^q < 2^j: the n >= 3 with word w and T^j(n) >= n are exactly n = (B_w - 2^j d)/D with
+# d = B_w 3^(-q) mod D and 0 <= d <= (B_w - 3D)/2^j, where D = 2^j - 3^q.
+checked = 0
+for j in range(1, 17):
+    realizer = {}
+    for r in range(2 ** j):
+        code, x = 0, r
+        for i in range(j):
+            code |= (x % 2) << i
+            x = T(x)
+        realizer[code] = (r, x)
+    for code, (r, Tr) in realizer.items():
+        w = [(code >> i) & 1 for i in range(j)]
+        q = sum(w)
+        if not 3 ** q < 2 ** j:
+            continue
+        B, p2 = 0, 1
+        for bit in w:
+            if bit:
+                B = 3 * B + p2
+            p2 *= 2
+        assert 2 ** j * Tr == 3 ** q * r + B          # T^j(x) = (3^q x + B_w)/2^j
+        D = 2 ** j - 3 ** q
+        formula = set()
+        if B >= 3 * D:
+            target = (B * pow(3 ** q, -1, D)) % D if D > 1 else 0
+            for d in range(target, (B - 3 * D) // 2 ** j + 1, D):
+                assert (B - 2 ** j * d) % D == 0
+                formula.add((B - 2 ** j * d) // D)
+        direct = set()
+        u = 0
+        while True:
+            n = r + 2 ** j * u
+            if 2 ** q * n >= 2 ** j * 3 ** q:   # no paradoxical start beyond (Corollary 3.3 bound)
+                break
+            if n >= 3 and Tr + 3 ** q * u >= n:
+                direct.add(n)
+            u += 1
+        assert formula == direct, (j, code)
+        checked += 1
+assert checked == 112908
+show("return criterion: words checked (length <= 16, 3^q < 2^j)", checked)
 # --- Further numbers of the text ---------------------------------------------------------------
 # j < 1000 allows at most q = 630 odd terms with 3^q < 2^j
 assert kmax(999) == 630

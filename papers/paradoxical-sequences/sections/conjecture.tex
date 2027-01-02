@@ -104,6 +104,60 @@ The hypothesis is open, and it is not known to follow from the conjecture. So th
 reduces the conjecture to a statement that may be harder; Section~\ref{sec:uniform} returns to
 this.
 
+\subsection{Bounded starts, and an exact reduction}\label{sec:reduction}
+
+The next two statements restate the hypothesis of Theorem~\ref{thm:rt33}; they are a
+reformulation and a reduction, not progress on it.
+\begin{proposition}\label{prop:starts}
+If no paradoxical sequence starts above some $B$, then no trajectory is unbounded, and every
+number above some bound falls below itself.
+\end{proposition}
+\begin{leanref}
+\lean{noDivergence_of_isParadoxical_start_bounded}, list~1, \file{Challenge.lean}; proof in
+\file{Collatz/ParadoxStarts.lean}. \lab{O}: the hypothesis, the qualitative form of Rozier and
+Terracol's Conjecture~6.1, is open. The proof is a short step from their Theorem~3.2; we found
+the statement nowhere in the sources we searched.
+\end{leanref}
+\begin{proof}
+Let $x > \max(B, 1)$. If $x$ never fell below itself, Theorem~\ref{thm:rt32} would give a
+paradoxical sequence from some $2^k x \ge x > B$; so $x$ falls below itself. An unbounded
+trajectory has no repeated value, so it tends to infinity and has a term $x > \max(B, 1)$ that
+no later term undercuts, which is impossible. The statement for the Collatz map follows
+from~\eqref{eq:short-iter}.
+\end{proof}
+Bounded starts say nothing about cycles: a cycle through small numbers would give paradoxical
+sequences with bounded starts and unbounded lengths. So the absence of other cycles enters as a
+separate condition.
+\begin{theorem}\label{thm:reduction}
+The lengths of the paradoxical sequences are bounded (equivalently, there are only finitely many)
+if and only if $1 \to 4 \to 2 \to 1$ is the only cycle of positive numbers and the starts of the
+paradoxical sequences are bounded.
+\end{theorem}
+\begin{leanref}
+\lean{isParadoxical_bounded_iff_noNontrivialCycle_and_start_bounded}, list~1,
+\file{Challenge.lean}; proof in \file{Collatz/ParadoxStarts.lean}. \lab{N}: it combines
+Theorem~\ref{thm:rt33}, Corollary~\ref{cor:three-pow}, Proposition~\ref{prop:starts} and the
+equivalence of the conjecture with the absence of divergent trajectories and of other cycles
+(\lean{conjecture_iff_noDivergence_and_noNontrivialCycle}, list~1).
+\end{leanref}
+\begin{proof}
+If the lengths are at most $B$, the conjecture holds (Theorem~\ref{thm:rt33}), so there is no
+other cycle, and every start is below $3^B$ (Corollary~\ref{cor:three-pow}). Conversely, if the
+starts are at most $B$ and there is no other cycle, Proposition~\ref{prop:starts} excludes
+divergent trajectories, so every positive number reaches~$1$. A paradoxical sequence of $j$ steps
+from $n \le B$ has fewer steps than the trajectory of $n$ takes to reach $1$, because from $1$ on
+the terms are $1$ and $2$, below $n$. So $j$ is less than the largest delay of a number up
+to~$B$.
+\end{proof}
+Both conditions on the right are open: the first is one half of the Collatz conjecture, the second
+the qualitative form of Conjecture~6.1. What remains beyond the conjecture is the second alone:
+under the conjecture the lengths are bounded exactly when the starts are. The step that is special
+to $3n + 1$ is Theorem~\ref{thm:rt32}. For the map with $3n - 1$ in place of $3n + 1$ there are no
+paradoxical sequences at all (from a positive start, every $j$ steps with $3^q < 2^j$ end below
+it), yet that map has other cycles, through $5$ and through $17$; for $3n + 5$, which has cycles
+through numbers other than $1$, the lengths are unbounded, as a cycle gives paradoxical
+sequences of every multiple of its length.
+
 \subsection{The coefficient stopping time conjecture}\label{sec:c1c3}
 
 \begin{theorem}[Rozier and Terracol~\cite{RT}, Section~1, C1 $\Leftrightarrow$ C3]\label{thm:c1c3}
@@ -141,7 +195,9 @@ Two conditional statements connect the census with the conjectures:
 Two further hypotheses are known to bound the lengths of all paradoxical sequences. Both are
 open and stronger than the conjecture, so the theorems below reduce the conjecture to nothing
 weaker. What they show is that these hypotheses give more than the conjecture: finitely many
-paradoxical sequences, which we know of no way to derive from the conjecture alone.
+paradoxical sequences, which we know of no way to derive from the conjecture alone. A third
+hypothesis, on stopping times, is not known to imply the conjecture or to follow from it; it
+bounds the lengths only together with the conjecture, and its theorem is of another kind.
 
 \paragraph{A logarithmic delay.} Rozier and Terracol's Conjecture~6.2 says that the delay of $n$,
 the least $k$ with $T^k(n) = 1$, is at most $\alpha \log n$ for every $n \ge 2$. In Lean the
@@ -209,3 +265,61 @@ heuristics for their Conjecture~6.2.
 The weak form claims only some $\alpha$; the proof gives one that depends on $C$ and is far larger
 than Rozier's $41.677\ldots$. A stronger form, with a weaker hypothesis and an explicit constant,
 is in Said Duran's public repository~\cite{SaidDuran}, by our reading.
+
+\paragraph{A polylogarithmic stopping time.} The weakest hypothesis of this kind that is in the
+lists restricts only the numbers that do fall below themselves: for some real $A$ and natural $K$,
+\begin{equation}\label{eq:polylog-st}
+  \forall y \in \N,\ 1 < y,\ \bigl(\exists s,\ T^s(y) < y\bigr) \implies
+  \exists s \in \N,\ s \le A (\log y)^K \ \wedge\ T^s(y) < y .
+\end{equation}
+It follows from \eqref{eq:delay} (a number above $1$ that reaches $1$ has fallen below itself by
+then) and is open; it is not known to imply the Collatz conjecture, and as far as is known it is
+consistent with a nontrivial cycle or a divergent trajectory, since it says nothing about a number
+that never falls below itself. For $K = 1$ it needs $A \ge 17.90137\ldots$: $27$ first falls below
+itself after $59$ steps, and $59/\log 27 = 17.90137\ldots$.
+\begin{theorem}\label{thm:polylog}
+Under \eqref{eq:polylog-st} there is $J$ such that in every paradoxical sequence of length
+$j > J$ a least term of its first $j$ terms never falls below itself. Hence, under
+\eqref{eq:polylog-st}, the lengths of the paradoxical sequences are bounded if and only if every
+positive number reaches~$1$. A polylogarithmic bound on the delay,
+$\forall n > 1\ \exists k \le A(\log n)^K,\ T^k(n) = 1$, bounds the lengths.
+\end{theorem}
+\begin{leanref}
+\lean{isParadoxical_min_stays_of_stoppingTime},
+\lean{isParadoxical_bounded_iff_conjecture_of_stoppingTime} and
+\lean{isParadoxical_bounded_of_polylog_delay}, list~3, \file{Challenge/Heavy.lean}; proofs in
+\file{Heavy/StoppingTime.lean}. \lab{O}. The ingredients, the chain of record lows and the gap
+bound, are standard; we found no earlier statement of the first two theorems in the sources we
+searched. The third is Rozier and Terracol's argument (end of their Section~6) with a polynomial in
+the logarithm in place of a linear function; for $K = 1$ it is Theorem~\ref{thm:delay}.
+\end{leanref}
+\begin{proof}[Idea]
+Let $(n, j)$ be paradoxical, $x = T^i(n)$ the first least term of its first $j$ terms, and suppose
+that $x$ falls below itself. By Theorem~\ref{thm:min}, $x$ is at most a polynomial in $j$. The
+terms from $x$ to $T^j(n) \ge n \ge x$ do not fall below $x$, so $j - i$ is at most the number of
+steps that \eqref{eq:polylog-st} gives for $x$, and $\log n \le (j - i)\log 2 + \log x$, as a step
+at most doubles a number. The record lows of the trajectory of $n$ down to $x$ form a decreasing
+chain, each reached from the one before within $F$ steps, where $F$ bounds the hypothesis's
+number of steps for the numbers up to $n$. While a record is at least a threshold of order
+$F^{10}$, the gap bound of Section~\ref{sec:nine} makes the next record smaller by a fixed factor;
+below the threshold the records are distinct whole numbers. One decreasing potential, a multiple
+of $\log r$ plus $\min(r, M)$ for the record $r$, drops by at least $F$ at each record, which
+bounds~$i$. Altogether $j$ is at most a polynomial in $\log j$, which fails for large $j$. For the
+second statement, under the conjecture every number above $2$ falls below itself, so no
+paradoxical sequence is longer than $J$; the other direction is Theorem~\ref{thm:rt33}. The third
+follows, since its hypothesis gives both \eqref{eq:polylog-st} and the conjecture.
+\end{proof}
+The bound $J$ is only claimed to exist, and the one the argument gives is astronomically large:
+for $K = 1$ and $A = 18$ it reaches a contradiction only for lengths above about $10^{61}$.
+
+\emph{Controls, and what these theorems do not do.} The argument uses the ``$+1$'' of the odd
+steps only through sizes, and the proofs of the first two statements carry over to the map
+$3x + 5$ with the analogous hypothesis, conclusion included; there long paradoxical sequences do
+exist, and in computations up to $4 \cdot 10^6$ they sit on least terms that never fall below
+themselves, numbers on the cycles of that map or leading into them. The delay hypothesis of the
+third statement fails for $3x + 5$, whose cycle through $19$ never reaches~$1$. The Lean
+statements themselves are about $3x + 1$. For $3x - 1$ there are no paradoxical sequences at
+all. So these
+theorems transfer the question of long paradoxical sequences to the cycle and divergence problems,
+and add nothing to those problems.
+

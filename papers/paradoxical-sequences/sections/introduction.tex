@@ -62,11 +62,14 @@ Put plainly, little here is new. All results are proved for one set of definitio
 unformalized input, and are checked by Lean's kernel and by every bundled checker of
 Section~\ref{sec:verification}. Beyond that, the following is the complete list of what is done
 here in this chain (the README's section ``Relation to other work'' and the doc comments of
-the lists name the sources we searched). Items~1 and~5 we did not find elsewhere in the form
-given here. Item~4 is published mathematics (\lab{K}), listed because we found no earlier formal
-statement of it. Items~2 and~3 are known on paper, as they say; what is new in them is only the
-form: no unformalized input, every step checked in Lean's kernel. Item~6 lists smaller results,
-each with an earlier or related version named at its statement.
+the lists name the sources we searched). Items~1, 5, 7 and~8 we did not find elsewhere in the
+form given here; items~5, 7 and~8 are conditional on open hypotheses. Item~4 is published
+mathematics (\lab{K}), listed because we found no earlier formal statement of it. Items~2 and~3 are
+known on paper, as they say; what is new in them is only the form: no unformalized input, every
+step checked in Lean's kernel. Item~6 lists smaller results, each with an earlier or related
+version named at its statement, or a computation. None of the items is progress on the open
+question of Section~\ref{sec:uniform}, a fixed bound on the number of runs of all paradoxical
+sequences.
 \begin{enumerate}
 \item A growth inequality for every stretch of a shortcut trajectory that ends at or above its
   start and has at most $R$ runs of odd terms, bounding every term by every other with the
@@ -100,8 +103,24 @@ each with an earlier or related version named at its statement.
   equivalence of finiteness with a bound on the number of runs (Theorem~\ref{thm:equiv}); and
   the chain inequality (Lemma~\ref{lem:chain}), whose real form, split at a small interior term
   with the better exponent $(\log_2 3)^R$, is Polik9000's unrefereed Theorem~5.2, and whose
-  engine and cycle form are M.~Musson's \lean{runs_growth} and \lean{runs_bound_of_min}. Each of
-  these has a related or weaker earlier version, which is named at the statement.
+  engine and cycle form are M.~Musson's \lean{runs_growth} and \lean{runs_bound_of_min}; the start
+  bound with the gap bound, $n < 2^{10j/27}(1 + 4j^9)$ (Corollary~\ref{cor:size-gap}), from
+  Rozier and Terracol's Theorem~2.4 with their criterion (Theorem~\ref{thm:size}, itself formalized
+  before in tomato414941/truth-mines), which, read
+  as a lower bound on the length, says nothing new for starts below $2^{64}$; the exact reduction of bounded lengths to the absence of other cycles
+  and bounded starts (Theorem~\ref{thm:reduction}), a combination of the results it names; and
+  the kernel-checked census fact that the paradoxical sequences starting up to $10^4$ have at most
+  $25$ runs (Theorem~\ref{thm:burst-census}), with its form under Rozier and Terracol's
+  Conjecture~6.1. Each of these has a related or weaker earlier version, which is named at the
+  statement, or is a computation.
+\item Under a polylogarithmic bound on stopping times, which restricts only the numbers that do
+  fall below themselves: every long paradoxical sequence has a least term that never falls below
+  itself, and the lengths are bounded exactly when the conjecture holds
+  (Theorem~\ref{thm:polylog}). The ingredients are standard. Its proof carries over to $3x + 5$
+  with the analogous hypothesis, conclusion included, so it transfers the question to cycles and
+  divergent trajectories and adds nothing to those.
+\item If the starts of the paradoxical sequences are bounded, no trajectory is unbounded
+  (Proposition~\ref{prop:starts}), a short step from Rozier and Terracol's Theorem~3.2.
 \end{enumerate}
 The rest is the formalization, for one set of definitions and checked by every checker of
 Section~\ref{sec:verification}, of mathematics that is published, or a port of a formalization
@@ -142,15 +161,20 @@ Coefficient stopping time conjecture & \lean{coefficientStoppingTime} & 1 & \lab
 \quad it is C3: no paradoxical sequence starts at its least term & \lean{coefficientStoppingTime_iff_isParadoxical} & 1 & \lab{K}\\
 Remainder bounds (Thm.~\ref{thm:remainder}) & \lean{shortIter_remainder_bounds} & 1 & \lab{K}\\
 Start bound $n<3^j$ & \lean{isParadoxical_lt_three_pow} & 1 & \lab{N}\\
+Size bound $2^q n(2^j-3^q)\le 2^j(3^q-2^q)$ (Thm.~\ref{thm:size}) & \lean{isParadoxical_mul_gap_le} & 1 & \lab{K}\\
+Start bound with the gap (Cor.~\ref{cor:size-gap}) & \lean{isParadoxical_start_lt_gap} & 3 & \lab{N}\\
 Census: $n\le 10^4 \Rightarrow n\le 4614,\ j\le 92$ & \lean{isParadoxical_le_of_le} & 1 & \lab{K}\\
 Cycles give paradoxical sequences & \lean{isParadoxical_of_cycle} & 1 & \lab{K}\\
 No descent $\Rightarrow$ arbitrarily long ones (Thm.~\ref{thm:rt32}) & \lean{exists_isParadoxical_of_forall_le} & 1 & \lab{K}\\
 Bounded lengths $\Rightarrow$ conjecture (Thm.~\ref{thm:rt33}) & \lean{conjecture_of_isParadoxical_bounded} & 1 & \lab{O}\\
 Finitely many $\Rightarrow$ conjecture & \lean{conjecture_of_finite_isParadoxical} & 2 & \lab{O}\\
 Finite $\Leftrightarrow$ bounded lengths & \lean{finite_isParadoxical_iff} & 2 & \lab{N}\\
+Bounded starts $\Rightarrow$ no divergence (Prop.~\ref{prop:starts}) & \lean{noDivergence_of_isParadoxical_start_bounded} & 1 & \lab{O}\\
+Bounded lengths $\Leftrightarrow$ no other cycle, bounded starts (Thm.~\ref{thm:reduction}) & \lean{isParadoxical_bounded_iff_noNontrivialCycle_and_start_bounded} & 1 & \lab{N}\\
 Conjecture~6.1 $\Rightarrow$ conjecture & \lean{conjecture_of_isParadoxical_le_4614} & 1 & \lab{O}\\
 Logarithmic delay $\Rightarrow$ bounded lengths & \lean{isParadoxical_bounded_of_delay} & 3 & \lab{O}\\
 Lower bound hypothesis $\Rightarrow$ bounded lengths & \lean{isParadoxical_bounded_of_lowerBoundHypothesis} & 3 & \lab{O}\\
+Polylog.\ stopping time: long ones rest on a term that never falls (Thm.~\ref{thm:polylog}) & \lean{isParadoxical_min_stays_of_stoppingTime} & 3 & \lab{O}\\
 Gap $\Rightarrow$ a term $\le j^{\mu+1}/(3c)$ (Thm.~\ref{thm:min}) & \lean{isParadoxical_min_le_of_logGap} & 2 & \lab{O}\\
 Gap bound with exponent 9 & \lean{logGap_nine} & 3 & \lab{P}\\
 A term $\le 4j^{10}/3$ & \lean{isParadoxical_min_le_poly} & 3 & \lab{N}\\
@@ -160,6 +184,7 @@ Length bound from any term (Thm.~\ref{thm:runs-length}) & \lean{two_pow_le_of_sh
 Length bound with $\le R$ runs (Thm.~\ref{thm:length-R}) & \lean{isParadoxical_length_of_shortBursts_le} & 3 & \lab{N}\\
 Finitely many with $\le R$ runs & \lean{finite_isParadoxical_of_shortBursts_le} & 3 & \lab{N}\\
 At most 5 runs: exactly the five of 8 steps (Thm.~\ref{thm:five-runs}) & \lean{isParadoxical_and_shortBursts_le_five_iff} & 3 & \lab{N}\\
+At most 25 runs for starts up to $10^4$ (Thm.~\ref{thm:burst-census}) & \lean{shortBursts_le_of_isParadoxical_of_le} & 1 & \lab{N}\\
 Chain inequality (Lemma~\ref{lem:chain}) & \lean{BurstsChain.two_pow_shortOdd_le_of_min} & -- & \lab{N}\\
 Steiner: the only circuit is $1\to2\to1$ & \lean{circuit_eq_one} & 3 & \lab{K}\\
 Near-cycles are paradoxical (Lemma~B.2) & \lean{isParadoxical_of_shortIter_eq_add_one} & 3 & \lab{K}\\
