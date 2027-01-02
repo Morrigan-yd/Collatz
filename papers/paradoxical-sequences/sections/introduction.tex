@@ -84,15 +84,15 @@ sequences.
   (Theorems~\ref{thm:length-R}--\ref{thm:finite-R}). Earlier versions rest on Rhin's bound: on
   paper with a better exponent (Polik9000's Corollary~6.1), and in R.~Stephan's Lean reduction
   with Rhin's bound as an axiom and an excursion hypothesis that is not discharged.
-\item The classification of the paradoxical sequences with at most six runs of odd terms (the
-  five of $8$ steps from $7$, $9$, $18$, $19$ and $25$, with three runs, and the four of $27$ steps
-  from $432$, $440$, $864$ and $880$, with six) resting on no unformalized input, by a kernel
-  computation (Theorem~\ref{thm:six-runs}). The list is on paper, in Polik9000's unrefereed
-  Theorem~8.1 (38 sequences with at most seven runs), conditional on Rhin's bound and on its own
-  computer scan; with unformalized inputs, results on paper for a fixed number of runs go much
-  further. What is added is only that no unformalized input is used; to get there the proof
-  combines the exact budget with a local chain in a search over the runs. Seven runs are not
-  covered here.
+\item The classification of the paradoxical sequences with at most seven runs of odd terms (the
+  five of $8$ steps from $7$, $9$, $18$, $19$ and $25$, with three runs, and $33$ of $27$ steps:
+  the four from $432$, $440$, $864$ and $880$, with six, and $29$ others, with seven) resting on no
+  unformalized input, by a kernel computation (Theorem~\ref{thm:seven-runs}). The list is on paper,
+  in Polik9000's unrefereed Theorem~8.1 (the same 38 sequences), conditional on Rhin's bound and on
+  its own computer scan; with unformalized inputs, results for a fixed number of runs, on paper or
+  in Lean, go much further. What is added is only that no unformalized input is used; to get there the proof
+  combines the exact budget with the exact passage from each run to the next in a search over the
+  runs. Eight runs are not covered here.
 \item A formal statement and proof of Lemma~B.2 of Rozier and Terracol on near-cycles
   (Theorem~\ref{thm:nearcycle}), by a route that replaces their use of Ellison's bound by the
   other side of the gap bound.
@@ -187,8 +187,8 @@ Growth over a window with $\le R$ runs (Thm.~\ref{thm:window}) & \lean{shortIter
 Length bound from any term (Thm.~\ref{thm:runs-length}) & \lean{two_pow_le_of_shortBursts_le} & 1 & \lab{N}\\
 Length bound with $\le R$ runs (Thm.~\ref{thm:length-R}) & \lean{isParadoxical_length_of_shortBursts_le} & 3 & \lab{N}\\
 Finitely many with $\le R$ runs & \lean{finite_isParadoxical_of_shortBursts_le} & 3 & \lab{N}\\
-At most 6 runs: exactly nine, of 8 and 27 steps (Thm.~\ref{thm:six-runs}) & \lean{isParadoxical_and_shortBursts_le_six_iff} & 3 & \lab{N}\\
-Run list of a window: local chain, exact budget (Lemma~\ref{lem:runlist}) & \lean{FewBursts.window_runs} & -- & \lab{N}\\
+At most 7 runs: exactly 38, of 8 and 27 steps (Thm.~\ref{thm:seven-runs}) & \lean{isParadoxical_and_shortBursts_le_seven_iff} & 3 & \lab{N}\\
+Run list of a window: exact passage, exact budget (Lemma~\ref{lem:runlist}) & \lean{FewBursts.window_runs7} & -- & \lab{N}\\
 At most 25 runs for starts up to $10^4$ (Thm.~\ref{thm:burst-census}) & \lean{shortBursts_le_of_isParadoxical_of_le} & 1 & \lab{N}\\
 Chain inequality (Lemma~\ref{lem:chain}) & \lean{BurstsChain.two_pow_shortOdd_le_of_min} & -- & \lab{N}\\
 Steiner: the only circuit is $1\to2\to1$ & \lean{circuit_eq_one} & 3 & \lab{K}\\
